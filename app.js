@@ -8,7 +8,7 @@ addEventListener('resize',fit);fit();
 const P={
 chat:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M7.5 9.5h9M7.5 12.5h6"/>',
 bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
-x:'<path d="M6 6l12 12M18 6L6 18"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/>',filter:'<path d="M3.5 5h17l-6.5 7.5V19l-4 1.5v-8z"/>',
 expand:'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',collapse:'<path d="M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M20 6L9 17l-5-5"/>',
@@ -74,7 +74,7 @@ const T=[['No template','','#9aa3ae','Write your own message. Pick a folder to s
 const missedMsg=c=>`Hi ${c.n.split(' ')[0]}, we missed you at ${c.missed.cls.split(' ·')[0]}. Everything okay? Want me to save you a spot at the next one?`;
 
 /* ---------- state ---------- */
-const S={rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
+const S={theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
 panel:null,// 'cal' | 'clients' | 'compose' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:''};
@@ -88,8 +88,9 @@ return `<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div>
 <aside class="side"><div class="logo">${I('db',24,'style="color:#fff"')}</div><div class="coach">${av(12,38)}<span class="free">FREE</span></div>
 ${navs.map(([n,y,on])=>`<button class="nav${on?' on':''}" style="top:${y*1.125-22}px" aria-label="${n}">${I(n,22)}</button>`).join('')}</aside>
 <main class="dash"><div class="propi-wrap">${PROPI}</div>
-<div class="hdr-actions"><button class="ibtn" data-a="openInbox" aria-label="Messages">${I('chat',24)}${unreadTotal()?`<span class="badge">${unreadTotal()}</span>`:''}</button>
-<button class="ibtn" data-a="notif" aria-label="Notifications">${I('bell',24)}<span class="badge">3</span></button></div>
+<div class="hdr-actions"><button class="ibtn theme" data-a="theme" aria-label="${S.theme==='light'?'Switch to dark mode':'Switch to light mode'}" title="${S.theme==='light'?'Dark mode':'Light mode'}">${I(S.theme==='light'?'moon':'sun',22)}</button>
+<button class="ibtn" data-a="notif" aria-label="Notifications">${I('bell',24)}<span class="badge">3</span></button>
+<button class="ibtn" data-a="openInbox" aria-label="Messages">${I('chat',24)}${unreadTotal()?`<span class="badge">${unreadTotal()}</span>`:''}</button></div>
 <div class="stats glass"><span class="it">${I('users',18)}3 New Clients<span class="up">+50%</span></span><i class="sep"></i><span class="it">${I('act',18)}86 Workouts Completed<span class="up">+12%</span></span><i class="sep"></i><span class="it">${I('doc',18)}5 Programs Shared<span class="up">+25%</span></span></div>
 <div class="sec-t" style="left:111px;top:205px">Weekly Report<span class="pro">★ PRO</span></div><div class="sec-s" style="left:111px;top:240px">How your clients are doing this week</div>
 <button class="sec-s" style="right:80px;top:226px;color:var(--ink);font-weight:600">View full report →</button>
@@ -110,7 +111,7 @@ function notifPanel(){return `<div class="npanel" role="dialog" aria-label="Need
 function rail(){if(!S.rail)return'';
 if(S.railMode==='client'&&S.chat)return clientPanel(C.find(c=>c.id===S.chat));
 const q=S.q.toLowerCase();const list=C.filter(c=>c.n.toLowerCase().includes(q));
-return `<aside class="rail"><div class="rail-h">${I('chat',20)}<span class="grow">Messages</span><button class="ib" data-a="closeInbox" aria-label="Minimize inbox">${I('down',22)}</button></div>
+return `<aside class="rail"><div class="rail-h">${I('chat',24)}<span class="grow">Messages</span><button class="ib" data-a="closeInbox" aria-label="Close inbox">${I('x',20)}</button></div>
 <div class="row-b"><b>Inbox</b><button class="btn g" data-a="menu">New message</button></div>
 <label class="search">${I('search',17,'style="color:var(--mu2)"')}<input id="q" placeholder="Search clients…" value="${esc(S.q)}" autocomplete="off"></label>
 <div class="convs">${S.broadcasts.filter(b=>b.n.toLowerCase().includes(q)).map(b=>`<div class="conv read bc"><span class="av" style="width:40px;height:40px">${I(b.icon,20)}</span><div class="tx"><b>${esc(b.n)}</b><small>${esc(b.pv)}</small></div><span class="tm">${b.tm}</span></div>`).join('')}
@@ -134,12 +135,12 @@ ${S.min?'':`<div class="thread" id="thread"><div class="wall"></div>${c.thread.m
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 ${showPulse?`<button class="suggest pulse" data-a="useSuggest">${I('spark',16,'style="color:var(--g)"')}Suggested: missed-session check-in<span class="u">Use</span></button>`:''}
 <div class="comp"><div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(missedMsg(c))}<br><span class="tag">✦ Suggested · click to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}</div>
-<div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span><button class="ib" data-a="schedPop" aria-label="Schedule send" style="background:rgba(255,255,255,.06)">${I('clock',19)}</button><button class="btn ${d.trim()?'g':''}" data-a="send" ${d.trim()?'':'disabled'}>${S.sched?'Schedule':'Send'}</button></div>
+<div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span><button class="ib" data-a="schedPop" aria-label="Schedule send" style="background:rgba(var(--fg-rgb),.06)">${I('clock',19)}</button><button class="btn ${d.trim()?'g':''}" data-a="send" ${d.trim()?'':'disabled'}>${S.sched?'Schedule':'Send'}</button></div>
 ${S.sched?`<div style="font-size:12px;color:var(--g);margin-top:6px">⏱ Will send ${S.sched} · <button data-a="clearSched" style="color:var(--mu);text-decoration:underline">cancel</button></div>`:''}</div>
 ${S.schedPop?schedPop():''}`}</section>${!S.min?folders():''}`}
 function schedPop(){const opts=['Later today · 18:00','Tomorrow · 08:00','Monday · 08:00'];return `<div class="pop"><div class="t">Schedule send</div>${opts.map(o=>`<button data-a="pickSched" data-v="${o}" class="${S.sched===o?'on':''}">${o}</button>`).join('')}<div class="t">Custom</div><input type="datetime-local" id="custom" value="2026-11-16T18:00"><button data-a="pickCustom" style="color:var(--g);font-weight:600">Set custom time</button></div>`}
 function folders(){const pos=i=>({x:(i%3)*100,y:i<3?0:26});const a=S.folder;const order=[...T.keys()].filter(k=>k!==a).concat(a);
-return `<div class="folders${S.tpl?'':' hide'}" aria-hidden="${!S.tpl}">${order.map(k=>{const [lab,title,col,txt]=T[k];const act=k===a;const p=pos(k);const bg=act?'#30332e':`rgb(${33+k*2},${35+k*2},${32+k*2})`;
+return `<div class="folders${S.tpl?'':' hide'}" aria-hidden="${!S.tpl}">${order.map(k=>{const [lab,title,col,txt]=T[k];const act=k===a;const p=pos(k);const bg=act?'var(--fold-on)':`color-mix(in srgb,var(--fold) ${100-k*3}%,var(--ink))`;
 return `<button class="ftab" data-a="folder" data-i="${k}" style="left:${p.x}px;top:${p.y}px;background:${bg};${act?`border-color:${col};color:var(--ink)`:''};z-index:${act?20:k}"><i style="background:${col}"></i>${lab}</button>
 <div class="fbody" style="background:${bg};border-color:${act?col:'var(--line)'};z-index:${act?19:k-1}">${act?`<h4>${title||'No template'}</h4><p>${esc(txt)}</p>${k?`<button class="btn g" data-a="useTpl" data-i="${k}">Use template</button>`:`<button class="btn" data-a="newTpl">+ New template</button>`}`:''}</div>`}).join('')}</div>`}
 
@@ -177,7 +178,7 @@ return `<section class="dock" aria-label="New message"><div class="dh"><button c
 <div class="to"><div>To · ${esc(b.title)}<small>${esc(b.sub)}</small></div><span class="btn" style="height:30px;display:flex;align-items:center;gap:6px;font-size:13px">${I('users',15)}${b.people.length}</span></div>
 <div class="chs"><span>${I('wa',16,'style="color:#25d366"')}${counts.WhatsApp}</span><span>${I('mail',16,'style="color:#73a0ff"')}${counts.Email}</span><span>${I('phone',16,'style="color:var(--g)"')}${counts.FitPros}</span><span style="color:var(--mu)">Each person receives a private message</span></div>
 <div class="bigbox"><textarea id="bc" placeholder="Write your message… use {first_name} to personalise">${esc(S.bcText)}</textarea></div>
-<div class="comp"><div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span><button class="ib" data-a="schedPop" aria-label="Schedule send" style="background:rgba(255,255,255,.06)">${I('clock',19)}</button><button class="btn ${S.bcText.trim()?'g':''}" data-a="sendBc" ${S.bcText.trim()?'':'disabled'}>${S.sched?'Schedule':'Send'}</button></div>
+<div class="comp"><div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span><button class="ib" data-a="schedPop" aria-label="Schedule send" style="background:rgba(var(--fg-rgb),.06)">${I('clock',19)}</button><button class="btn ${S.bcText.trim()?'g':''}" data-a="sendBc" ${S.bcText.trim()?'':'disabled'}>${S.sched?'Schedule':'Send'}</button></div>
 ${S.sched?`<div style="font-size:12px;color:var(--g);margin-top:6px">⏱ Will send ${S.sched} · <button data-a="clearSched" style="color:var(--mu);text-decoration:underline">cancel</button></div>`:''}</div>${S.schedPop?schedPop():''}</section>${folders()}`}
 function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>Sent</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><br><button class="btn g" data-a="closePanel">Back to inbox</button></div></div></section>`}
 
@@ -202,7 +203,7 @@ function scrollToNow(){const el=document.querySelector('#classes [data-now="1"]'
 
 /* ---------- actions ---------- */
 const A={
-openInbox(){S.rail=true;S.railMode='inbox';S.notif=false;S.menu=false},closeInbox(){S.rail=false;S.chat=null;S.panel=null;S.xcal=false},
+theme(){S.theme=S.theme==='light'?'dark':'light';document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('fp-theme',S.theme)}catch(e){}},openInbox(){S.rail=true;S.railMode='inbox';S.notif=false;S.menu=false},closeInbox(){S.rail=false;S.chat=null;S.panel=null;S.xcal=false},
 notif(){S.notif=!S.notif},menu(){S.menu=!S.menu},
 openChat(el){const c=C.find(x=>x.id===el.dataset.id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.min=false;S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
 backInbox(){S.railMode='inbox'},closeChat(){S.chat=null;S.railMode='inbox';S.tpl=false},minChat(){S.min=!S.min;S.tpl=false;S.schedPop=false},
@@ -249,5 +250,6 @@ stage.addEventListener('input',e=>{const t=e.target;
 stage.addEventListener('keydown',e=>{if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.key==='Escape'){S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor)S.editor=null;else if(S.tpl)S.tpl=false;render()}
  if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(c.missed&&c.missed.mode==='ghost'){e.preventDefault();A.useSuggest();render()}}});
+document.documentElement.dataset.theme=S.theme;
 render();
 }
