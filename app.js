@@ -8,7 +8,7 @@ addEventListener('resize',fit);fit();
 const P={
 chat:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M7.5 9.5h9M7.5 12.5h6"/>',
 bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
-x:'<path d="M6 6l12 12M18 6L6 18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/>',filter:'<path d="M3.5 5h17l-6.5 7.5V19l-4 1.5v-8z"/>',
 expand:'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',collapse:'<path d="M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M20 6L9 17l-5-5"/>',
@@ -29,7 +29,8 @@ wa:'<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5
 mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'};
 const I=(n,s=22,extra='')=>`<svg class="svgi" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" ${extra}>${P[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const av=(i,s)=>`<span class="av" style="width:${s}px;height:${s}px;background-size:${13*s}px ${s}px;background-position:${-i*s}px 0"></span>`;
+const face=(c,s)=>c.a!=null?av(c.a,s):`<span class="av ini" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.36)}px;background:${['#73a0ff','#ffc94d','#ff8f8f','#b380ff','#1fe85c'][c.n.length%5]}">${c.n.split(' ').map(w=>w[0]).join('')}</span>`;
+const av=(i,s)=>`<span class="av" style="width:${s}px;height:${s}px;background-size:${21*s}px ${s}px;background-position:${-i*s}px 0"></span>`;
 
 /* ---------- data ---------- */
 const NOW=new Date(2026,10,16,11,5);
@@ -48,7 +49,7 @@ const WEEK=[ // Monday..Sunday
 const cat=n=>/HIIT/.test(n)?'HIIT':/Pilates/.test(n)?'Pilates':'Strength';
 const dayClasses=d=>WEEK[(d.getDay()+6)%7].map(([t,n],i)=>{const [h,m]=t.split(':');const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h,+m);return{id:`${d.toDateString()}|${t}`,t,n,cat:cat(n),at,people:9+((d.getDate()*3+i*5)%8),past:at<NOW}});
 const C=[
-{id:'noa',n:'Noa Cohen',a:0,pv:'I felt pain after training',tm:'10:48',un:1,ch:'WhatsApp',since:'March 2025',prog:'Strength Foundations',
+{id:'noa',flag:'Reported lower-back pain after today’s session',n:'Noa Cohen',a:0,pv:'I felt pain after training',tm:'10:48',un:1,ch:'WhatsApp',since:'March 2025',prog:'Strength Foundations',
  thread:[['day','Mon, 9 Nov'],['in','Leg day done! The squats felt heavy today.'],['out','Great work! Same weight next week.'],['day','Yesterday'],['out','How did today’s workout feel?'],['day','Today · 10:48'],['in','I felt pain after training, mostly in my lower back.']],
  notes:[['leaf','#1fe85c','Vegetarian','No meat or fish — plant-based protein in her plan'],['swap','#ffb83f','Switched program a week ago','Moved to Strength Foundations · 26 Nov']],
  upd:{trained:4,meals:true,finish:'On track to finish in ~1 month',finishSub:'If she keeps this pace, she completes her current program by early January',pct:75}},
@@ -62,36 +63,47 @@ const C=[
 {id:'eitan',n:'Eitan Perez',a:8,pv:'Can you share the new plan?',tm:'Fri',ch:'Email',thread:[['day','Friday'],['in','Can you share the new plan?']]},
 {id:'dana',n:'Dana Halevi',a:9,pv:'The new schedule works for me',tm:'Fri',ch:'WhatsApp',thread:[['day','Friday'],['in','The new schedule works for me']]},
 {id:'tal',n:'Tal Azulay',a:10,pv:'Thanks, see you next week',tm:'Thu',ch:'FitPros',thread:[['day','Thursday'],['in','Thanks, see you next week']]},
-{id:'amit',n:'Amit Ron',a:11,pv:'Got it, thank you',tm:'Thu',ch:'Email',missed:{cls:'HIIT Burn · 16:30 yesterday',mode:'ghost'},thread:[['day','Thursday'],['out','New program is in the app.'],['in','Got it, thank you']]}];
-const MORE=['Lior Ben-David','Roni Gal','Itay Cohen','Neta Shani','Avi Friedman','Michal Tal','Gil Paz','Hila Raz','Ofer Levin','Shani Dahan','Yuval Segal','Keren Adler','Nir Golan','Adi Weiss','Eden Mor','Liat Baron','Omri Katz','Tamar Ben-Ami','Ariel Sasson'];
+{id:'amit',n:'Amit Ron',a:11,pv:'Got it, thank you',tm:'Thu',ch:'Email',missed:{cls:'HIIT Burn · 16:30 yesterday',mode:'ghost'},thread:[['day','Thursday'],['out','New program is in the app.'],['in','Got it, thank you']]},
+{id:'lior',a:13,n:'Lior Ben-David',pv:'Can I bring a friend on Friday?',tm:'Wed',ch:'WhatsApp',thread:[['day','Wednesday'],['in','Can I bring a friend on Friday?']]},
+{id:'roni',a:14,n:'Roni Gal',pv:'Thanks for the stretching video',tm:'Wed',ch:'Email',thread:[['day','Wednesday'],['in','Thanks for the stretching video']]},
+{id:'itay',a:15,n:'Itay Cohen',pv:'Running late, 10 min',tm:'Tue',ch:'FitPros',thread:[['day','Tuesday'],['in','Running late, 10 min']]},
+{id:'neta',a:16,n:'Neta Shani',pv:'Is the pool open this week?',tm:'Tue',ch:'WhatsApp',thread:[['day','Tuesday'],['in','Is the pool open this week?']]},
+{id:'avi',a:17,n:'Avi Friedman',pv:'Your plan is ready in the app.',tm:'Mon',ch:'Email',thread:[['day','Monday'],['out','Your plan is ready in the app.']]},
+{id:'michal',a:18,n:'Michal Tal',pv:'Loved today’s class!',tm:'Mon',ch:'FitPros',thread:[['day','Monday'],['in','Loved today’s class!']]},
+{id:'gil',a:19,n:'Gil Paz',pv:'Can we switch to mornings?',tm:'Sun',ch:'WhatsApp',thread:[['day','Sunday'],['in','Can we switch to mornings?']]},
+{id:'hila',a:20,n:'Hila Raz',pv:'Payment sent 👍',tm:'12 Nov',ch:'Email',thread:[['day','12 November'],['in','Payment sent 👍']]}];
+const MORE=['Ofer Levin','Shani Dahan','Yuval Segal','Keren Adler','Nir Golan','Adi Weiss','Eden Mor','Liat Baron','Omri Katz','Tamar Ben-Ami','Ariel Sasson'];
 const ALL=[...C.map(c=>({n:c.n,a:c.a,ch:c.ch})),...MORE.map((n,i)=>({n,ch:['WhatsApp','Email','FitPros'][i%3]}))];
 const T=[['No template','','#9aa3ae','Write your own message. Pick a folder to start from a template.'],
 ['Injury','Check-in after injury','#ff6b6b','Sorry you’re hurting. Make sure you rest and take it easy this week. Feel better soon!'],
 ['Cancelled','Session cancelled','#73a0ff','Unfortunately, this session is cancelled. I’d like to see you at the next class.'],
 ['Keep going','Keep going','#ffc94d','You’re doing great, keep showing up. The progress is real.'],
 ['PR','Celebrate a PR','#1fe85c','Congrats on your new personal record this week. Proud of you!'],
-['Holiday','Holiday schedule','#b380ff','Happy holidays! The studio is closed over the holiday, and new times are now available. Wishing you a restful break!']];
+['Holiday','Holiday schedule','#b380ff','Happy holidays! The studio is closed over the holiday, and new times are now available. Wishing you a restful break!'],
+['Missed','Missed a session','#2ee6c8','Hi, we missed you at class. Everything okay? Want me to save you a spot at the next one?']];
+const uniq=a=>[...new Map(a.map(p=>[p.n,p])).values()];
+const classPeople=cls=>{const out=[];cls.forEach((c,k)=>{for(let i=0;i<c.people;i++)out.push(ALL[(i*7+k*3+c.at.getHours())%ALL.length])});return uniq(out)};
 const missedMsg=c=>`Hi ${c.n.split(' ')[0]}, we missed you at ${c.missed.cls.split(' ·')[0]}. Everything okay? Want me to save you a spot at the next one?`;
 
 /* ---------- state ---------- */
-const S={theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
-panel:null,// 'cal' | 'clients' | 'compose' | 'done'
+const S={stack:[],sp:{d:1,t:null},tq:'',to:[],toOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
+panel:null,// 'new' | 'cal' | 'clients' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:''};
 const unreadTotal=()=>C.filter(c=>c.un).length;
 
 /* ---------- render ---------- */
 const PROPI=document.getElementById('propi-src').innerHTML;
-document.documentElement.style.setProperty('--wall',`url("data:image/svg+xml;utf8,${encodeURIComponent(PROPI.replace(/fill="[^"]*"/g,'fill="none"').replace('<svg','<svg stroke="white" stroke-width="1.2"').replace(/class="[^"]*"/g,''))}")`);
+document.documentElement.style.setProperty('--wall',`url("data:image/svg+xml;utf8,${encodeURIComponent(PROPI.replace(/<g class="(bar|rope)">.*?<\/g>/g,'').replace(/fill="[^"]*"/g,'fill="none"').replace('<svg','<svg stroke="white" stroke-width="1.2"').replace(/class="[^"]*"/g,''))}")`);
 function dash(){const navs=[['grid',190,1],['users',232],['bars',274],['gear',316],['doc',400],['clip',442],['db',484],['phone',568],['globe',610],['msg',652]];
-return `<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<aside class="side"><div class="logo">${I('db',24,'style="color:#fff"')}</div><div class="coach">${av(12,38)}<span class="free">FREE</span></div>
+return `<aside class="side"><div class="logo">${I('db',24,'style="color:#fff"')}</div><div class="coach" title="Coach · Free plan">${av(12,40)}<span class="free">FREE</span></div>
+<button class="nav theme" data-a="theme" style="top:auto;bottom:22px" aria-label="${S.theme==='light'?'Switch to dark mode':'Switch to light mode'}" title="${S.theme==='light'?'Dark mode':'Light mode'}">${I(S.theme==='light'?'moon':'sun',22)}</button>
 ${navs.map(([n,y,on])=>`<button class="nav${on?' on':''}" style="top:${y*1.125-22}px" aria-label="${n}">${I(n,22)}</button>`).join('')}</aside>
-<main class="dash"><div class="propi-wrap">${PROPI}</div>
-<div class="hdr-actions"><button class="ibtn theme" data-a="theme" aria-label="${S.theme==='light'?'Switch to dark mode':'Switch to light mode'}" title="${S.theme==='light'?'Dark mode':'Light mode'}">${I(S.theme==='light'?'moon':'sun',22)}</button>
-<button class="ibtn" data-a="notif" aria-label="Notifications">${I('bell',24)}<span class="badge">3</span></button>
-<button class="ibtn" data-a="openInbox" aria-label="Messages">${I('chat',24)}${unreadTotal()?`<span class="badge">${unreadTotal()}</span>`:''}</button></div>
-<div class="stats glass"><span class="it">${I('users',18)}3 New Clients<span class="up">+50%</span></span><i class="sep"></i><span class="it">${I('act',18)}86 Workouts Completed<span class="up">+12%</span></span><i class="sep"></i><span class="it">${I('doc',18)}5 Programs Shared<span class="up">+25%</span></span></div>
+<main class="dash">
+<div class="hdr-actions"><button class="ibtn" data-a="notif" aria-label="Notifications">${I('bell',24)}<span class="badge">3</span></button>
+<button class="ibtn" data-a="openInbox" aria-label="Messages">${I('chat',24)}${unreadTotal()?`<span class="badge">${unreadTotal()}</span>`:''}</button>
+</div>
+<div class="stats glass"><span class="it">${I('users',18)}9 New Clients<span class="up">+50%</span></span><i class="sep"></i><span class="it">${I('act',18)}86 Workouts Completed<span class="up">+12%</span></span><i class="sep"></i><span class="it">${I('doc',18)}5 Programs Shared<span class="up">+25%</span></span></div>
 <div class="sec-t" style="left:111px;top:205px">Weekly Report<span class="pro">★ PRO</span></div><div class="sec-s" style="left:111px;top:240px">How your clients are doing this week</div>
 <button class="sec-s" style="right:80px;top:226px;color:var(--ink);font-weight:600">View full report →</button>
 <section class="wr glass"><div class="metrics"><div><b>24</b><small>Active Clients</small><i>of 30 total</i></div><div><b>86</b><small>Total Workouts</small></div><div><b>365,500</b><small>Total Volume · kg</small></div><div><b>9</b><small>Personal Records</small></div></div>
@@ -111,42 +123,67 @@ function notifPanel(){return `<div class="npanel" role="dialog" aria-label="Need
 function rail(){if(!S.rail)return'';
 if(S.railMode==='client'&&S.chat)return clientPanel(C.find(c=>c.id===S.chat));
 const q=S.q.toLowerCase();const list=C.filter(c=>c.n.toLowerCase().includes(q));
-return `<aside class="rail"><div class="rail-h">${I('chat',24)}<span class="grow">Messages</span><button class="ib" data-a="closeInbox" aria-label="Close inbox">${I('x',20)}</button></div>
-<div class="row-b"><b>Inbox</b><button class="btn g" data-a="menu">New message</button></div>
+return `<aside class="rail"><div class="rail-h">${I('chat',24)}<span class="grow">Inbox</span><button class="btn g" data-a="newMsg">New message</button></div>
 <label class="search">${I('search',17,'style="color:var(--mu2)"')}<input id="q" placeholder="Search clients…" value="${esc(S.q)}" autocomplete="off"></label>
 <div class="convs">${S.broadcasts.filter(b=>b.n.toLowerCase().includes(q)).map(b=>`<div class="conv read bc"><span class="av" style="width:40px;height:40px">${I(b.icon,20)}</span><div class="tx"><b>${esc(b.n)}</b><small>${esc(b.pv)}</small></div><span class="tm">${b.tm}</span></div>`).join('')}
-${list.map(c=>`<button class="conv ${c.un?'unread':'read'}" data-a="openChat" data-id="${c.id}">${av(c.a,40)}<div class="tx"><b>${c.n}</b><small>${esc(c.pv)}</small></div><span class="tm">${c.tm}</span>${c.un?`<span class="cnt">${c.un}</span>`:''}</button>`).join('')||'<div class="empty">No clients match “'+esc(S.q)+'”</div>'}</div>
-${S.menu?`<div class="menu"><button data-a="byCal">${I('cal',20,'style="color:var(--g)"')}<span><b>By calendar</b><small>Message one class or a whole day</small></span></button><button data-a="byClients">${I('users',20,'style="color:var(--g)"')}<span><b>By clients</b><small>Pick people or everyone</small></span></button></div>`:''}</aside>`}
-function clientPanel(c){const u=c.upd||{trained:2+(c.a%3),meals:c.a%2==0,finish:'Program in progress',finishSub:'Keeps a steady weekly rhythm',pct:30+c.a*5};
-const notes=c.notes||[['doc','#73a0ff','No notes yet','Add a note to remember what matters for '+c.n.split(' ')[0]]];
-return `<aside class="rail"><div class="cp"><div class="top"><button class="back" data-a="backInbox">${I('left',18)}Inbox</button></div>
-<div class="prof">${av(c.a,92)}<h3>${c.n}</h3><p>Client since ${c.since||'2025'} · ${c.prog||'Strength Basics'} · ${c.ch}</p></div>
-<div class="lab">NOTES</div>${notes.map(([ic,col,t,s])=>`<div class="ncard"><span class="ic" style="background:${col}22;color:${col}">${I(ic,19)}</span><div><b>${t}</b><small>${s}</small></div></div>`).join('')}
-<div class="lab">UPDATES</div>
-${c.missed?`<div class="ncard"><span class="ic" style="background:#ffb83f22;color:#ffb83f">${I('clock',19)}</span><div><b>Missed ${c.missed.cls.split(' ·')[0]}</b><small>${c.missed.cls}</small></div></div>`:''}
-<div class="ncard"><span class="ic" style="background:#1fe85c22;color:#1fe85c">${I('db',19)}</span><div><b>Trained ${u.trained} times this week</b><div class="dots">${Array.from({length:7},(_, i)=>`<i class="${i<u.trained?'on':''}"></i>`).join('')}</div></div></div>
-<div class="ncard"><span class="ic" style="background:#1fe85c22;color:#1fe85c">${I('check',19)}</span><div><b>${u.meals?'Ate according to her plan':'Meal log incomplete'}</b><small>${u.meals?'Logged meals match the nutrition plan':'Two days without a meal log'}</small></div></div>
-<div class="ncard"><span class="ic" style="background:#1fe85c22;color:#1fe85c">${I('act',19)}</span><div style="flex:1"><b>${u.finish}</b><small>${u.finishSub}</small><div class="prog"><i style="width:${u.pct}%"></i></div></div></div></div></aside>`}
-
+${list.map(c=>`<button class="conv ${c.un?'unread':'read'}" data-a="openChat" data-id="${c.id}">${face(c,40)}<div class="tx"><b>${c.n}</b><small>${esc(c.pv)}</small></div><span class="tm">${c.tm}</span>${c.un?`<span class="cnt">${c.un}</span>`:''}</button>`).join('')||'<div class="empty">No clients match “'+esc(S.q)+'”</div>'}</div>
+</aside>`}
+const PROGS=['Strength Foundations','Lean & Strong','Mobility Reset','HIIT 30','Upper/Lower Split','Run Ready'];
+const GOALS=['Build strength','Lose 4 kg','Run 10K','Move without pain','Get consistent','Tone up'];
+function cinfo(c){const k=(c.a??0)*7+c.n.length;const r=n=>(k*9301+n*49297)%233280/233280;
+ const prog=c.prog||PROGS[k%PROGS.length],weeks=8,week=1+k%7,done=c.upd?c.upd.trained:2+k%3,planned=4+k%2;
+ const days=['M','T','W','T','F','S','S'].map((d,i)=>({d,s:i>0?'up':(c.missed&&i===0?'miss':'done')}));
+ // Mon 16 Nov is "today" → earlier days of last week shown as history
+ const hist=[...Array(7)].map((_,i)=>i<done?'d-ok':(c.missed&&i===done)?'d-miss':'d-rest');
+ const w0=58+Math.round(r(1)*24),trend=[...Array(8)].map((_,i)=>+(w0+1.6-i*.22+r(i+3)*.6).toFixed(1));
+ const next=['Lower Body · Tue 18:30','Pilates · Wed 07:00','HIIT Burn · Tue 16:30','Full Body · Thu 19:00'][k%4];
+ const recent=[[`Logged ${['Full Body','Upper Push','Lower Body','Core & Mobility'][k%4]}`,'Today'],
+  [k%3?`New PR · ${['Back Squat','Deadlift','Bench Press'][k%3]} ${50+k%40} kg`:'Weekly check-in answered','Sat'],
+  ['Weigh-in · '+trend[6]+' kg','Thu']];
+ return {prog,week,weeks,done,planned,hist,trend,next,recent,goal:c.goal||GOALS[k%GOALS.length],streak:3+k%12,att:78+k%20,since:c.since||['Jan 2025','May 2025','Aug 2025','Oct 2025'][k%4]}}
+function spark(v){const mn=Math.min(...v)-.3,mx=Math.max(...v)+.3,W=120,H=34;const pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-(y-mn)/(mx-mn)*H).toFixed(1)}`).join(' ');
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}"/><circle cx="${W}" cy="${(H-(v[v.length-1]-mn)/(mx-mn)*H).toFixed(1)}" r="3"/></svg>`}
+function clientPanel(c){const x=cinfo(c);const first=c.n.split(' ')[0];const d=(x.trend[7]-x.trend[0]).toFixed(1);
+const notes=(c.notes||[]).map(n=>[n[2],n[3]]);
+return `<aside class="rail"><div class="cp"><div class="top"><b>Client</b><span class="dh-act"><button class="ib" data-a="backInbox" aria-label="Back to inbox">${I('left',18)}</button></span></div>
+<div class="hero">${face(c,64)}<div><h3>${c.n}</h3><p>Client since ${x.since} · ${c.ch}</p><div class="tags"><span class="tg on">Active</span><span class="tg">${esc(x.goal)}</span></div></div></div>
+<div class="kpis"><div><b>${x.done}<i>/${x.planned}</i></b><small>sessions this week</small></div><div><b>${x.streak}</b><small>day streak</small></div><div><b>${x.att}<i>%</i></b><small>attendance</small></div></div>
+<section class="blk"><div class="bh"><span>Program</span><button class="lnk">Open</button></div>
+<div class="pg-name">${esc(x.prog)}</div><div class="pg-sub">Week ${x.week} of ${x.weeks}</div>
+<div class="seg">${[...Array(x.weeks)].map((_,i)=>`<i class="${i<x.week-1?'s-ok':i===x.week-1?'s-now':''}"></i>`).join('')}</div>
+<div class="next">${I('clock',15)}<span>Next · ${x.next}</span></div></section>
+<section class="blk"><div class="bh"><span>Last 7 days</span></div><div class="week7">${x.hist.map((h,i)=>`<div class="${h}"><i></i><small>${['M','T','W','T','F','S','S'][i]}</small></div>`).join('')}</div>
+${c.flag?`<div class="flag">${esc(c.flag)}</div>`:''}${c.missed?`<div class="flag">${first} missed ${esc(c.missed.cls.split(' ·')[0])} · ${esc(c.missed.cls.split('· ')[1]||'')}</div>`:''}</section>
+<section class="blk"><div class="bh"><span>Body weight</span><em class="${d<=0?'dn':'up'}">${d>0?'+':''}${d} kg · 8 wks</em></div><div class="bw"><b>${x.trend[7]}<i> kg</i></b>${spark(x.trend)}</div></section>
+<section class="blk"><div class="bh"><span>Notes</span><button class="lnk">+ Add</button></div>
+${notes.length?notes.map(([t,s])=>`<div class="note"><b>${esc(t)}</b><small>${esc(s)}</small></div>`).join(''):`<div class="note nempty">Nothing yet. Add what you want to remember about ${first}.</div>`}</section>
+<section class="blk"><div class="bh"><span>Recent</span></div><ul class="tl">${x.recent.map(([t,w])=>`<li><span>${esc(t)}</span><time>${w}</time></li>`).join('')}</ul></section>
+</div></aside>`}
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
 const showGhost=c.missed&&c.missed.mode==='ghost'&&!d;const showPulse=c.missed&&c.missed.mode==='pulse'&&!d;
-return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><button class="ib" data-a="closeChat" aria-label="Close">${I('x',18)}</button>${av(c.a,30)}<b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',22)}</button></div>
+return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh">${face(c,30)}<b>${c.n}</b><span class="dh-act"><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',22)}</button><button class="ib" data-a="closeChat" aria-label="Close">${I('x',18)}</button></span></div>
 ${S.min?'':`<div class="thread" id="thread"><div class="wall"></div>${c.thread.map(([k,t,meta])=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:`<div class="msg ${k}">${esc(t)}${meta?`<span class="meta">${esc(meta)}</span>`:''}</div>`).join('')}
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 ${showPulse?`<button class="suggest pulse" data-a="useSuggest">${I('spark',16,'style="color:var(--g)"')}Suggested: missed-session check-in<span class="u">Use</span></button>`:''}
 <div class="comp"><div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(missedMsg(c))}<br><span class="tag">✦ Suggested · click to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}</div>
-<div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span><button class="ib" data-a="schedPop" aria-label="Schedule send" style="background:rgba(var(--fg-rgb),.06)">${I('clock',19)}</button><button class="btn ${d.trim()?'g':''}" data-a="send" ${d.trim()?'':'disabled'}>${S.sched?'Schedule':'Send'}</button></div>
-${S.sched?`<div style="font-size:12px;color:var(--g);margin-top:6px">⏱ Will send ${S.sched} · <button data-a="clearSched" style="color:var(--mu);text-decoration:underline">cancel</button></div>`:''}</div>
+<div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span>${S.sched?`<button class="when" data-a="clearSched" title="Cancel scheduled time">${esc(S.sched)}<span class="wx" aria-hidden="true">×</span></button>`:''}<button class="ib clk${S.sched?' on':''}" data-a="schedPop" aria-label="Schedule send">${I('clock',19)}</button><button class="btn ${d.trim()?'g':''}" data-a="send" ${d.trim()?'':'disabled'}>Send</button></div>
+</div>
 ${S.schedPop?schedPop():''}`}</section>${!S.min?folders():''}`}
-function schedPop(){const opts=['Later today · 18:00','Tomorrow · 08:00','Monday · 08:00'];return `<div class="pop"><div class="t">Schedule send</div>${opts.map(o=>`<button data-a="pickSched" data-v="${o}" class="${S.sched===o?'on':''}">${o}</button>`).join('')}<div class="t">Custom</div><input type="datetime-local" id="custom" value="2026-11-16T18:00"><button data-a="pickCustom" style="color:var(--g);font-weight:600">Set custom time</button></div>`}
-function folders(){const pos=i=>({x:(i%3)*100,y:i<3?0:26});const a=S.folder;const order=[...T.keys()].filter(k=>k!==a).concat(a);
-return `<div class="folders${S.tpl?'':' hide'}" aria-hidden="${!S.tpl}">${order.map(k=>{const [lab,title,col,txt]=T[k];const act=k===a;const p=pos(k);const bg=act?'var(--fold-on)':`color-mix(in srgb,var(--fold) ${100-k*3}%,var(--ink))`;
-return `<button class="ftab" data-a="folder" data-i="${k}" style="left:${p.x}px;top:${p.y}px;background:${bg};${act?`border-color:${col};color:var(--ink)`:''};z-index:${act?20:k}"><i style="background:${col}"></i>${lab}</button>
-<div class="fbody" style="background:${bg};border-color:${act?col:'var(--line)'};z-index:${act?19:k-1}">${act?`<h4>${title||'No template'}</h4><p>${esc(txt)}</p>${k?`<button class="btn g" data-a="useTpl" data-i="${k}">Use template</button>`:`<button class="btn" data-a="newTpl">+ New template</button>`}`:''}</div>`}).join('')}</div>`}
+const TIMES=['08:00','10:00','12:00','16:00','18:00','20:00'];
+function schedPop(){const sp=S.sp;const days=[...Array(7)].map((_,k)=>addD(NOW,k));const d=days[sp.d];
+const past=t=>sp.d===0&&+t.slice(0,2)*60<=NOW.getHours()*60+NOW.getMinutes();
+return `<div class="sheet" role="dialog" aria-label="Send later"><div class="sh-h"><b>Send later</b><button class="ib" data-a="schedPop" aria-label="Close">${I('x',16)}</button></div>
+<div class="sh-days">${days.map((x,k)=>`<button class="${k===sp.d?'on':''}" data-a="spDay" data-k="${k}"><small>${k===0?'Today':DN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b></button>`).join('')}</div>
+<div class="sh-times">${TIMES.map(t=>`<button class="${sp.t===t?'on':''}" data-a="spTime" data-v="${t}" ${past(t)?'disabled':''}>${t}</button>`).join('')}</div>
+<div class="sh-f"><span>${sp.t?`${sp.d===0?'Today':DN[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)} · ${sp.t}`:'Pick a day and a time'}</span><button class="btn ${sp.t?'g':''}" data-a="spSet" ${sp.t?'':'disabled'}>Set time</button></div></div>`}
+function recTpl(){const c=S.panel?null:C.find(x=>x.id===S.chat);if(!c)return -1;if(c.missed)return T.findIndex(t=>t[0]==='Missed');if(c.id==='noa')return T.findIndex(t=>t[0]==='Injury');return -1}
+function folders(){const a=S.folder;const rec=recTpl();
+return `<div class="folders${S.tpl?'':' hide'}" aria-hidden="${!S.tpl}"><div class="ftabs">${T.map(([lab,,col],k)=>`<button class="ftab${k===a?' on':''}${k===rec&&k!==a?' rec':''}" data-a="pickTpl" data-i="${k}" style="--c:${col}" title="${k===rec?'Suggested · ':''}${k?esc(T[k][3]):'Clear the message'}"><span>${lab}</span></button>`).join('')}</div>
+<button class="ftab add" data-a="newTpl" aria-label="New template" title="New template">${I('plus',16)}</button></div>`}
 
 function calSmall(){const d=S.day;const lab=sameDay(d,NOW)?'Today':sameDay(d,addD(NOW,1))?'Tomorrow':sameDay(d,addD(NOW,-1))?'Yesterday':DN[d.getDay()];
 const list=dayClasses(d).filter(c=>S.filter==='All'||c.cat===S.filter);const n=S.sel.size;
-return `<section class="dock" aria-label="Calendar"><div class="dh"><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button><b>Calendar</b><button class="ib" data-a="fmenu" aria-label="Filter classes" style="${S.filter!=='All'?'color:var(--g)':''}">${I('filter',19)}</button><button class="ib" data-a="xcal" aria-label="Expand calendar">${I('expand',19)}</button></div>
+return `<section class="dock" aria-label="Calendar"><div class="dh"><button class="ib dh-lead" data-a="xcal" aria-label="Expand calendar" title="Expand">${I('expand',19)}</button><b>Choose classes</b><span class="dh-act"><button class="ib" data-a="fmenu" aria-label="Filter classes" style="${S.filter!=='All'?'color:var(--g)':''}">${I('filter',19)}</button><button class="ib" data-a="backNew" aria-label="Back to message">${I('left',18)}</button><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></span></div>
 ${S.fmenu?fmenu():''}
 <div class="cal-h"><button class="ib" data-a="day" data-d="-1" aria-label="Previous day">${I('left',20)}</button><div><b>${lab}</b><small>${DN[d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]}</small></div><button class="ib" data-a="day" data-d="1" aria-label="Next day">${I('right',20)}</button></div>
 <div class="classes" id="classes">${list.map(c=>`<button class="cls${c.past?' past':''}${S.sel.has(c.id)?' sel':''}" data-a="selCls" data-id="${c.id}" data-now="${!c.past&&!list.find(x=>!x.past&&x.at<c.at)?1:0}"><span class="t">${c.t}</span><b>${c.n}</b><span class="chk">${S.sel.has(c.id)?I('check',14):''}</span></button>`).join('')||'<div class="empty">No classes</div>'}</div>
@@ -163,24 +200,32 @@ else{title=String(a.getFullYear());body=`<div class="year">${MN.map((m,mi)=>{con
  const pm=l<NOW;const cur=a.getFullYear()===NOW.getFullYear()&&mi===NOW.getMonth();
  return `<button class="ym${pm?' pastm':''}${cur?' cur':''}" data-a="toMonth" data-m="${mi}"><div class="hh">${m}<small>${cnt} classes</small></div><div class="g">${'MTWTFSS'.split('').map(x=>`<span class="w">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length:l.getDate()},(_,x)=>{const d=new Date(a.getFullYear(),mi,x+1);return `<span class="${sameDay(d,NOW)?'td':d<NOW?'p':''}">${x+1}</span>`}).join('')}</div></button>`}).join('')}</div>`}
 const n=S.sel.size;
-return `<section class="xcal" aria-label="Calendar expanded"><div class="xh"><span class="grow">Calendar</span><button class="ib" data-a="xcal" aria-label="Collapse calendar">${I('collapse',20)}</button></div>
+return `<section class="xcal" aria-label="Calendar expanded"><div class="xh"><button class="ib dh-lead" data-a="xcal" aria-label="Collapse calendar" title="Collapse">${I('collapse',20)}</button><span class="grow" style="margin-left:12px">Calendar</span></div>
 <div class="xnav"><span></span><div class="c"><button class="ib" data-a="shift" data-d="-1" aria-label="Previous">${I('left',22)}</button><span>${title}</span><button class="ib" data-a="shift" data-d="1" aria-label="Next">${I('right',22)}</button></div>
 <div class="r"><button class="ib" data-a="fmenu" aria-label="Filter" style="${S.filter!=='All'?'color:var(--g)':''}">${I('filter',20)}</button>${S.fmenu?fmenu().replace('class="fmenu"','class="fmenu" style="right:150px;top:46px"'):''}<button class="vbtn" data-a="vmenu">${v}${I('down',18,'style="color:var(--ink)"')}</button>${S.vmenu?`<div class="vmenu">${['Week','Month','Year'].map(x=>`<button class="${x===v?'on':''}" data-a="setView" data-v="${x}">${x}</button>`).join('')}</div>`:''}</div></div>
 ${body}${n?`<div class="xfoot">${n} class${n>1?'es':''} selected<button class="btn" data-a="clearSel">Clear</button><button class="btn g" data-a="calNext">Message them</button></div>`:''}</section>`}
 
 function clientsPanel(){const q=S.cq.toLowerCase();const list=ALL.map((c,i)=>({...c,i})).filter(c=>c.n.toLowerCase().includes(q));const n=S.selClients.size;const cols=['#1fe85c','#73a0ff','#ffc94d','#ff8f8f','#b380ff'];
-return `<section class="dock" aria-label="Choose clients"><div class="dh"><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button><b>Message clients</b></div>
+return `<section class="dock" aria-label="Choose clients"><div class="dh"><b>Choose clients</b><span class="dh-act"><button class="ib" data-a="backNew" aria-label="Back to message">${I('left',18)}</button><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></span></div>
 <label class="search" style="margin-top:12px">${I('search',17,'style="color:var(--mu2)"')}<input id="cq" placeholder="Search ${ALL.length} clients…" value="${esc(S.cq)}" autocomplete="off"></label>
 <div class="clist">${list.map(c=>`<button class="crow${S.selClients.has(c.i)?' sel':''}" data-a="selClient" data-i="${c.i}">${c.a!=null?av(c.a,34):`<span class="ini" style="background:${cols[c.i%5]}">${c.n.split(' ').map(x=>x[0]).join('')}</span>`}<b>${esc(c.n)}</b><span class="chk">${S.selClients.has(c.i)?I('check',14):''}</span></button>`).join('')}</div>
 <div class="foot"><span class="grow">${n} selected</span><button class="btn" data-a="selAllClients">${n===ALL.length?'Clear':'Select all'}</button><button class="btn ${n?'g':''}" data-a="clientsNext" ${n?'':'disabled'}>Next</button></div></section>`}
-function composePanel(){const b=S.bcTo;const counts={WhatsApp:0,Email:0,FitPros:0};b.people.forEach(p=>counts[p.ch]++);
-return `<section class="dock" aria-label="New message"><div class="dh"><button class="ib" data-a="${b.kind==='classes'?'byCal':'byClients'}" aria-label="Back">${I('left',18)}</button><b>New message</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div>
-<div class="to"><div>To · ${esc(b.title)}<small>${esc(b.sub)}</small></div><span class="btn" style="height:30px;display:flex;align-items:center;gap:6px;font-size:13px">${I('users',15)}${b.people.length}</span></div>
-<div class="chs"><span>${I('wa',16,'style="color:#25d366"')}${counts.WhatsApp}</span><span>${I('mail',16,'style="color:#73a0ff"')}${counts.Email}</span><span>${I('phone',16,'style="color:var(--g)"')}${counts.FitPros}</span><span style="color:var(--mu)">Each person receives a private message</span></div>
+function toList(){const q=S.tq.trim().toLowerCase();const m=x=>!q||x.toLowerCase().includes(q);
+const has=l=>S.to.some(t=>t.label===l);
+const people=ALL.map((c,i)=>({...c,i})).filter(c=>m(c.n)&&!has(c.n));
+return `<div class="tolist" role="listbox">
+${m('all clients everyone')&&!has('Everyone')?`<button class="tl-row" data-a="addAll"><span class="tl-ic">${I('users',18)}</span><span><b>All clients</b><small>${ALL.length} people · each gets a private message</small></span></button>`:''}
+${m('calendar class')?`<button class="tl-row" data-a="byCal"><span class="tl-ic">${I('cal',18)}</span><span><b>By calendar</b><small>Everyone in a class or a whole day</small></span>${I('right',16)}</button>`:''}
+<div class="tl-h">Clients</div>${people.slice(0,q?8:40).map(c=>`<button class="tl-row" data-a="addPerson" data-i="${c.i}">${c.a!=null?av(c.a,32):`<span class="ini" style="background:#73a0ff;width:32px;height:32px;font-size:12px">${c.n.split(' ').map(w=>w[0]).join('')}</span>`}<span><b>${c.n}</b><small>${c.ch}</small></span></button>`).join('')||'<div class="empty">No one matches</div>'}
+</div>`}
+function newPanel(){const ok=S.to.length&&S.bcText.trim();const n=uniq(S.to.flatMap(t=>t.people)).length;
+return `<section class="dock" aria-label="New message"><div class="dh"><b>New message</b><span class="dh-act"><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></span></div>
+<div class="tofield${S.toOpen?' open':''}" data-a="toOpen"><span class="tl">To</span>${S.to.map((t,k)=>`<span class="tochip">${t.icon?I(t.icon,14):''}${esc(t.label)}<button data-a="rmTo" data-i="${k}" aria-label="Remove ${esc(t.label)}">${I('x',12)}</button></span>`).join('')}<input id="tq" placeholder="${S.to.length?'':'People, groups or everyone'}" value="${esc(S.tq)}" autocomplete="off">${S.toOpen?toList():''}</div>
+${n?`<div class="tosum">${I('users',14)}${n} ${n===1?'person':'people'} · each gets a private message</div>`:''}
 <div class="bigbox"><textarea id="bc" placeholder="Write your message… use {first_name} to personalise">${esc(S.bcText)}</textarea></div>
-<div class="comp"><div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span><button class="ib" data-a="schedPop" aria-label="Schedule send" style="background:rgba(var(--fg-rgb),.06)">${I('clock',19)}</button><button class="btn ${S.bcText.trim()?'g':''}" data-a="sendBc" ${S.bcText.trim()?'':'disabled'}>${S.sched?'Schedule':'Send'}</button></div>
-${S.sched?`<div style="font-size:12px;color:var(--g);margin-top:6px">⏱ Will send ${S.sched} · <button data-a="clearSched" style="color:var(--mu);text-decoration:underline">cancel</button></div>`:''}</div>${S.schedPop?schedPop():''}</section>${folders()}`}
-function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>Sent</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><br><button class="btn g" data-a="closePanel">Back to inbox</button></div></div></section>`}
+<div class="comp"><div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span>${S.sched?`<button class="when" data-a="clearSched" title="Cancel scheduled time">${esc(S.sched)}<span class="wx" aria-hidden="true">×</span></button>`:''}<button class="ib clk${S.sched?' on':''}" data-a="schedPop" aria-label="Schedule send">${I('clock',19)}</button><button class="btn ${ok?'g':''}" data-a="sendNew" ${ok?'':'disabled'}>Send</button></div>
+</div>${S.schedPop?schedPop():''}</section>${folders()}`}
+function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>Sent</b><span class="dh-act"><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></span></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><br><button class="btn g" data-a="closePanel">Back to inbox</button></div></div></section>`}
 
 function editor(){if(!S.editor)return'';const e=S.editor;const cats=[['Injury & recovery','#ff6b6b'],['Schedule change','#73a0ff'],['Personal check-in','#1fe85c'],['Motivation','#ffc94d'],['Nutrition','#ff9f43']];
 const prevTxt=(e.text||'').replace(/\{first_name\}/g,'Noa').replace(/\{last_session\}/g,'Monday’s session').replace(/\{next_session\}/g,'Wed 18 Nov at 18:00').replace(/\{coach_name\}/g,'Dafna');
@@ -192,9 +237,42 @@ return `<div class="scrim"><div class="modal" role="dialog" aria-label="New temp
 <div><div class="fld">Preview</div><div class="prev"><div style="font-size:12px;color:var(--mu);margin-bottom:10px">Example for Noa Cohen</div><div class="msg out" style="max-width:100%">${esc(prevTxt||'Your message will appear here')}</div></div></div>
 <div class="mrow"><button class="btn" data-a="closeEditor">Cancel</button><button class="btn g" data-a="saveTpl" ${e.name&&e.text?'':'disabled'}>Save template</button></div></div></div>`}
 
-function render(){const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
+const DOODLE={
+dumbbell:'<rect x="4" y="34" width="10" height="32" rx="3"/><rect x="15" y="40" width="7" height="20" rx="2"/><path d="M22 50h56"/><rect x="78" y="40" width="7" height="20" rx="2"/><rect x="86" y="34" width="10" height="32" rx="3"/>',
+kettle:'<path d="M34 34c-3-18 4-26 16-26s19 8 16 26"/><path d="M22 66c0-18 12-30 28-30s28 12 28 30c0 12-7 20-15 20H37c-8 0-15-8-15-20z"/><path d="M40 62h20"/>',
+plate:'<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="7"/><path d="M50 10v5M50 85v5M10 50h5M85 50h5"/>',
+rope:'<rect x="8" y="10" width="9" height="26" rx="4.5"/><rect x="83" y="10" width="9" height="26" rx="4.5"/><path d="M12 36c0 64 76 64 76 0"/>',
+watch:'<circle cx="50" cy="56" r="32"/><path d="M50 56V36M50 56l12 8M42 12h16M50 12v12M76 28l6-6"/>',
+shoe:'<path d="M10 66c0-10 4-22 10-30l14 6c6 3 10 8 18 10l26 6c8 2 12 8 12 14v6H10z"/><path d="M10 72h80M36 44l-4 8M44 48l-4 8M52 52l-3 7"/>',
+bottle:'<path d="M42 8h16v10l6 10v58c0 4-3 6-6 6H42c-3 0-6-2-6-6V28l6-10z"/><path d="M36 46h28M36 66h28"/>',
+barbell:'<path d="M6 50h88"/><rect x="16" y="28" width="8" height="44" rx="2"/><rect x="25" y="34" width="6" height="32" rx="2"/><rect x="76" y="28" width="8" height="44" rx="2"/><rect x="69" y="34" width="6" height="32" rx="2"/>',
+ball:'<circle cx="50" cy="50" r="38"/><path d="M14 40c24 10 48 10 72 0M14 60c24-10 48-10 72 0M50 12v76"/>',
+whistle:'<path d="M20 44h44c12 0 22 8 22 20s-10 20-22 20-22-8-22-20H20z"/><circle cx="64" cy="64" r="6"/><path d="M20 44v-8h20v8M86 30l8-8"/>',
+play:'<path d="M10 20l12 12M22 20L10 32"/><path d="M34 30c22-22 50-18 60 8" stroke-dasharray="5 7"/><path d="M86 30l8 8-11 3"/><circle cx="20" cy="76" r="8"/><path d="M32 76h40M66 70l6 6-6 6"/>',
+tally:'<path d="M20 22v56M34 22v56M48 22v56M62 22v56M12 70l60-40"/>',
+pulse:'<path d="M4 54h22l8-20 12 40 10-52 10 32h30"/>',
+mat:'<rect x="10" y="30" width="62" height="40" rx="4"/><circle cx="78" cy="50" r="16"/><circle cx="78" cy="50" r="7"/>'};
+const DPLACE=[['dumbbell',140,40,74,-14],['pulse',560,30,90,4],['kettle',980,20,60,10],['plate',1460,140,70,0],
+['watch',110,330,58,12],['shoe',600,300,80,-6],['barbell',1080,250,110,18],['bottle',1500,360,52,-12],['whistle',1820,330,58,22],
+['tally',120,620,56,-4],['ball',520,560,66,0],['mat',860,560,84,-10],['play',1240,600,110,6],['kettle',1660,620,56,-18],
+['plate',300,880,52,0],['dumbbell',720,930,80,24],['watch',1110,900,50,-16],['shoe',1460,920,72,10],['rope',1820,880,62,14],
+['barbell',380,170,80,-30],['ball',1300,40,44,0],['bottle',90,470,46,16],['pulse',1100,440,70,-3]];
+const doodleHTML=()=>DPLACE.map(([k,x,y,sz,r],i)=>`<svg class="dd" viewBox="0 0 100 100" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;--r:${r}deg;--a:${3+(i%4)}deg;animation-duration:${11+(i*7)%9}s;animation-delay:-${(i*13)%11}s"><g filter="url(#rough)">${DOODLE[k]}</g></svg>`).join('');
+const SPOTS=[[355,46],[1180,46],[760,211],[470,567],[1300,567]];let spot=0;
+function propiLoop(){const w=document.querySelector('.propi-wrap');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const EX=['squat','pullup','rope','squat'];const later=(f,ms)=>setTimeout(f,ms);
+ function go(n,done){const [x,y]=SPOTS[n];const [x0,y0]=SPOTS[spot];spot=n;const dist=Math.hypot(x-x0,y-y0);
+  const ms=Math.max(1800,dist/140*1000);w.style.transitionDuration=ms+'ms';w.style.setProperty('--leap',ms+'ms');w.classList.add(y===y0?'walk':'leap');if(x<x0)w.classList.add('flip');
+  w.style.left=x+'px';w.style.top=y+'px';later(()=>{w.classList.remove('walk','leap','flip');done&&done()},ms+80)}
+ function exercise(){const e=EX[Math.floor(Math.random()*EX.length)];w.classList.add('ex','ex-'+e);later(()=>w.classList.remove('ex','ex-'+e),9000)}
+ function tick(){if(document.hidden||S.xcal){later(tick,5000);return}
+  if(Math.random()<.5){let n;do{n=Math.floor(Math.random()*SPOTS.length)}while(n===spot);go(n,()=>{if(Math.random()<.6)later(exercise,1200)})}else exercise();
+  later(tick,22000+Math.random()*16000)}
+ later(tick,8000)}
+let UI;function mountStatic(){stage.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.4"/></filter></svg><div class="bgfx"><div class="blob b1"></div><div class="doodles">${doodleHTML()}</div></div><div class="propi-wrap">${PROPI}</div><div id="ui"></div>`;UI=document.getElementById('ui')}
+function render(){if(!UI){mountStatic();propiLoop()}const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
 const th=document.getElementById('thread');const atBottom=!th||th.scrollTop+th.clientHeight>=th.scrollHeight-20;
-stage.innerHTML=dash()+rail()+(S.panel==='cal'?calSmall():S.panel==='clients'?clientsPanel():S.panel==='compose'?composePanel():S.panel==='done'?donePanel():chat())+xcal()+editor()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
+UI.innerHTML=dash()+rail()+(S.panel==='cal'?calSmall():S.panel==='clients'?clientsPanel():S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat())+stackBars()+xcal()+editor()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 const t=document.getElementById('thread');if(t&&atBottom)t.scrollTop=t.scrollHeight;
 const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}}
@@ -202,52 +280,67 @@ function toast(m){S.toast=m;render();clearTimeout(toast.t);toast.t=setTimeout(()
 function scrollToNow(){const el=document.querySelector('#classes [data-now="1"]');const box=document.getElementById('classes');if(el&&box)box.scrollTop=el.offsetTop-box.offsetTop-4;else if(box)box.scrollTop=0}
 
 /* ---------- actions ---------- */
+function park(){let it=null;if(S.chat)it={k:'chat',id:S.chat};else if(['new','cal','clients'].includes(S.panel)&&(S.to.length||S.bcText.trim()))it={k:'new',to:S.to.slice(),bc:S.bcText};
+ if(!it)return;S.stack=S.stack.filter(x=>!(x.k==='chat'&&it.k==='chat'&&x.id===it.id));S.stack.unshift(it);S.stack=S.stack.slice(0,3)}
+function openChatId(id){if(S.chat!==id)park();S.stack=S.stack.filter(x=>!(x.k==='chat'&&x.id===id));A._openChat(id)}
+function stackBars(){return S.stack.map((it,i)=>{const c=it.k==='chat'&&C.find(x=>x.id===it.id);
+ const lab=c?c.n:(it.to.length?'To: '+it.to.map(t=>t.label).join(', '):'New message');
+ return `<div class="sbar" style="right:${782+i*252}px"><button class="sb-main" data-a="restore" data-i="${i}">${c?face(c,26):`<span class="sb-ic">${I('chat',15)}</span>`}<span>${esc(lab)}</span></button><button class="ib" data-a="unstack" data-i="${i}" aria-label="Close">${I('x',15)}</button></div>`}).join('')}
 const A={
 theme(){S.theme=S.theme==='light'?'dark':'light';document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('fp-theme',S.theme)}catch(e){}},openInbox(){S.rail=true;S.railMode='inbox';S.notif=false;S.menu=false},closeInbox(){S.rail=false;S.chat=null;S.panel=null;S.xcal=false},
 notif(){S.notif=!S.notif},menu(){S.menu=!S.menu},
-openChat(el){const c=C.find(x=>x.id===el.dataset.id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.min=false;S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
-backInbox(){S.railMode='inbox'},closeChat(){S.chat=null;S.railMode='inbox';S.tpl=false},minChat(){S.min=!S.min;S.tpl=false;S.schedPop=false},
-tpl(){S.tpl=!S.tpl;S.schedPop=false},folder(el){S.folder=+el.dataset.i},
-useTpl(el){const txt=T[+el.dataset.i][3];if(S.panel==='compose')S.bcText=txt.replace(/^Hi /,'Hi {first_name}, ');else S.draft[S.chat]=txt;S.tpl=false},
+openChat(el){openChatId(el.dataset.id)},_openChat(id){const c=C.find(x=>x.id===id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.min=false;S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
+backInbox(){S.railMode='inbox'},closeChat(){S.chat=null;S.railMode='inbox';S.tpl=false;S.schedPop=false},minChat(){S.min=!S.min;S.tpl=false;S.schedPop=false;if(S.min)S.railMode='inbox';else S.railMode='client'},
+tpl(){S.tpl=!S.tpl;S.schedPop=false},pickTpl(el){const k=+el.dataset.i;S.folder=k;const cc=S.chat&&C.find(x=>x.id===S.chat);const txt=!k?'':(T[k][0]==='Missed'&&cc&&cc.missed&&!S.panel)?missedMsg(cc):T[k][3];if(S.panel==='new')S.bcText=txt.replace(/^Hi /,'Hi {first_name}, ');else if(S.chat)S.draft[S.chat]=txt},folder(el){S.folder=+el.dataset.i},
+useTpl(el){const txt=T[+el.dataset.i][3];if(S.panel==='new')S.bcText=txt.replace(/^Hi /,'Hi {first_name}, ');else S.draft[S.chat]=txt;S.tpl=false},
 useSuggest(){const c=C.find(x=>x.id===S.chat);S.draft[c.id]=missedMsg(c)},
-schedPop(){S.schedPop=!S.schedPop;S.tpl=false},pickSched(el){S.sched=el.dataset.v;S.schedPop=false},
+schedPop(){S.schedPop=!S.schedPop;S.tpl=false},spDay(el){S.sp.d=+el.dataset.k;if(S.sp.t&&S.sp.d===0&&+S.sp.t.slice(0,2)*60<=NOW.getHours()*60+NOW.getMinutes())S.sp.t=null},spTime(el){S.sp.t=el.dataset.v},spSet(){const d=addD(NOW,S.sp.d);S.sched=`${S.sp.d===0?'Today':DN[d.getDay()].slice(0,3)} ${S.sp.t}`;S.schedPop=false},
 pickCustom(){const v=document.getElementById('custom').value;if(v){const d=new Date(v);S.sched=`${DN[d.getDay()].slice(0,3)} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}S.schedPop=false},
 clearSched(){S.sched=null},
 send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim();if(!t)return;
  if(c.missed)c.missed=null;c.thread.push(['out',t,S.sched?`⏱ Scheduled · ${S.sched}`:'Now · '+c.ch]);c.pv=(S.sched?'Scheduled: ':'You: ')+t;c.tm='Now';S.draft[c.id]='';S.sched=null},
-byCal(){S.panel='cal';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;setTimeout(scrollToNow)},
+byCal(){S.toOpen=false;S.tq='';S.panel='cal';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;setTimeout(scrollToNow)},
 byClients(){S.panel='clients';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null},
-closePanel(){S.panel=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
+newMsg(){park();S.panel='new';S.tq='';S.to=[];S.toOpen=false;S.bcText='';S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;S.xcal=false;S.notif=false;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},backNew(){S.panel='new';S.xcal=false},toOpen(){S.toOpen=true;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},
+addAll(){S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL});S.tq='';S.toOpen=false},
+addClass(el){const [ds,t]=el.dataset.id.split('|');const c=dayClasses(new Date(ds)).find(x=>x.t===t);S.to.push({k:'class',label:`${c.t} ${c.n}`,icon:'cal',people:classPeople([c])});S.tq='';S.toOpen=false},
+addPerson(el){const p=ALL[+el.dataset.i];S.to.push({k:'person',label:p.n,people:[p]});S.tq='';S.toOpen=false},
+rmTo(el){S.to.splice(+el.dataset.i,1)},
+sendNew(){const people=uniq(S.to.flatMap(t=>t.people));const title=S.to.map(t=>t.label).join(', ');S.bcTo={kind:S.to.some(t=>t.k==='class')?'classes':'clients',title,people};S.toOpen=false;A.sendBc()},restore(el){const it=S.stack.splice(+el.dataset.i,1)[0];park();if(it.k==='chat'){S.stack=S.stack.filter(x=>!(x.k==='chat'&&x.id===it.id));A._openChat(it.id)}else{S.chat=null;S.railMode='inbox';S.panel='new';S.to=it.to;S.bcText=it.bc;S.tq='';S.toOpen=false;S.tpl=false}},unstack(el){S.stack.splice(+el.dataset.i,1)},closePanel(){S.panel=null;S.to=[];S.tq='';S.toOpen=false;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
 day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(scrollToNow)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id)},
 selAll(){const ids=dayClasses(S.day).filter(c=>S.filter==='All'||c.cat===S.filter).map(c=>c.id);const all=ids.every(i=>S.sel.has(i));ids.forEach(i=>all?S.sel.delete(i):S.sel.add(i))},
 clearSel(){S.sel.clear()},
-calNext(){const ids=[...S.sel];const cls=ids.map(id=>{const [ds,t]=id.split('|');return dayClasses(new Date(ds)).find(c=>c.t===t)});const people=[];cls.forEach((c,k)=>{for(let i=0;i<c.people;i++)people.push(ALL[(i*7+k*3)%ALL.length])});
- S.bcTo={kind:'classes',title:cls.length===1?`${cls[0].t} ${cls[0].n}`:`${cls.length} classes`,sub:cls.length===1?`${DN[cls[0].at.getDay()]} ${cls[0].at.getDate()} ${MN[cls[0].at.getMonth()]} · ${people.length} participants · individual delivery`:`${people.length} participants · ${cls.map(c=>c.n).slice(0,2).join(', ')}${cls.length>2?'…':''}`,people};S.panel='compose';S.xcal=false;S.bcText=''},
+calNext(){const ids=[...S.sel];const cls=ids.map(id=>{const [ds,t]=id.split('|');return dayClasses(new Date(ds)).find(c=>c.t===t)});const people=classPeople(cls);
+ cls.forEach(c=>{const l=`${c.t} ${c.n}`;if(!S.to.some(t=>t.label===l))S.to.push({k:'class',label:l,icon:'cal',people:classPeople([c])})});S.sel.clear();S.panel='new';S.xcal=false},
 selClient(el){const i=+el.dataset.i;S.selClients.has(i)?S.selClients.delete(i):S.selClients.add(i)},
 selAllClients(){if(S.selClients.size===ALL.length)S.selClients.clear();else ALL.forEach((_,i)=>S.selClients.add(i))},
-clientsNext(){const people=[...S.selClients].map(i=>ALL[i]);S.bcTo={kind:'clients',title:people.length===ALL.length?`All clients (${people.length})`:people.length===1?people[0].n:`${people.length} clients`,sub:people.slice(0,4).map(p=>p.n.split(' ')[0]).join(', ')+(people.length>4?` and ${people.length-4} more`:''),people};S.panel='compose';S.bcText=''},
-draftHoliday(){S.notif=false;S.rail=true;S.railMode='inbox';S.chat=null;S.selClients=new Set(ALL.map((_,i)=>i));A.clientsNext();S.bcText=T[5][3]},
-sendBc(){const b=S.bcTo;S.done={n:b.people.length,title:b.title,sched:S.sched};S.broadcasts.unshift({n:b.kind==='classes'?'Broadcast · Classes':'Broadcast · Clients',pv:(S.sched?'Scheduled · ':'Sent · ')+b.title,tm:S.sched?S.sched.split(' · ')[0]:'Now',icon:b.kind==='classes'?'cal':'users'});S.panel='done';S.sel.clear();S.selClients.clear();S.bcText='';S.sched=null;S.tpl=false},
+clientsNext(){const people=[...S.selClients].map(i=>ALL[i]);if(people.length===ALL.length){S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL})}else people.forEach(p=>{if(!S.to.some(t=>t.label===p.n))S.to.push({k:'person',label:p.n,people:[p]})});S.selClients.clear();S.panel='new'},
+draftHoliday(){S.notif=false;S.rail=true;S.railMode='inbox';S.chat=null;S.to=[{k:'all',label:'Everyone',icon:'users',people:ALL}];S.panel='new';S.toOpen=false;S.bcText=T[5][3].replace(/^Happy/,'Hi {first_name}! Happy')},
+sendBc(){const b=S.bcTo;S.to=[];S.tq='';S.done={n:b.people.length,title:b.title,sched:S.sched};S.broadcasts.unshift({n:b.kind==='classes'?'Broadcast · Classes':'Broadcast · Clients',pv:(S.sched?'Scheduled · ':'Sent · ')+b.title,tm:S.sched?S.sched.split(' · ')[0]:'Now',icon:b.kind==='classes'?'cal':'users'});S.panel='done';S.sel.clear();S.selClients.clear();S.bcText='';S.sched=null;S.tpl=false},
 xcal(){S.xcal=!S.xcal;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
 shift(el){const d=+el.dataset.d,a=S.anchor;S.anchor=S.xview==='Week'?addD(a,7*d):S.xview==='Month'?new Date(a.getFullYear(),a.getMonth()+d,1):new Date(a.getFullYear()+d,0,1)},
 toWeek(el){S.anchor=new Date(+el.dataset.t);S.xview='Week'},toMonth(el){S.anchor=new Date(S.anchor.getFullYear(),+el.dataset.m,1);S.xview='Month'},
 newTpl(){S.editor={name:'',cat:'Personal check-in',text:''};S.tpl=false},closeEditor(){S.editor=null},
 tcat(el){S.editor.cat=el.dataset.v},tvar(el){const ta=document.getElementById('ttext');const v=`{${el.dataset.v}}`;const s=ta.selectionStart??S.editor.text.length;S.editor.text=S.editor.text.slice(0,s)+v+S.editor.text.slice(s)},
 saveTpl(){const e=S.editor;T.push([e.name.slice(0,11),e.name,'#1fe85c',e.text]);S.folder=T.length-1;S.editor=null;S.tpl=true;toast('Template saved')}};
-const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView']);
+const KEEP_MENUS=new Set(['toOpen','menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
+ if(!el&&S.toOpen&&!e.target.closest('.tofield,.tolist')){S.toOpen=false;render();return}
+ if(!el&&S.rail&&e.target.closest('.dash,.side,.bgfx')&&!e.target.closest('.npanel')){A.closeInbox();render();return}
  if(!el){if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render()}return}
- const a=el.dataset.a;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
+ const a=el.dataset.a;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(!['spDay','spTime','pickSched','pickCustom'].includes(a))S.schedPop=false}
  if(A[a]){A[a](el);render();if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
 stage.addEventListener('input',e=>{const t=e.target;
- if(t.id==='q'){S.q=t.value;render()}else if(t.id==='cq'){S.cq=t.value;render()}
+ if(t.id==='q'){S.q=t.value;render()}else if(t.id==='cq'){S.cq=t.value;render()}else if(t.id==='tq'){S.tq=t.value;S.toOpen=true;render()}
  else if(t.id==='draft'){S.draft[S.chat]=t.value;const btn=stage.querySelector('[data-a="send"]');btn.disabled=!t.value.trim();btn.classList.toggle('g',!!t.value.trim());t.style.height='22px';t.style.height=Math.min(96,t.scrollHeight)+'px'}
- else if(t.id==='bc'){S.bcText=t.value;const btn=stage.querySelector('[data-a="sendBc"]');btn.disabled=!t.value.trim();btn.classList.toggle('g',!!t.value.trim())}
+ else if(t.id==='bc'){S.bcText=t.value;const btn=stage.querySelector('[data-a="sendNew"]');const ok=!!(t.value.trim()&&S.to.length);btn.disabled=!ok;btn.classList.toggle('g',ok)}
  else if(t.id==='tname'){S.editor.name=t.value;stage.querySelector('[data-a="saveTpl"]').disabled=!(S.editor.name&&S.editor.text)}
  else if(t.id==='ttext'){S.editor.text=t.value;render()}});
-stage.addEventListener('keydown',e=>{if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
+stage.addEventListener('keydown',e=>{if(e.target.id==='tq'&&e.key==='Backspace'&&!e.target.value&&S.to.length){S.to.pop();render();return}
+ if(e.target.id==='tq'&&e.key==='Escape'){S.toOpen=false;render();return}
+ if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.key==='Escape'){S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor)S.editor=null;else if(S.tpl)S.tpl=false;render()}
  if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(c.missed&&c.missed.mode==='ghost'){e.preventDefault();A.useSuggest();render()}}});
 document.documentElement.dataset.theme=S.theme;
