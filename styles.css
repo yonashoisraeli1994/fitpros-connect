@@ -748,3 +748,18 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 :root[data-pal][data-theme=light] .bgfx{background:
  radial-gradient(70% 60% at 6% 98%,color-mix(in srgb,var(--p2) 6%,#fff) 0,transparent 70%),
  linear-gradient(45deg,color-mix(in srgb,var(--p2) 5%,#f6f5f1) 0%,color-mix(in srgb,var(--p2) 22%,#e6e5df) 100%)!important}
+
+/* hand-over-hand while moving along a wall */
+.propi-wrap.shim .sarm-n{animation:hoh .55s ease-in-out infinite alternate}
+.propi-wrap.shim .sarm-f{animation:hoh .55s ease-in-out infinite alternate-reverse}
+.propi-wrap.shim .sleg-n{animation:kick .55s ease-in-out infinite alternate}
+.propi-wrap.shim .sleg-f{animation:kick .55s ease-in-out infinite alternate-reverse}
+@keyframes hoh{from{transform:rotate(155deg)}to{transform:rotate(182deg)}}
+@keyframes kick{from{transform:rotate(10deg)}to{transform:rotate(-14deg)}}
+.propi-wrap.climb .sarm-n,.propi-wrap.climb .sarm-f{transform:rotate(168deg)}
+/* arms reach above the head when gripping an edge */
+.propi-wrap.hang .sarm-n,.propi-wrap.hang .sarm-f,.propi-wrap.climb .sarm-n,.propi-wrap.climb .sarm-f{animation:none;transform:rotate(174deg) scaleY(1.75)}
+.propi-wrap.shim .sarm-n{animation:hoh2 .55s ease-in-out infinite alternate}
+.propi-wrap.shim .sarm-f{animation:hoh2 .55s ease-in-out infinite alternate-reverse}
+@keyframes hoh2{from{transform:rotate(166deg) scaleY(1.75)}to{transform:rotate(182deg) scaleY(1.55)}}
+.propi-wrap.pull .sarm-n,.propi-wrap.pull .sarm-f{transform:rotate(150deg) scaleY(1.4)}
