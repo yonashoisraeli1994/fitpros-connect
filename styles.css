@@ -699,3 +699,16 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 :root[data-pal] .rail .conv,:root[data-pal] .rail .search{background:color-mix(in srgb,var(--p2) 20%,var(--card))}
 :root[data-pal] .rail .conv.unread{background:linear-gradient(90deg,color-mix(in srgb,var(--g) 14%,var(--card)),color-mix(in srgb,var(--p2) 20%,var(--card)))}
 :root[data-pal] .tolist,:root[data-pal] .dock .sheet{background:var(--gl)!important;backdrop-filter:blur(26px)}
+
+/* ---- home background: one-colour depth (screen colour only, light → dark), no main colour ---- */
+:root[data-pal]:not([data-theme=light]) .bgfx{background:
+ radial-gradient(70% 60% at 78% 8%,color-mix(in srgb,var(--p2) 42%,var(--bg2)) 0,transparent 70%),
+ radial-gradient(60% 70% at 8% 96%,color-mix(in srgb,var(--p2) 8%,#06060b) 0,transparent 75%),
+ linear-gradient(155deg,color-mix(in srgb,var(--p2) 34%,var(--bg2)) 0%,var(--bg2) 45%,color-mix(in srgb,var(--p2) 14%,#07070d) 100%)}
+:root[data-pal]:not([data-theme=light]){--blob1:color-mix(in srgb,var(--p2) 70%,#fff);--blob2:color-mix(in srgb,var(--p2) 60%,#000)}
+:root[data-pal]:not([data-theme=light]) .bgfx .b1{opacity:.22}
+:root[data-pal]:not([data-theme=light]) .bgfx .b2{opacity:.55}
+:root[data-pal][data-theme=light] .bgfx{background:
+ radial-gradient(70% 60% at 78% 8%,color-mix(in srgb,var(--p2) 8%,#fff) 0,transparent 70%),
+ linear-gradient(155deg,color-mix(in srgb,var(--p2) 6%,#f4f3ef) 0%,color-mix(in srgb,var(--p2) 18%,#e9e8e2) 100%)}
+:root[data-pal][data-theme=light]{--blob1:color-mix(in srgb,var(--p2) 25%,#fff);--blob2:color-mix(in srgb,var(--p2) 35%,#fff)}
