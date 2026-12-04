@@ -723,3 +723,28 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 :root[data-pal][data-theme=light] .bgfx{background:
  radial-gradient(70% 60% at 10% 95%,color-mix(in srgb,var(--p2) 8%,#fff) 0,transparent 70%),
  linear-gradient(335deg,color-mix(in srgb,var(--p2) 18%,#e9e8e2) 0%,color-mix(in srgb,var(--p2) 6%,#f4f3ef) 100%)}
+
+/* ---- Propi going down a level: hang from the edge, drop, land soft ---- */
+.propi-wrap.hang .sarm-n,.propi-wrap.hang .sarm-f{animation:none;transform:rotate(172deg)}
+.propi-wrap.hang .sleg-n{animation:dangle2 1.5s ease-in-out infinite}.propi-wrap.hang .sleg-f{animation:dangle2 1.5s ease-in-out infinite reverse}
+@keyframes dangle2{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
+.propi-wrap.land .sleg-n{transform:rotate(-40deg)}.propi-wrap.land .sleg-f{transform:rotate(34deg)}
+.propi-wrap.land .propi.pside>g{translate:0 6px;transition:translate .2s}
+.propi-wrap.land .sarm-n,.propi-wrap.land .sarm-f{transform:rotate(-30deg)}
+/* going up: pull over the edge */
+.propi-wrap.pull .sarm-n,.propi-wrap.pull .sarm-f{transform:rotate(165deg)}
+.propi-wrap.pull .sleg-n{transform:rotate(-28deg)}.propi-wrap.pull .sleg-f{transform:rotate(18deg)}
+/* peeking around a panel: front view, leaning, waving at the user */
+.propi-wrap.peek .propi:not(.pside){display:block;transform-origin:50% 95%;animation:peeklean 2.8s ease-in-out}
+.propi-wrap.peek .propi.pside{display:none}
+.propi-wrap.peek .sr{animation:wave .5s ease-in-out 4 alternate .5s}
+@keyframes peeklean{0%{transform:translateX(0) rotate(0)}20%,80%{transform:translateX(16px) rotate(12deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-110deg)}}
+/* background: darkest top-right, lightest bottom-left */
+:root[data-pal]:not([data-theme=light]) .bgfx{background:
+ radial-gradient(70% 65% at 6% 98%,color-mix(in srgb,var(--p2) 46%,var(--bg2)) 0,transparent 72%),
+ radial-gradient(65% 60% at 96% 2%,color-mix(in srgb,var(--p2) 6%,#05050a) 0,transparent 78%),
+ linear-gradient(45deg,color-mix(in srgb,var(--p2) 36%,var(--bg2)) 0%,var(--bg2) 50%,color-mix(in srgb,var(--p2) 10%,#06060b) 100%)!important}
+:root[data-pal][data-theme=light] .bgfx{background:
+ radial-gradient(70% 60% at 6% 98%,color-mix(in srgb,var(--p2) 6%,#fff) 0,transparent 70%),
+ linear-gradient(45deg,color-mix(in srgb,var(--p2) 5%,#f6f5f1) 0%,color-mix(in srgb,var(--p2) 22%,#e6e5df) 100%)!important}
