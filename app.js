@@ -328,26 +328,40 @@ function occluders(){const o=[];if(S.rail)o.push([1560,0,360,1080]);
  if(S.notif)o.push([1380,104,460,300]);if(S.palOpen)o.push([65,860,260,220]);return o}
 const hit=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
 const spotFree=n=>{const [x,y]=SPOTS[n];const r=[x+10,y,80,100];return !occluders().some(o=>hit(r,o))};
-const PBOT={guard(){}};
+const PBOT={guard(){}};const LANE=78;
 function propiLoop(){const w=document.querySelector('.propi-wrap');if(!w)return;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const EX=['squat','pullup','rope','squat'];const later=(f,ms)=>setTimeout(f,ms);let cur=[...SPOTS[0]];let busy=false;
- const MV=['mv','walk','run','fall','climb','flip'];const clear=()=>w.classList.remove(...MV);
+ const MV=['mv','walk','run','fall','climb','flip','hang','land','peek','pull'];const clear=()=>w.classList.remove(...MV);
  function seg(prop,to,ms,ease,cls,flip,done){w.style.transition=`${prop} ${ms}ms ${ease}`;clear();w.classList.add('mv',...cls);if(flip)w.classList.add('flip');
   requestAnimationFrame(()=>{w.style[prop]=to+'px'});later(done,ms+40)}
  function moveTo(x,y,done){w.classList.remove('ex','ex-squat','ex-pullup','ex-rope');
   if(calm){w.style.transition='none';w.style.left=x+'px';w.style.top=y+'px';cur=[x,y];done&&done();return}
   busy=true;
   // walk along card edges only; change rows in the open lane beside the cards, never through them
-  const LANE=78;
   const horiz=(tx,next)=>{const d=Math.abs(tx-cur[0]);if(d<2)return next();const lf=tx<cur[0];const run=d>700;const ms=Math.round(d/(run?150:65)*1000);cur[0]=tx;seg('left',tx,ms,'linear',[run?'run':'walk'],lf,next)};
   const vert=(ty,next)=>{const d=ty-cur[1];if(Math.abs(d)<2)return next();cur[1]=ty;
-   if(d>0)seg('top',ty,Math.round(700+d*1.4),'cubic-bezier(.55,0,1,.6)',['fall'],true,next);else seg('top',ty,Math.round(900+(-d)*1.6),'cubic-bezier(.2,.9,.3,1)',['climb'],true,next)};
+   if(d>0){ // going down: hold the edge, lower slowly, let go, land with bent knees
+    const y0=cur[1]-d;const hangTo=y0+Math.min(46,d*.4);
+    seg('top',hangTo,1500,'ease-in-out',['hang'],true,()=>{
+     seg('top',ty,Math.round(260+Math.sqrt(d-(hangTo-y0))*26),'cubic-bezier(.5,0,1,.5)',['fall'],true,()=>{
+      clear();w.classList.add('mv','land','flip');later(()=>{w.classList.remove('land');next()},520)})})}
+   else{ // going up: jump, grab the edge, pull up
+    seg('top',ty+40,Math.round(500+(-d)*.9),'cubic-bezier(.2,.9,.3,1)',['climb'],true,()=>seg('top',ty,1100,'ease-in-out',['pull'],true,next))}};
   const fin=()=>{clear();w.style.transition='none';busy=false;done&&done()};
   if(Math.abs(y-cur[1])<2)horiz(x,fin);else horiz(LANE,()=>vert(y,()=>horiz(x,fin)))}
  function go(n,done){spot=n;moveTo(SPOTS[n][0],SPOTS[n][1],done)}
  function nearestFree(){let best=-1,bd=1e9;SPOTS.forEach((p,n)=>{if(!spotFree(n))return;const d=Math.hypot(p[0]-cur[0],(p[1]-cur[1])*2);if(d<bd){bd=d;best=n}});return best}
+ PBOT.place=(x,y)=>{cur=[x,y];spot=-1;w.style.transition='none';w.style.left=x+'px';w.style.top=y+'px'};
+ window.PBOT=PBOT;
  PBOT.guard=()=>{if(busy)return;if(S.xcal){if(cur[0]!==XSPOT[0]||cur[1]!==XSPOT[1]){spot=-1;moveTo(XSPOT[0],XSPOT[1])}return}
-  if(spot<0||!spotFree(spot)){const n=nearestFree();if(n>=0)go(n)}};
+  if(spot<0||!spotFree(spot)){
+   // something opened on top of him: step out from under it, peek around its edge at the user, then go elsewhere
+   const box=[cur[0]+10,cur[1],80,100];const occ=occluders().find(o=>hit(box,o));
+   const px=occ?Math.round(occ[0]-92):-1;const pbox=[px+10,cur[1],80,100];
+   const n=nearestFree();
+   if(occ&&px>LANE+20&&!occluders().some(o=>hit(pbox,o))){
+    busy=true;moveTo(px,cur[1],()=>{busy=true;w.classList.add('peek');later(()=>{w.classList.remove('peek');busy=false;const m=nearestFree();if(m>=0)go(m)},2800)})}
+   else if(n>=0)go(n)}};
  function exercise(){const e=EX[Math.floor(Math.random()*EX.length)];w.classList.add('ex','ex-'+e);later(()=>w.classList.remove('ex','ex-'+e),9000)}
  function tick(){if(calm)return;if(document.hidden||busy||S.xcal){later(tick,5000);return}
   const free=SPOTS.map((_,n)=>n).filter(n=>n!==spot&&spotFree(n));
