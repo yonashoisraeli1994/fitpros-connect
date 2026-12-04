@@ -63,7 +63,7 @@ input,textarea{font:inherit;color:var(--ink)}
 .hdr-actions{position:absolute;right:80px;top:40px;display:flex;gap:14px;z-index:4}
 .ibtn{position:relative;width:52px;height:52px;border-radius:50%;background:rgba(var(--fg-rgb),.07);display:grid;place-items:center;color:var(--ink)}
 .ibtn:hover{background:rgba(var(--fg-rgb),.12)}
-.badge{position:absolute;right:-3px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2.5px var(--bg)}
+.badge{position:absolute;right:-3px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 5px;box-shadow:none}
 .glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px)}
 .stats{position:absolute;left:111px;right:80px;top:117px;height:60px;display:flex;align-items:center;justify-content:center;gap:42px;font-size:15px;font-weight:600}
 .stats span.up{color:var(--g);font-size:13px;margin-left:16px}
@@ -314,7 +314,7 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 @keyframes bob{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-2px) rotate(1.5deg)}}
 /* leaping between rows: one soft arc */
 .propi-wrap.leap{transition-timing-function:cubic-bezier(.5,0,.5,1)!important}
-.propi-wrap.leap .propi{animation:arc var(--leap,1.8s) ease-in-out}
+
 @keyframes arc{0%{transform:translateY(0)}15%{transform:translateY(4px) scaleY(.94)}50%{transform:translateY(-46px)}85%{transform:translateY(3px) scaleY(.95)}100%{transform:translateY(0)}}
 .propi-wrap.ex .leg{animation:none!important;transform:none}
 .propi-wrap.ex .el path[fill="white"],.propi-wrap.ex .er path[fill="white"]{opacity:0;transition:opacity .3s}
@@ -332,7 +332,7 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 .propi-wrap.ex-pullup .sl{transform:rotate(140deg)}.propi-wrap.ex-pullup .sr{transform:rotate(-140deg)}
 @keyframes pullup{0%,100%{transform:translateY(-14px)}50%{transform:translateY(-30px)}}
 /* jump rope: easy rhythm */
-.propi-wrap.ex-rope .rope{opacity:1;transform-box:view-box;transform-origin:36px 48px;animation:rope .8s linear infinite}
+.propi-wrap.ex-rope .rope{opacity:1}
 .propi-wrap.ex-rope .bod{animation:jump .8s ease-in-out infinite}
 .propi-wrap.ex-rope .sl{transform:rotate(28deg)}.propi-wrap.ex-rope .sr{transform:rotate(-28deg)}
 @keyframes rope{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
@@ -496,3 +496,184 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 /* filter button in the calendar: palette colour, next to back */
 .ib.fbtn,.ib.fbtn:hover,.ib.fbtn.fon{background:none;color:var(--g)}
 .ib.fbtn.fon .svgi{stroke-width:2.4}
+
+/* narrow paused conversations when many are open */
+.dock.idle{transition:width .25s ease,right .25s ease}
+.dock.idle.narrow .dh b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock.idle.narrow .msg{max-width:92%;font-size:13px}
+.dock.idle.narrow .comp-idle{margin:8px 10px 12px}
+
+/* ---- Propi on the move: side view, real steps ---- */
+.propi.pside{display:none}
+.propi-wrap.mv .propi:not(.pside){display:none}
+.propi-wrap.mv .propi.pside{display:block}
+.propi-wrap.flip .propi.pside{transform:scaleX(-1)}
+.propi.pside g{transform-box:view-box}
+.propi.pside .sarm-n>*{stroke:color-mix(in srgb,var(--m,var(--p)) 62%,#000);stroke-width:.9}
+.propi.pside .sleg-n{transform-origin:32px 67px}.propi.pside .sleg-f{transform-origin:38.7px 67px}
+.propi.pside .sarm-n{transform-origin:34.5px 48px}.propi.pside .sarm-f{transform-origin:41.3px 48px}
+.propi.pside .s-body,.propi.pside .s-all{transform-origin:36px 86px}
+/* walk */
+.propi-wrap.walk .sleg-n{animation:sw-a 1.1s ease-in-out infinite}
+.propi-wrap.walk .sleg-f{animation:sw-a 1.1s ease-in-out infinite reverse}
+.propi-wrap.walk .sarm-n{animation:sw-b 1.1s ease-in-out infinite}
+.propi-wrap.walk .sarm-f{animation:sw-b 1.1s ease-in-out infinite reverse}
+.propi-wrap.walk .propi.pside>g{animation:bob2 .55s ease-in-out infinite alternate}
+@keyframes sw-a{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}
+@keyframes sw-b{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+@keyframes bob2{from{translate:0 0}to{translate:0 -1.6px}}
+/* run: longer stride, lean forward */
+.propi-wrap.run .sleg-n{animation:rn-a .62s linear infinite}
+.propi-wrap.run .sleg-f{animation:rn-a .62s linear infinite reverse}
+.propi-wrap.run .sarm-n{animation:rn-b .62s linear infinite}
+.propi-wrap.run .sarm-f{animation:rn-b .62s linear infinite reverse}
+.propi-wrap.run .propi.pside{rotate:7deg}
+.propi-wrap.run.flip .propi.pside{rotate:-7deg}
+.propi-wrap.run .propi.pside>g{animation:bob3 .31s ease-in-out infinite alternate}
+@keyframes rn-a{0%,100%{transform:rotate(44deg)}50%{transform:rotate(-40deg)}}
+@keyframes rn-b{0%,100%{transform:rotate(-46deg)}50%{transform:rotate(40deg)}}
+@keyframes bob3{from{translate:0 0}to{translate:0 -4px}}
+/* drop down: arms up, legs together */
+.propi-wrap.fall .sarm-n,.propi-wrap.fall .sarm-f{transform:rotate(155deg)}
+.propi-wrap.fall .sleg-n{transform:rotate(-12deg)}.propi-wrap.fall .sleg-f{transform:rotate(10deg)}
+/* climb up: tucked jump */
+.propi-wrap.climb .sleg-n{transform:rotate(-38deg)}.propi-wrap.climb .sleg-f{transform:rotate(30deg)}
+.propi-wrap.climb .sarm-n,.propi-wrap.climb .sarm-f{transform:rotate(-150deg)}
+
+/* ---- background close-up illustration ---- */
+.ill{position:absolute;aspect-ratio:1;height:auto;opacity:.55;transform:rotate(var(--ir));animation:illsway 90s ease-in-out infinite alternate;will-change:transform;pointer-events:none}
+@keyframes illsway{from{transform:rotate(calc(var(--ir) - 4deg)) translate(-18px,10px)}to{transform:rotate(calc(var(--ir) + 4deg)) translate(18px,-10px)}}
+:root{--i1:#161a16;--i2:#222922;--i3:color-mix(in srgb,var(--p) 30%,#334033)}
+:root[data-pal]:not([data-theme=light]){--i1:color-mix(in srgb,var(--p2) 38%,#0d0d16);--i2:color-mix(in srgb,var(--p2) 50%,#1b1b27);--i3:color-mix(in srgb,var(--p) 55%,color-mix(in srgb,var(--p2) 40%,#2a2a36))}
+:root[data-theme=light]{--i1:color-mix(in srgb,var(--p2) 14%,#d9d8d0);--i2:color-mix(in srgb,var(--p2) 12%,#e6e5de);--i3:color-mix(in srgb,var(--p) 30%,#f4f3ee)}
+@media (prefers-reduced-motion:reduce){.ill{animation:none}}
+
+/* ---- coloured palettes: floating windows take a touch of the main colour, so they lift off the screen ---- */
+:root[data-pal]:not([data-theme=light]){--win:color-mix(in srgb,var(--p) 13%,var(--panel));--win2:color-mix(in srgb,var(--p) 10%,var(--card))}
+:root[data-pal][data-theme=light]{--win:color-mix(in srgb,var(--p) 12%,var(--panel));--win2:color-mix(in srgb,var(--p) 9%,var(--card))}
+:root[data-pal] .rail,:root[data-pal] .dock,:root[data-pal] .npanel,:root[data-pal] .menu,:root[data-pal] .fmenu,:root[data-pal] .vmenu,:root[data-pal] .pal,:root[data-pal] .sheet,:root[data-pal] .tolist{background:var(--win)}
+:root[data-pal] .rail .conv,:root[data-pal] .rail .search,:root[data-pal] .dock .reply,:root[data-pal] .dock .bigbox,:root[data-pal] .comp-idle,:root[data-pal] .dock .msg.in{background:var(--win2)}
+:root[data-pal] .rail{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 18%,var(--panel)) 0,var(--win) 260px)}
+:root[data-pal] .ftab{background:color-mix(in srgb,var(--c) 12%,var(--win))}
+
+/* very narrow paused chats: just the face */
+.dock.idle.tiny .dh{padding:0 8px;justify-content:center}
+.dock.idle.tiny .dh b,.dock.idle.tiny .dh .ib[data-a=minDock],.dock.idle.tiny .comp-idle,.dock.idle.tiny .idle-body{display:none}
+.dock.idle.tiny .dh .dh-act{position:absolute;top:2px;right:2px;margin:0}
+.dock.idle.tiny .dh .dh-act .ib{width:22px;height:22px}
+.dock.idle.tiny .thread{display:none}
+/* coloured palettes: dashboard cards take a touch of the main colour so the data reads against the screen */
+:root[data-pal]:not([data-theme=light]){--glass:color-mix(in srgb,var(--p) 11%,color-mix(in srgb,var(--p2) 24%,rgba(18,18,26,.72)))}
+:root[data-pal][data-theme=light]{--glass:color-mix(in srgb,var(--p) 10%,rgba(250,250,246,.8))}
+:root[data-pal] .dash .pc,:root[data-pal] .dash .goal{background:color-mix(in srgb,var(--p) 10%,rgba(var(--fg-rgb),.05))}
+
+/* ---- background shapes as line art: outline + hatched fill, no grain ---- */
+.ill{opacity:1}
+.ill *{fill:url(#hatchI)!important;stroke:var(--ill-c)!important;stroke-width:4.5px!important;stroke-linejoin:round;stroke-linecap:round;opacity:1!important}
+.ill [fill="none"]{fill:none!important}
+.ill g>path[style*="stroke:var(--i3)"]{stroke-width:3px!important;stroke-dasharray:2 14}
+:root{--ill-c:color-mix(in srgb,var(--p) 17%,transparent)}
+:root[data-pal]:not([data-theme=light]){--ill-c:color-mix(in srgb,var(--p) 24%,transparent)}
+:root[data-theme=light]{--ill-c:color-mix(in srgb,var(--p) 45%,transparent)}
+
+/* chat wallpaper sits behind the scrolling thread, so it never leaves gaps */
+.dock>.wall{position:absolute;left:0;right:0;top:56px;bottom:0;z-index:0;border-radius:0}
+.dock>.thread{position:relative;z-index:1;background:transparent}
+.dock>.dh,.dock>.comp,.dock>.comp-idle,.dock>.suggest,.dock>.idle-body{position:relative;z-index:2}
+/* background shapes: outline only, in a lighter tone of the screen colour */
+.ill *{fill:none!important;stroke:var(--ill-c)!important;stroke-width:5px!important}
+:root{--ill-c:color-mix(in srgb,var(--p2) 22%,transparent)}
+:root[data-pal]:not([data-theme=light]){--ill-c:color-mix(in srgb,var(--p2) 55%,rgba(255,255,255,.14))}
+:root[data-theme=light]{--ill-c:color-mix(in srgb,var(--p2) 40%,transparent)}
+:root[data-pal][data-theme=light]{--ill-c:color-mix(in srgb,var(--p2) 45%,transparent)}
+
+/* ---- frosted glass on the main container cards ---- */
+.dash .glass{
+ background:linear-gradient(155deg,rgba(var(--fg-rgb),.10) 0%,rgba(var(--fg-rgb),.03) 38%,rgba(var(--fg-rgb),.015) 100%),color-mix(in srgb,var(--glass) 70%,transparent);
+ backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+ border:1px solid rgba(var(--fg-rgb),.12);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,calc(.28*var(--shk)));
+ position:absolute}
+.dash .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.08),transparent 55%)}
+:root[data-theme=light] .dash .glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 34px rgba(0,0,0,.08)}
+
+/* line athlete: drawn once on load, then drifts very slowly */
+.bgline{position:absolute;right:40px;top:40px;width:1000px;height:1000px;overflow:visible;fill:none;stroke:var(--ill-c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:linedrift 80s ease-in-out infinite alternate}
+.bgline path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 7s ease-out .4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes linedrift{from{transform:translate(-14px,8px) rotate(-1.2deg)}to{transform:translate(14px,-8px) rotate(1.2deg)}}
+:root:not([data-pal]) .bgline{stroke:color-mix(in srgb,var(--p) 30%,transparent)}
+/* soft out-of-focus shapes */
+.bgblur{position:absolute;filter:blur(52px);fill:color-mix(in srgb,var(--p) 70%,var(--bg2));stroke:color-mix(in srgb,var(--p) 70%,var(--bg2));transform:rotate(var(--r));animation:blurdrift 70s ease-in-out infinite alternate;will-change:transform}
+:root:not([data-pal]) :root:not([data-pal]) :root[data-theme=light] .bgblur{opacity:.6}
+@keyframes blurdrift{from{transform:translate(-30px,20px) rotate(calc(var(--r) - 5deg))}to{transform:translate(30px,-20px) rotate(calc(var(--r) + 5deg))}}
+@media (prefers-reduced-motion:reduce){.bgline,.bgblur{animation:none}.bgline path{stroke-dashoffset:0;animation:none}}
+
+:root:not([data-pal]) .bgblur{fill:color-mix(in srgb,var(--p) 28%,var(--bg2));stroke:color-mix(in srgb,var(--p) 28%,var(--bg2))}
+:root[data-theme=light] .bgblur{fill:color-mix(in srgb,var(--p) 45%,var(--bg2));stroke:color-mix(in srgb,var(--p) 45%,var(--bg2))}
+/* the 'Sent' card fades away softly */
+.dock.sent{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.dock.sent.fade{opacity:0;transform:translateY(24px)}
+
+/* ---- glass everywhere it holds content: sidebar, inbox, chats, notifications ----
+   cards = light glass; text-heavy panels = denser glass so reading stays easy */
+.side,.rail,.dock,.npanel{
+ backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 20px 50px rgba(0,0,0,calc(.35*var(--shk)))}
+.side{background:linear-gradient(180deg,rgba(var(--fg-rgb),.06),rgba(var(--fg-rgb),.02)),color-mix(in srgb,var(--side) 62%,transparent);border-right:1px solid rgba(var(--fg-rgb),.08)}
+.rail{background:linear-gradient(180deg,rgba(var(--fg-rgb),.07),rgba(var(--fg-rgb),.02) 30%),color-mix(in srgb,var(--panel) 80%,transparent)!important}
+.dock{background:linear-gradient(180deg,rgba(var(--fg-rgb),.07),rgba(var(--fg-rgb),.02) 25%),color-mix(in srgb,var(--panel) 82%,transparent)}
+.npanel{background:linear-gradient(160deg,rgba(var(--fg-rgb),.08),rgba(var(--fg-rgb),.02) 40%),color-mix(in srgb,var(--panel) 78%,transparent)!important;border:1px solid rgba(var(--fg-rgb),.12)}
+:root[data-pal] .rail{background:linear-gradient(180deg,rgba(var(--fg-rgb),.07),rgba(var(--fg-rgb),.02) 30%),color-mix(in srgb,var(--win) 80%,transparent)!important}
+:root[data-pal] .dock{background:linear-gradient(180deg,rgba(var(--fg-rgb),.07),rgba(var(--fg-rgb),.02) 25%),color-mix(in srgb,var(--win) 82%,transparent)}
+:root[data-pal] .npanel{background:linear-gradient(160deg,rgba(var(--fg-rgb),.08),rgba(var(--fg-rgb),.02) 40%),color-mix(in srgb,var(--win) 78%,transparent)!important}
+:root[data-theme=light] .side,:root[data-theme=light] .rail,:root[data-theme=light] .dock,:root[data-theme=light] .npanel{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 16px 40px rgba(0,0,0,.08)}
+/* chat wallpaper sits on the glass, keep it from muddying text */
+.dock>.wall{opacity:.9}
+
+/* ---- one glass for everything: same tint, same density ----
+   data-glass="a" tints with the main colour, "b" with the second colour */
+:root{--glass-t:var(--p)}
+:root[data-glass=b]{--glass-t:var(--p2)}
+:root{--gl:color-mix(in srgb,color-mix(in srgb,var(--glass-t) 22%,var(--panel)) 74%,transparent);--gl-sheen:linear-gradient(160deg,rgba(var(--fg-rgb),.08),rgba(var(--fg-rgb),.02) 40%)}
+:root:not([data-pal]){--gl:color-mix(in srgb,color-mix(in srgb,var(--glass-t) 8%,var(--panel)) 74%,transparent)}
+:root[data-theme=light]{--gl:color-mix(in srgb,color-mix(in srgb,var(--glass-t) 12%,#fbfbf8) 70%,transparent)}
+.dash .glass,.side,.rail,.dock,.npanel,
+:root[data-pal] .rail,:root[data-pal] .dock,:root[data-pal] .npanel{
+ background:var(--gl-sheen),var(--gl)!important;
+ backdrop-filter:blur(26px) saturate(1.35)!important;-webkit-backdrop-filter:blur(26px) saturate(1.35)!important;
+ border-color:rgba(var(--fg-rgb),.12)!important}
+.dash .glass::before{display:none}
+
+/* ---- clean background: two soft colour glows drifting very slowly behind the glass ---- */
+.bgfx .b1{width:1300px;height:900px;left:auto;right:-260px;top:-380px;background:radial-gradient(closest-side,var(--blob1),transparent);filter:blur(30px);opacity:var(--blobo);animation:glowA 60s ease-in-out infinite alternate}
+.bgfx .b2{display:block;width:1200px;height:900px;left:-200px;top:auto;bottom:-420px;background:radial-gradient(closest-side,var(--blob2),transparent);filter:blur(30px);opacity:calc(var(--blobo)*.9);animation:glowB 75s ease-in-out infinite alternate}
+:root:not([data-pal]) .bgfx .b2{display:block;opacity:calc(var(--blobo)*.5)}
+@keyframes glowA{from{transform:translate(0,0) scale(1)}to{transform:translate(-260px,140px) scale(1.12)}}
+@keyframes glowB{from{transform:translate(0,0) scale(1.05)}to{transform:translate(300px,-160px) scale(.95)}}
+
+/* jump rope: the rope sweeps over the head and under the feet; he hops as it passes below */
+.propi .rope .rp{d:path("M8 72 Q36 -24 64 72")}
+.propi-wrap.ex-rope .rope .rp{animation:ropeswing 1.1s linear infinite}
+.propi-wrap.ex-rope .bod{animation:ropehop 1.1s ease-in-out infinite}
+.propi-wrap.ex-rope .sl{transform:rotate(30deg)}.propi-wrap.ex-rope .sr{transform:rotate(-30deg)}
+@keyframes ropeswing{
+ 0%{d:path("M8 72 Q36 -24 64 72");stroke-width:1.6}
+ 25%{d:path("M8 72 Q36 40 64 72");stroke-width:1.1}
+ 50%{d:path("M8 72 Q36 122 64 72");stroke-width:1.6}
+ 75%{d:path("M8 72 Q36 100 64 72");stroke-width:2.2}
+ 100%{d:path("M8 72 Q36 -24 64 72");stroke-width:1.6}}
+@keyframes ropehop{0%,30%,70%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+/* header round buttons use the same glass */
+.ibtn{background:var(--gl-sheen),var(--gl)!important;backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);border:1px solid rgba(var(--fg-rgb),.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+
+/* palette picker: own colours */
+.pal{flex-direction:column;align-items:stretch}
+.pal-row{display:flex;gap:8px}
+.sw.cust{display:grid;place-items:center;color:#fff;border:2px dashed rgba(var(--fg-rgb),.35)}
+.sw.cust.on{border-style:solid;border-color:var(--ink)}
+.pal-cust{display:flex;gap:10px;padding:10px 2px 2px;border-top:1px solid var(--line);margin-top:8px}
+.pal-cust label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);cursor:pointer}
+.pal-cust input{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.pal-cust input::-webkit-color-swatch-wrapper{padding:0}.pal-cust input::-webkit-color-swatch{border:2px solid rgba(var(--fg-rgb),.2);border-radius:50%}
