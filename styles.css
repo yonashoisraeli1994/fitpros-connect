@@ -691,3 +691,11 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 .dock{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 24%,var(--panel)) 80%,transparent);--win2:color-mix(in srgb,var(--p2) 18%,var(--card))}
 :root[data-theme=light] .dock{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 14%,#fbfbf8) 74%,transparent)}
 :root[data-pal] .dock .msg.in,:root[data-pal] .dock .reply,:root[data-pal] .dock .bigbox,:root[data-pal] .comp-idle{background:color-mix(in srgb,var(--p2) 20%,var(--card))}
+
+/* the whole messaging area (inbox, client panel, chats and their pop-ups) keeps the screen colour */
+.rail,.tolist,.dock .sheet{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 24%,var(--panel)) 80%,transparent);--win2:color-mix(in srgb,var(--p2) 18%,var(--card))}
+:root[data-theme=light] .rail,:root[data-theme=light] .tolist,:root[data-theme=light] .dock .sheet{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 14%,#fbfbf8) 74%,transparent)}
+:root[data-pal] .rail{background:var(--gl-sheen),var(--gl)!important}
+:root[data-pal] .rail .conv,:root[data-pal] .rail .search{background:color-mix(in srgb,var(--p2) 20%,var(--card))}
+:root[data-pal] .rail .conv.unread{background:linear-gradient(90deg,color-mix(in srgb,var(--g) 14%,var(--card)),color-mix(in srgb,var(--p2) 20%,var(--card)))}
+:root[data-pal] .tolist,:root[data-pal] .dock .sheet{background:var(--gl)!important;backdrop-filter:blur(26px)}
