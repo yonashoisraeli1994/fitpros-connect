@@ -320,9 +320,10 @@ function stageBox(e){const k=stage.getBoundingClientRect();const sc=k.width/1920
 function textRects(){const out=[];const w=document.createTreeWalker(UI.querySelector('.dash')||UI,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()?1:2});const rg=document.createRange();let n;
  while((n=w.nextNode())){rg.selectNodeContents(n);for(const r of rg.getClientRects()){if(r.width<2)continue;const k=stage.getBoundingClientRect(),sc=k.width/1920;out.push([(r.left-k.left)/sc-6,(r.top-k.top)/sc-6,r.width/sc+12,r.height/sc+12])}}
  UI.querySelectorAll('.dash .ibtn,.dash .av,.dash .bar,.dash .chip').forEach(e=>out.push(stageBox(e)));return out}
-function buildSpots(){const cards=[...UI.querySelectorAll('.dash .stats,.dash .wr,.dash .goals,.dash .act')].map(stageBox);const tr=textRects();const list=[];
- cards.forEach(([x,y,w])=>{for(let px=x+10;px<=x+w-100;px+=40){const sp=[Math.round(px),Math.round(y-71)];const box=[sp[0]+14,sp[1]+4,72,92];if(!tr.some(t=>hit(box,t)))list.push(sp)}});
+function buildSpots(){CARDS=[...UI.querySelectorAll('.dash .stats,.dash .wr,.dash .goals,.dash .act')].map(stageBox);const tr=textRects();const list=[];
+ CARDS.forEach(([x,y,w],ci)=>{for(let px=x+10;px<=x+w-100;px+=40){const sp=[Math.round(px),Math.round(y-71),ci];const box=[sp[0]+14,sp[1]+4,72,92];if(!tr.some(t=>hit(box,t)))list.push(sp)}});
  if(list.length)SPOTS=list}
+let CARDS=[];
 function occluders(){const o=[];if(S.rail)o.push([1560,0,360,1080]);
  const ak=activeKey();S.order.forEach(k=>{const R=slotRight(k);const top=S.mins.has(k)?1024:540;const W=slotW(k);o.push([1920-R-W-(k===ak&&S.tpl?50:0),top,W+(k===ak&&S.tpl?50:0),1080-top])});
  if(S.notif)o.push([1380,104,460,300]);if(S.palOpen)o.push([65,860,260,220]);return o}
@@ -330,45 +331,64 @@ const hit=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
 const spotFree=n=>{const [x,y]=SPOTS[n];const r=[x+10,y,80,100];return !occluders().some(o=>hit(r,o))};
 const PBOT={guard(){}};const LANE=78;
 function propiLoop(){const w=document.querySelector('.propi-wrap');if(!w)return;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const EX=['squat','pullup','rope','squat'];const later=(f,ms)=>setTimeout(f,ms);let cur=[...SPOTS[0]];let busy=false;
- const MV=['mv','walk','run','fall','climb','flip','hang','land','peek','pull'];const clear=()=>w.classList.remove(...MV);
- function seg(prop,to,ms,ease,cls,flip,done){w.style.transition=`${prop} ${ms}ms ${ease}`;clear();w.classList.add('mv',...cls);if(flip)w.classList.add('flip');
-  requestAnimationFrame(()=>{w.style[prop]=to+'px'});later(done,ms+40)}
- function moveTo(x,y,done){w.classList.remove('ex','ex-squat','ex-pullup','ex-rope');
-  if(calm){w.style.transition='none';w.style.left=x+'px';w.style.top=y+'px';cur=[x,y];done&&done();return}
-  busy=true;
-  // walk along card edges only; change rows in the open lane beside the cards, never through them
-  const horiz=(tx,next)=>{const d=Math.abs(tx-cur[0]);if(d<2)return next();const lf=tx<cur[0];const run=d>700;const ms=Math.round(d/(run?150:65)*1000);cur[0]=tx;seg('left',tx,ms,'linear',[run?'run':'walk'],lf,next)};
-  const vert=(ty,next)=>{const d=ty-cur[1];if(Math.abs(d)<2)return next();cur[1]=ty;
-   if(d>0){ // going down: hold the edge, lower slowly, let go, land with bent knees
-    const y0=cur[1]-d;const hangTo=y0+Math.min(46,d*.4);
-    seg('top',hangTo,1500,'ease-in-out',['hang'],true,()=>{
-     seg('top',ty,Math.round(260+Math.sqrt(d-(hangTo-y0))*26),'cubic-bezier(.5,0,1,.5)',['fall'],true,()=>{
-      clear();w.classList.add('mv','land','flip');later(()=>{w.classList.remove('land');next()},520)})})}
-   else{ // going up: jump, grab the edge, pull up
-    seg('top',ty+40,Math.round(500+(-d)*.9),'cubic-bezier(.2,.9,.3,1)',['climb'],true,()=>seg('top',ty,1100,'ease-in-out',['pull'],true,next))}};
-  const fin=()=>{clear();w.style.transition='none';busy=false;done&&done()};
-  if(Math.abs(y-cur[1])<2)horiz(x,fin);else horiz(LANE,()=>vert(y,()=>horiz(x,fin)))}
- function go(n,done){spot=n;moveTo(SPOTS[n][0],SPOTS[n][1],done)}
- function nearestFree(){let best=-1,bd=1e9;SPOTS.forEach((p,n)=>{if(!spotFree(n))return;const d=Math.hypot(p[0]-cur[0],(p[1]-cur[1])*2);if(d<bd){bd=d;best=n}});return best}
- PBOT.place=(x,y)=>{cur=[x,y];spot=-1;w.style.transition='none';w.style.left=x+'px';w.style.top=y+'px'};
- window.PBOT=PBOT;
- PBOT.guard=()=>{if(busy)return;if(S.xcal){if(cur[0]!==XSPOT[0]||cur[1]!==XSPOT[1]){spot=-1;moveTo(XSPOT[0],XSPOT[1])}return}
+ const EX=['squat','pullup','rope','squat'];const later=(f,ms)=>setTimeout(f,ms);let cur=[...SPOTS[0]];let curCard=0;let busy=false;
+ const MV=['mv','walk','run','fall','climb','flip','hang','land','peek','pull','shim','up'];const clear=()=>w.classList.remove(...MV);
+ // one movement step: any of left/top, one duration, one pose
+ function step(to,ms,ease,cls,flip,done){w.style.transition=Object.keys(to).map(p=>`${p} ${ms}ms ${ease}`).join(',');clear();if(cls.length)w.classList.add('mv',...cls);if(flip)w.classList.add('flip');
+  requestAnimationFrame(()=>{for(const p in to){w.style[p]=to[p]+'px'}});if(to.left!=null)cur[0]=to.left;if(to.top!=null)cur[1]=to.top;later(done,ms+30)}
+ const WALK=c=>CARDS[c][1]-90, SIT=c=>CARDS[c][1]-71, HANG=y=>y-18;
+ function walkTo(x,next){const d=Math.abs(x-cur[0]);if(d<3)return next();const run=d>650;step({left:x},Math.round(d/(run?140:62)*1000),'linear',[run?'run':'walk'],x<cur[0],next)}
+ function standUp(c,next){if(Math.abs(cur[1]-WALK(c))<2)return next();step({top:WALK(c)},320,'ease-out',['walk'],false,next)}
+ function sitDown(c,next){step({top:SIT(c)},380,'ease-in-out',[],false,next)}
+ // climbing between two cards along a shared side wall (corner cx, side 'L' or 'R')
+ function down(A,B,cx,side,next){const a=CARDS[A],b=CARDS[B];const faceL=side==='R';
+  const onEdge=side==='L'?cx-28:cx-72, wall=side==='L'?cx-56:cx-44, land=side==='L'?cx-18:cx-82;
+  walkTo(onEdge,()=>step({left:wall,top:HANG(a[1])},760,'cubic-bezier(.4,0,.2,1)',['hang'],faceL,()=>{          // turn, grip the edge, lower body over it
+   const low=Math.max(HANG(a[1]),a[1]+a[3]-92);const sh=low-HANG(a[1]);
+   const lower=n=>sh<6?n():step({top:low},Math.round(sh/55*1000),'linear',['hang','shim'],faceL,n);            // hand over hand down the wall
+   lower(()=>later(()=>{const drop=WALK(B)-cur[1];
+    step({left:land,top:WALK(B)},Math.round(300+Math.sqrt(Math.max(drop,1))*24),'cubic-bezier(.45,0,1,.55)',['fall'],faceL,()=>{  // let go
+     clear();w.classList.add('mv','land');if(faceL)w.classList.add('flip');later(()=>{curCard=B;next()},560)})},260))}))}            // soft knees
+ function up(A,B,cx,side,next){const a=CARDS[A],b=CARDS[B];const faceL=side==='R';
+  const onEdge=side==='L'?cx-28:cx-72, wall=side==='L'?cx-56:cx-44, top=side==='L'?cx-30:cx-70;
+  walkTo(onEdge,()=>{clear();w.classList.add('mv','land');later(()=>{                                            // crouch to jump
+   const grab=Math.max(HANG(b[1]),b[1]+b[3]-92);
+   step({left:wall,top:grab},Math.round(420+Math.sqrt(Math.abs(cur[1]-grab))*16),'cubic-bezier(.2,.8,.3,1)',['climb'],faceL,()=>{   // jump and grab the wall
+    const sh=grab-HANG(b[1]);const rise=n=>sh<6?n():step({top:HANG(b[1])},Math.round(sh/50*1000),'linear',['hang','shim','up'],faceL,n);
+    rise(()=>step({left:top,top:WALK(B)},820,'cubic-bezier(.3,0,.2,1)',['pull'],faceL,()=>{curCard=B;next()}))})},280)})}
+ function route(fromC,toC,tx){ // list of [A,B] climbs from card fromC to card toC
+  const a=CARDS[fromC],b=CARDS[toC];if(fromC===toC||Math.abs(a[1]-b[1])<4)return {hops:[],cx:null};
+  const lo=Math.max(a[0],b[0]),hi=Math.min(a[0]+a[2],b[0]+b[2]);const cands=[[lo,'L'],[hi,'R']];
+  const [cx,side]=cands.sort((p,q)=>(Math.abs(cur[0]-p[0])+Math.abs(p[0]-tx))-(Math.abs(cur[0]-q[0])+Math.abs(q[0]-tx)))[0];
+  const goingDown=b[1]>a[1];const mid=CARDS.map((c,i)=>[c,i]).filter(([c,i])=>i!==fromC&&i!==toC&&(goingDown?c[1]>a[1]&&c[1]<b[1]:c[1]<a[1]&&c[1]>b[1])&&cx>=c[0]-2&&cx<=c[0]+c[2]+2).sort((p,q)=>goingDown?p[0][1]-q[0][1]:q[0][1]-p[0][1]).map(p=>p[1]);
+  const chain=[fromC,...mid,toC];const hops=[];for(let i=0;i<chain.length-1;i++)hops.push([chain[i],chain[i+1]]);return {hops,cx,side,goingDown}}
+ function moveTo(x,y,done,toCard){w.classList.remove('ex','ex-squat','ex-pullup','ex-rope');
+  if(calm||toCard==null||!CARDS.length){w.style.transition='none';w.style.left=x+'px';w.style.top=y+'px';cur=[x,y];if(toCard!=null)curCard=toCard;done&&done();return}
+  busy=true;const fin=()=>{clear();w.style.transition='none';busy=false;done&&done()};
+  const r=route(curCard,toCard,x);
+  standUp(curCard,()=>{let i=0;const nextHop=()=>{if(i>=r.hops.length)return walkTo(x,()=>sitDown(toCard,fin));const [A,B]=r.hops[i++];(r.goingDown?down:up)(A,B,r.cx,r.side,nextHop)};nextHop()})}
+ function go(n,done){spot=n;moveTo(SPOTS[n][0],SPOTS[n][1],done,SPOTS[n][2])}
+ function nearestFree(){let best=-1,bd=1e9;SPOTS.forEach((p,n)=>{if(!spotFree(n))return;const d=Math.abs(p[0]-cur[0])+(p[2]===curCard?0:900);if(d<bd){bd=d;best=n}});return best}
+ PBOT.place=(x,y,c)=>{cur=[x,y];spot=-1;if(c!=null)curCard=c;w.style.transition='none';w.style.left=x+'px';w.style.top=y+'px'};
+ PBOT.go=n=>go(n);PBOT.spots=()=>SPOTS;PBOT.cards=()=>CARDS;window.PBOT=PBOT;
+ PBOT.guard=()=>{if(busy)return;if(S.xcal)return;
   if(spot<0||!spotFree(spot)){
-   // something opened on top of him: step out from under it, peek around its edge at the user, then go elsewhere
    const box=[cur[0]+10,cur[1],80,100];const occ=occluders().find(o=>hit(box,o));
-   const px=occ?Math.round(occ[0]-92):-1;const pbox=[px+10,cur[1],80,100];
-   const n=nearestFree();
-   if(occ&&px>LANE+20&&!occluders().some(o=>hit(pbox,o))){
-    busy=true;moveTo(px,cur[1],()=>{busy=true;w.classList.add('peek');later(()=>{w.classList.remove('peek');busy=false;const m=nearestFree();if(m>=0)go(m)},2800)})}
-   else if(n>=0)go(n)}};
+   const px=occ?Math.round(occ[0]-92):-1;const c=CARDS[curCard];const onCard=c&&px>c[0]-20&&px<c[0]+c[2]-60;const pbox=[px+10,cur[1],80,100];
+   if(occ&&onCard&&!occluders().some(o=>hit(pbox,o))){
+    busy=true;walkTo(px,()=>{clear();w.style.transition='none';w.classList.add('peek');later(()=>{w.classList.remove('peek');busy=false;const m=nearestFree();if(m>=0)go(m)},2800)})}
+   else{const n=nearestFree();if(n>=0)go(n)}}};
  function exercise(){const e=EX[Math.floor(Math.random()*EX.length)];w.classList.add('ex','ex-'+e);later(()=>w.classList.remove('ex','ex-'+e),9000)}
  function tick(){if(calm)return;if(document.hidden||busy||S.xcal){later(tick,5000);return}
   const free=SPOTS.map((_,n)=>n).filter(n=>n!==spot&&spotFree(n));
-  if(free.length&&Math.random()<.55){go(free[Math.floor(Math.random()*free.length)],()=>{if(Math.random()<.6)later(exercise,1400)})}else exercise();
-  later(tick,20000+Math.random()*15000)}
- // first placement: nearest text-free spot to the top-left of the stats card
- setTimeout(()=>{buildSpots();let n=0,bd=1e9;SPOTS.forEach((p,i)=>{const d=Math.hypot(p[0]-355,p[1]-46);if(d<bd){bd=d;n=i}});spot=n;w.style.transition='none';w.style.left=SPOTS[n][0]+'px';w.style.top=SPOTS[n][1]+'px';cur=[...SPOTS[n]];PBOT.guard()},60);
+  const near=free.filter(n=>SPOTS[n][2]===curCard&&Math.abs(SPOTS[n][0]-cur[0])<520&&Math.abs(SPOTS[n][0]-cur[0])>120);
+  const other=free.filter(n=>SPOTS[n][2]!==curCard);
+  const r=Math.random();
+  if(r<.35&&near.length)go(near[Math.floor(Math.random()*near.length)],()=>{if(Math.random()<.5)later(exercise,1500)});
+  else if(r<.55&&other.length)go(other[Math.floor(Math.random()*other.length)],()=>{if(Math.random()<.5)later(exercise,1500)});
+  else exercise();
+  later(tick,24000+Math.random()*16000)}
+ setTimeout(()=>{buildSpots();let n=0,bd=1e9;SPOTS.forEach((p,i)=>{const d=Math.hypot(p[0]-355,p[1]-46);if(d<bd){bd=d;n=i}});spot=n;curCard=SPOTS[n][2]||0;w.style.transition='none';w.style.left=SPOTS[n][0]+'px';w.style.top=SPOTS[n][1]+'px';cur=[SPOTS[n][0],SPOTS[n][1]];PBOT.guard()},60);
  addEventListener('resize',()=>later(buildSpots,200));
  later(tick,9000)}
 let UI;function mountStatic(){stage.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grainI" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .38 -.13" result="w"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.42 .27" result="d"/><feComposite in="w" in2="SourceGraphic" operator="in" result="wi"/><feComposite in="d" in2="SourceGraphic" operator="in" result="di"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="di"/><feMergeNode in="wi"/></feMerge></filter><pattern id="hatchI" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 8h16" style="stroke:var(--ill-c)" stroke-width="2.2"/></pattern><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.4"/></filter></svg><div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div>${bgHTML()}</div><div class="propi-wrap">${PROPI}</div><div id="ui"></div>`;UI=document.getElementById('ui')}
