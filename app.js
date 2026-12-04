@@ -86,7 +86,7 @@ const classPeople=cls=>{const out=[];cls.forEach((c,k)=>{for(let i=0;i<c.people;
 const missedMsg=c=>`Hi ${c.n.split(' ')[0]}, we missed you at ${c.missed.cls.split(' ·')[0]}. Everything okay? Want me to save you a spot at the next one?`;
 
 /* ---------- state ---------- */
-const S={mins:new Set(),inF:'all',pal:(()=>{try{return +localStorage.getItem('fp-pal')||0}catch(e){return 0}})(),palOpen:false,order:[],newSave:null,sp:{d:1,t:null},tq:'',to:[],toOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
+const S={mins:new Set(),inF:'all',pal:(()=>{try{const v=localStorage.getItem('fp-pal');return v===null?4:+v}catch(e){return 4}})(),palOpen:false,order:[],newSave:null,sp:{d:1,t:null},tq:'',to:[],toOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
 panel:null,// 'new' | 'cal' | 'clients' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:''};
