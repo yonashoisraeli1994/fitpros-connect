@@ -763,3 +763,15 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 .propi-wrap.shim .sarm-f{animation:hoh2 .55s ease-in-out infinite alternate-reverse}
 @keyframes hoh2{from{transform:rotate(166deg) scaleY(1.75)}to{transform:rotate(182deg) scaleY(1.55)}}
 .propi-wrap.pull .sarm-n,.propi-wrap.pull .sarm-f{transform:rotate(150deg) scaleY(1.4)}
+
+/* exact corner-to-corner gradient: lightest in the bottom-left corner, darkest in the top-right corner */
+:root[data-pal]:not([data-theme=light]) .bgfx{background:linear-gradient(to top right,
+ color-mix(in srgb,var(--p2) 58%,var(--bg2)) 0%,
+ color-mix(in srgb,var(--p2) 30%,var(--bg2)) 40%,
+ var(--bg2) 70%,
+ color-mix(in srgb,var(--p2) 8%,#030306) 100%)!important}
+:root[data-pal][data-theme=light] .bgfx{background:linear-gradient(to top right,
+ color-mix(in srgb,var(--p2) 4%,#fbfaf7) 0%,
+ color-mix(in srgb,var(--p2) 12%,#efeee9) 55%,
+ color-mix(in srgb,var(--p2) 30%,#dcdbd4) 100%)!important}
+:root[data-pal] .bgfx .b1,:root[data-pal] .bgfx .b2{display:none!important}
