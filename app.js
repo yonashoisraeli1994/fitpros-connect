@@ -469,7 +469,8 @@ stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
  if(!el&&S.toOpen&&!e.target.closest('.tofield,.tolist')){S.toOpen=false;render();return}
  if(!el&&S.rail&&e.target.closest('.dash,.side,.bgfx')&&!e.target.closest('.npanel')){A.closeInbox();render();return}
  if(!el){if(S.palOpen&&!e.target.closest('.pal')){S.palOpen=false;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render()}return}
- const a=el.dataset.a;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(!['spDay','spTime','pickSched','pickCustom'].includes(a))S.schedPop=false}
+ const a=el.dataset.a;if(a!=='palOpen'&&a!=='setPal')S.palOpen=false;
+ if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(!['spDay','spTime','pickSched','pickCustom'].includes(a))S.schedPop=false}
  if(A[a]){A[a](el);render();if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
 stage.addEventListener('input',e=>{const t=e.target;
  if(t.id==='q'){S.q=t.value;render()}else if(t.id==='cq'){S.cq=t.value;render()}else if(t.id==='cc1'||t.id==='cc2'){CUSTOM[t.id==='cc1'?0:1]=t.value;try{localStorage.setItem('fp-custom',JSON.stringify(CUSTOM))}catch(e){}applyPal();const sw=document.querySelector('.sw.cust');if(sw){sw.style.setProperty('--a',CUSTOM[0]);sw.style.setProperty('--b',CUSTOM[1])}const sb=document.querySelector('.palbtn .sw');if(sb){sb.style.setProperty('--a',CUSTOM[0]);sb.style.setProperty('--b',CUSTOM[1])}}
