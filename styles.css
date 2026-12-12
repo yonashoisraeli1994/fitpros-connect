@@ -775,3 +775,13 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
  color-mix(in srgb,var(--p2) 12%,#efeee9) 55%,
  color-mix(in srgb,var(--p2) 30%,#dcdbd4) 100%)!important}
 :root[data-pal] .bgfx .b1,:root[data-pal] .bgfx .b2{display:none!important}
+
+/* inbox: minimise + close, and its minimised tab */
+.rail-top{display:flex;align-items:center;height:56px;margin:8px 18px 0;flex:none}
+.rail-top .rt{flex:1;font-size:22px;font-weight:600;letter-spacing:-.3px}
+.rail-top .dh-act{margin-right:-8px}
+.rail-h{height:60px}
+.rail-h small{margin-top:0}
+.dock.railchip .dh{border-bottom:0}
+.dock.railchip .dh b{flex:1}
+.rc-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--g);color:var(--gd);font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
