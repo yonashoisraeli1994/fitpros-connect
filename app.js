@@ -86,7 +86,7 @@ const classPeople=cls=>{const out=[];cls.forEach((c,k)=>{for(let i=0;i<c.people;
 const missedMsg=c=>`Hi ${c.n.split(' ')[0]}, we missed you at ${c.missed.cls.split(' ·')[0]}. Everything okay? Want me to save you a spot at the next one?`;
 
 /* ---------- state ---------- */
-const S={mins:new Set(),inF:'all',pal:(()=>{try{const v=localStorage.getItem('fp-pal');return v===null?4:+v}catch(e){return 4}})(),palOpen:false,order:[],newSave:null,sp:{d:1,t:null},tq:'',to:[],toOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
+const S={railMin:false,mins:new Set(),inF:'all',pal:(()=>{try{const v=localStorage.getItem('fp-pal');return v===null?4:+v}catch(e){return 4}})(),palOpen:false,order:[],newSave:null,sp:{d:1,t:null},tq:'',to:[],toOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')||'dark'}catch(e){return 'dark'}})(),rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
 panel:null,// 'new' | 'cal' | 'clients' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:''};
@@ -121,15 +121,18 @@ function notifPanel(){return `<div class="npanel" role="dialog" aria-label="Need
 <div class="nitem"><div><b>${unreadTotal()} unread messages</b><small>From ${C.filter(c=>c.un).map(c=>c.n.split(' ')[0]).join(', ').replace(/, ([^,]*)$/,' and $1')||'—'}</small></div><button class="btn gl" data-a="openInbox">Open inbox</button></div>
 <div class="nitem"><div><b>Hanukkah schedule</b><small>Let clients know the holiday hours</small></div><button class="btn gl" data-a="draftHoliday">Draft update</button></div></div>`}
 
-function rail(){if(!S.rail)return'';
+function rail(){if(!S.rail||S.railMin)return'';
 if(S.railMode==='client'&&S.chat)return clientPanel(C.find(c=>c.id===S.chat));
 const q=S.q.toLowerCase();const list=C.filter(c=>c.n.toLowerCase().includes(q));
-return `<aside class="rail"><div class="rail-h"><div class="grow"><span class="rt">Inbox</span><small>${unreadTotal()} unread · ${C.length} conversations</small></div><button class="btn g" data-a="newMsg">${I('plus',16)}New message</button></div>
+return `<aside class="rail"><div class="rail-top"><span class="rt">Inbox</span><span class="dh-act"><button class="ib" data-a="minRail" aria-label="Minimise inbox" title="Minimise">${I('down',22)}</button><button class="ib" data-a="closeRail" aria-label="Close inbox" title="Close">${I('x',18)}</button></span></div>
+<div class="rail-h"><div class="grow"><small>${unreadTotal()} unread · ${C.length} conversations</small></div><button class="btn g" data-a="newMsg">${I('plus',16)}New message</button></div>
 <label class="search">${I('search',17,'style="color:var(--mu2)"')}<input id="q" placeholder="Search clients…" value="${esc(S.q)}" autocomplete="off"></label>
 <div class="chips-f">${[['All','all'],['Unread','un'],['WhatsApp','WhatsApp'],['Email','Email'],['FitPros','FitPros']].map(([l,v])=>`<button class="${S.inF===v?'on':''}" data-a="inF" data-v="${v}">${l}${v==='un'&&unreadTotal()?` <i>${unreadTotal()}</i>`:''}</button>`).join('')}</div>
 <div class="convs">${S.broadcasts.filter(b=>b.n.toLowerCase().includes(q)).map(b=>`<div class="conv read bc"><span class="av" style="width:40px;height:40px">${I(b.icon,20)}</span><div class="tx"><b>${esc(b.n)}</b><small>${esc(b.pv)}</small></div><span class="tm">${b.tm}</span></div>`).join('')}
 ${list.filter(c=>S.inF==='all'||(S.inF==='un'?c.un:c.ch===S.inF)).map(c=>`<button class="conv ${c.un?'unread':'read'}${S.chat===c.id?' cur':''}" data-a="openChat" data-id="${c.id}"><span class="avw">${face(c,42)}<i class="chb ${c.ch.toLowerCase()}" title="${c.ch}"></i></span><div class="tx"><b>${c.n}</b><small>${esc(c.pv)}</small></div><span class="tm">${c.tm}</span>${c.un?`<span class="cnt">${c.un}</span>`:''}</button>`).join('')||'<div class="empty">No clients match “'+esc(S.q)+'”</div>'}</div>
 </aside>`}
+function railChip(){if(!S.rail||!S.railMin)return'';const n=unreadTotal();
+return `<section class="dock idle min railchip" style="right:0;width:${RAILCHIP}px" aria-label="Inbox (minimised)"><div class="dh" data-a="expandRail"><span class="sb-ic">${I('chat',15)}</span><b>Inbox</b>${n?`<i class="rc-n" title="${n} unread">${n}</i>`:''}<span class="dh-act"><button class="ib" data-a="expandRail" aria-label="Expand inbox" style="transform:rotate(180deg)">${I('down',22)}</button><button class="ib" data-a="closeRail" aria-label="Close inbox">${I('x',18)}</button></span></div></section>`}
 const PROGS=['Strength Foundations','Lean & Strong','Mobility Reset','HIIT 30','Upper/Lower Split','Run Ready'];
 const GOALS=['Build strength','Lose 4 kg','Run 10K','Move without pain','Get consistent','Tone up'];
 function cinfo(c){const k=(c.a??0)*7+c.n.length;const r=n=>(k*9301+n*49297)%233280/233280;
@@ -324,7 +327,7 @@ function buildSpots(){CARDS=[...UI.querySelectorAll('.dash .stats,.dash .wr,.das
  CARDS.forEach(([x,y,w],ci)=>{for(let px=x+10;px<=x+w-100;px+=40){const sp=[Math.round(px),Math.round(y-71),ci];const box=[sp[0]+14,sp[1]+4,72,92];if(!tr.some(t=>hit(box,t)))list.push(sp)}});
  if(list.length)SPOTS=list}
 let CARDS=[];
-function occluders(){const o=[];if(S.rail)o.push([1560,0,360,1080]);
+function occluders(){const o=[];if(S.rail&&!S.railMin)o.push([1560,0,360,1080]);
  const ak=activeKey();S.order.forEach(k=>{const R=slotRight(k);const top=S.mins.has(k)?1024:540;const W=slotW(k);o.push([1920-R-W-(k===ak&&S.tpl?50:0),top,W+(k===ak&&S.tpl?50:0),1080-top])});
  if(S.notif)o.push([1380,104,460,300]);if(S.palOpen)o.push([65,860,260,220]);return o}
 const hit=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
@@ -394,9 +397,9 @@ function propiLoop(){const w=document.querySelector('.propi-wrap');if(!w)return;
 let UI;function mountStatic(){stage.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grainI" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .38 -.13" result="w"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.42 .27" result="d"/><feComposite in="w" in2="SourceGraphic" operator="in" result="wi"/><feComposite in="d" in2="SourceGraphic" operator="in" result="di"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="di"/><feMergeNode in="wi"/></feMerge></filter><pattern id="hatchI" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 8h16" style="stroke:var(--ill-c)" stroke-width="2.2"/></pattern><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.4"/></filter></svg><div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div>${bgHTML()}</div><div class="propi-wrap">${PROPI}</div><div id="ui"></div>`;UI=document.getElementById('ui')}
 function render(){if(!UI){mountStatic();propiLoop()}const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
 const th=document.getElementById('thread');const atBottom=!th||th.scrollTop+th.clientHeight>=th.scrollHeight-20;
-const ak=activeKey();let main=(S.panel==='cal'?calSmall():S.panel==='clients'?clientsPanel():S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat());if(ak){const R=slotRight(ak);main=main.replace('<section class="dock',`<section style="right:${R}px" class="dock`).replace('<div class="folders',`<div style="right:${R+359}px" class="folders`)}
+const ak=activeKey();let main=(S.panel==='cal'?calSmall():S.panel==='clients'?clientsPanel():S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat());if(ak||S.panel==='done'){const R=ak?slotRight(ak):railW();main=main.replace('<section class="dock',`<section style="right:${R}px" class="dock`).replace('<div class="folders',`<div style="right:${R+359}px" class="folders`)}
 const keepS={};['.convs','.cp','.classes','.clist','.tolist','.ftabs'].forEach(q=>{const e=UI&&UI.querySelector(q);if(e)keepS[q]=e.scrollTop});const idleS={};UI&&UI.querySelectorAll('.thread[data-k]').forEach(e=>idleS[e.dataset.k]=e.scrollTop);const thTop=th?th.scrollTop:0;
-UI.innerHTML=dash()+rail()+main+idleDocks()+xcal()+editor()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
+UI.innerHTML=dash()+rail()+railChip()+main+idleDocks()+xcal()+editor()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 const t=document.getElementById('thread');if(t)t.scrollTop=atBottom?t.scrollHeight:thTop;Object.entries(keepS).forEach(([q,v])=>{const e=UI.querySelector(q);if(e)e.scrollTop=v});UI.querySelectorAll('.thread[data-k]').forEach(e=>{e.scrollTop=e.dataset.k in idleS?idleS[e.dataset.k]:e.scrollHeight});
 PBOT.guard();const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}}
@@ -405,19 +408,23 @@ function scrollToNow(){const el=document.querySelector('#classes [data-now="1"]'
 
 /* ---------- actions ---------- */
 /* ---- several open conversations: oldest stays right, newer open to its left ---- */
+const RAILCHIP=280;
+const railW=()=>S.rail?(S.railMin?RAILCHIP+12:360):12;
 const isMin=k=>S.mins.has(k||activeKey());
 const activeKey=()=>S.chat?'chat:'+S.chat:(['new','cal','clients','done'].includes(S.panel)?'new':null);
 /* up to 6 conversations; the one in use stays full size, the others shrink to share the bottom bar */
 function dockLayout(){const ak=activeKey();const n=S.order.length;const idle=n-(S.order.includes(ak)?1:0);
- const room=1920-360-65-24-(ak?360+12+(S.tpl?50:0):0);const gap=idle>6?6:12;const iw=idle?Math.max(64,Math.min(360,Math.floor((room-gap*(idle-1))/idle))):360;
- const L={};let r=360;S.order.forEach(k=>{const wd=k===ak?360:iw;L[k]={right:r,width:wd};r+=wd+(k===ak?12:gap)+(k===ak&&S.tpl?50:0)});return L}
-const slotRight=k=>(dockLayout()[k]||{right:360}).right;
+ const room=1920-railW()-65-24-(ak?360+12+(S.tpl?50:0):0);const gap=idle>6?6:12;const iw=idle?Math.max(64,Math.min(360,Math.floor((room-gap*(idle-1))/idle))):360;
+ const L={};let r=railW();S.order.forEach(k=>{const wd=k===ak?360:iw;L[k]={right:r,width:wd};r+=wd+(k===ak?12:gap)+(k===ak&&S.tpl?50:0)});return L}
+const slotRight=k=>(dockLayout()[k]||{right:railW()}).right;
 const slotW=k=>(dockLayout()[k]||{width:360}).width;
 function addKey(k){if(!S.order.includes(k)){S.order.push(k);if(S.order.length>12)S.order.shift()}}
 function saveNew(){if(activeKey()==='new')S.newSave={to:S.to.slice(),bc:S.bcText}}
 function openChatId(id){saveNew();addKey('chat:'+id);A._openChat(id)}
 function idleDocks(){const ak=activeKey();return S.order.filter(k=>k!==ak).map(k=>{const R=slotRight(k);
- if(k==='new'){const n=S.newSave||{to:[],bc:''};return `<section class="dock idle${slotW(k)<300?' narrow':''}${slotW(k)<150?' tiny':''}" style="right:${R}px;width:${slotW(k)}px" aria-label="New message (paused)"><div class="dh" data-a="focusDock" data-k="new"><span class="sb-ic">${I('chat',15)}</span><b>New message</b><span class="dh-act"><button class="ib" data-a="closeDock" data-k="new" aria-label="Close">${I('x',18)}</button></span></div>
+ if(k==='new'){const n=S.newSave||{to:[],bc:''};
+  if(S.mins.has('new'))return `<section class="dock idle min${slotW(k)<150?' tiny':''}" style="right:${R}px;width:${slotW(k)}px" aria-label="New message (minimised)"><div class="dh" data-a="focusDock" data-k="new"><span class="sb-ic">${I('chat',15)}</span><b>New message</b>${(n.bc||n.to.length)?'<i class="dr-dot" title="Unsent draft"></i>':''}<span class="dh-act"><button class="ib" data-a="focusDock" data-k="new" aria-label="Expand" style="transform:rotate(180deg)">${I('down',22)}</button><button class="ib" data-a="closeDock" data-k="new" aria-label="Close">${I('x',18)}</button></span></div></section>`;
+  return `<section class="dock idle${slotW(k)<300?' narrow':''}${slotW(k)<150?' tiny':''}" style="right:${R}px;width:${slotW(k)}px" aria-label="New message (paused)"><div class="dh" data-a="focusDock" data-k="new"><span class="sb-ic">${I('chat',15)}</span><b>New message</b><span class="dh-act"><button class="ib" data-a="minDock" data-k="new" aria-label="Minimise">${I('down',22)}</button><button class="ib" data-a="closeDock" data-k="new" aria-label="Close">${I('x',18)}</button></span></div>
   <div class="idle-body" data-a="focusDock" data-k="new"><div class="idle-to">${n.to.length?'To · '+esc(n.to.map(t=>t.label).join(', ')):'No recipients yet'}</div><p>${esc(n.bc)||'<span>Nothing written yet</span>'}</p></div>
   <button class="comp-idle" data-a="focusDock" data-k="new">Continue writing</button></section>`}
  const c=C.find(x=>'chat:'+x.id===k);if(!c)return'';const d=S.draft[c.id]||'';
@@ -426,9 +433,13 @@ function idleDocks(){const ak=activeKey();return S.order.filter(k=>k!==ak).map(k
  <div class="wall">${wallHTML(c.id)}</div><div class="thread" data-k="${k}">${c.thread.map(([t,x,meta])=>t==='day'?`<div class="day">${esc(x)}</div>`:t==='sys'?`<div class="sys">! ${esc(x)}</div>`:`<div class="msg ${t}">${esc(x)}${meta?`<span class="meta">${esc(meta)}</span>`:''}</div>`).join('')}</div>
  <button class="comp-idle" data-a="focusDock" data-k="${k}">${d?esc(d):'Reply to '+c.n.split(' ')[0]+'…'}</button></section>`}).join('')}
 const A={
-palOpen(){S.palOpen=!S.palOpen},setPal(el){S.pal=+el.dataset.i;applyPal();try{localStorage.setItem('fp-pal',S.pal)}catch(e){}},inF(el){S.inF=el.dataset.v},theme(){S.theme=S.theme==='light'?'dark':'light';document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('fp-theme',S.theme)}catch(e){}},openInbox(){S.rail=true;S.railMode='inbox';S.notif=false;S.menu=false},closeInbox(){S.rail=false;S.chat=null;S.order=[];S.newSave=null;S.panel=null;S.xcal=false},
+palOpen(){S.palOpen=!S.palOpen},setPal(el){S.pal=+el.dataset.i;applyPal();try{localStorage.setItem('fp-pal',S.pal)}catch(e){}},inF(el){S.inF=el.dataset.v},theme(){S.theme=S.theme==='light'?'dark':'light';document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('fp-theme',S.theme)}catch(e){}},openInbox(){S.rail=true;S.railMin=false;S.railMode='inbox';S.notif=false;S.menu=false},
+minRail(){S.railMin=true;S.q=''},expandRail(){S.railMin=false;S.railMode='inbox'},
+closeRail(){S.rail=false;S.railMin=false;S.q=''},
+/* a click on the home screen: nothing is thrown away, every open window drops to the bottom bar as a small tab */
+tuck(){saveNew();S.order.forEach(k=>S.mins.add(k));S.chat=null;if(S.panel!=='done')S.panel=null;S.railMode='inbox';S.tpl=false;S.schedPop=false;S.xcal=false;S.toOpen=false;S.notif=false;S.menu=false;if(S.rail)S.railMin=true},
 notif(){S.notif=!S.notif},menu(){S.menu=!S.menu},
-openChat(el){openChatId(el.dataset.id)},focusDock(el){const k=el.dataset.k;if(k===activeKey())return;if(k==='new'){saveNew();S.chat=null;S.railMode='inbox';S.panel='new';const n=S.newSave||{to:[],bc:''};S.to=n.to;S.bcText=n.bc;S.tq='';S.toOpen=false;S.tpl=false;S.sched=null}else openChatId(k.slice(5))},minDock(el){S.mins.add(el.dataset.k)},closeDock(el){const k=el.dataset.k;S.mins.delete(k);S.order=S.order.filter(x=>x!==k);if(k==='new')S.newSave=null},_openChat(id){const c=C.find(x=>x.id===id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.mins.delete('chat:'+id);S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
+openChat(el){openChatId(el.dataset.id)},focusDock(el){const k=el.dataset.k;if(k===activeKey())return;if(k==='new'){S.mins.delete('new');saveNew();S.chat=null;S.railMode='inbox';S.panel='new';const n=S.newSave||{to:[],bc:''};S.to=n.to;S.bcText=n.bc;S.tq='';S.toOpen=false;S.tpl=false;S.sched=null}else openChatId(k.slice(5))},minDock(el){S.mins.add(el.dataset.k)},closeDock(el){const k=el.dataset.k;S.mins.delete(k);S.order=S.order.filter(x=>x!==k);if(k==='new')S.newSave=null},_openChat(id){const c=C.find(x=>x.id===id);c.un=0;S.chat=c.id;S.rail=true;S.railMin=false;S.railMode='client';S.mins.delete('chat:'+id);S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
 backInbox(){S.railMode='inbox'},closeChat(){S.order=S.order.filter(x=>x!=='chat:'+S.chat);S.chat=null;S.railMode='inbox';S.tpl=false;S.schedPop=false},minChat(){const k=activeKey();if(S.mins.has(k)){S.mins.delete(k);S.railMode='client'}else{S.mins.add(k);S.railMode='inbox'}S.tpl=false;S.schedPop=false},
 tpl(){S.tpl=!S.tpl;S.schedPop=false},pickTpl(el){const k=+el.dataset.i;S.folder=k;const cc=S.chat&&C.find(x=>x.id===S.chat);const txt=!k?'':(T[k][0]==='Missed'&&cc&&cc.missed&&!S.panel)?missedMsg(cc):T[k][3];if(S.panel==='new')S.bcText=txt.replace(/^Hi /,'Hi {first_name}, ');else if(S.chat)S.draft[S.chat]=txt},folder(el){S.folder=+el.dataset.i},
 useTpl(el){const txt=T[+el.dataset.i][3];if(S.panel==='new')S.bcText=txt.replace(/^Hi /,'Hi {first_name}, ');else S.draft[S.chat]=txt;S.tpl=false},
@@ -440,12 +451,12 @@ send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim();if(!t
  if(c.missed)c.missed=null;c.thread.push(['out',t,S.sched?`⏱ Scheduled · ${S.sched}`:'Now · '+c.ch]);c.pv=(S.sched?'Scheduled: ':'You: ')+t;c.tm='Now';S.draft[c.id]='';S.sched=null},
 byCal(){S.toOpen=false;S.tq='';S.panel='cal';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;setTimeout(scrollToNow)},
 byClients(){S.panel='clients';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null},
-newMsg(){if(S.order.includes('new')&&activeKey()!=='new'){A.focusDock({dataset:{k:'new'}});return}saveNew();addKey('new');S.newSave=null;S.panel='new';S.tq='';S.to=[];S.toOpen=false;S.bcText='';S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;S.xcal=false;S.notif=false;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},backNew(){S.panel='new';S.xcal=false},toOpen(){S.toOpen=true;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},
+newMsg(){if(S.order.includes('new')&&activeKey()!=='new'){A.focusDock({dataset:{k:'new'}});return}saveNew();addKey('new');S.mins.delete('new');S.newSave=null;S.panel='new';S.tq='';S.to=[];S.toOpen=false;S.bcText='';S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;S.xcal=false;S.notif=false;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},backNew(){S.panel='new';S.xcal=false},toOpen(){S.toOpen=true;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},
 addAll(){S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL});S.tq='';S.toOpen=false},
 addClass(el){const [ds,t]=el.dataset.id.split('|');const c=dayClasses(new Date(ds)).find(x=>x.t===t);S.to.push({k:'class',label:`${c.t} ${c.n}`,icon:'cal',people:classPeople([c])});S.tq='';S.toOpen=false},
 addPerson(el){const p=ALL[+el.dataset.i];S.to.push({k:'person',label:p.n,people:[p]});S.tq='';S.toOpen=false},
 rmTo(el){S.to.splice(+el.dataset.i,1)},
-sendNew(){const people=uniq(S.to.flatMap(t=>t.people));const title=S.to.map(t=>t.label).join(', ');S.bcTo={kind:S.to.some(t=>t.k==='class')?'classes':'clients',title,people};S.toOpen=false;A.sendBc()},closePanel(){S.order=S.order.filter(x=>x!=='new');S.newSave=null;S.panel=null;S.to=[];S.tq='';S.toOpen=false;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
+sendNew(){const people=uniq(S.to.flatMap(t=>t.people));const title=S.to.map(t=>t.label).join(', ');S.bcTo={kind:S.to.some(t=>t.k==='class')?'classes':'clients',title,people};S.toOpen=false;A.sendBc()},closePanel(){S.mins.delete('new');S.order=S.order.filter(x=>x!=='new');S.newSave=null;S.panel=null;S.to=[];S.tq='';S.toOpen=false;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
 day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(scrollToNow)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id)},
@@ -456,7 +467,7 @@ calNext(){const ids=[...S.sel];const cls=ids.map(id=>{const [ds,t]=id.split('|')
 selClient(el){const i=+el.dataset.i;S.selClients.has(i)?S.selClients.delete(i):S.selClients.add(i)},
 selAllClients(){if(S.selClients.size===ALL.length)S.selClients.clear();else ALL.forEach((_,i)=>S.selClients.add(i))},
 clientsNext(){const people=[...S.selClients].map(i=>ALL[i]);if(people.length===ALL.length){S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL})}else people.forEach(p=>{if(!S.to.some(t=>t.label===p.n))S.to.push({k:'person',label:p.n,people:[p]})});S.selClients.clear();S.panel='new'},
-draftHoliday(){saveNew();addKey('new');S.notif=false;S.rail=true;S.railMode='inbox';S.chat=null;S.to=[{k:'all',label:'Everyone',icon:'users',people:ALL}];S.panel='new';S.toOpen=false;S.bcText=T[5][3].replace(/^Happy/,'Hi {first_name}! Happy')},
+draftHoliday(){saveNew();addKey('new');S.mins.delete('new');S.notif=false;S.rail=true;S.railMin=false;S.railMode='inbox';S.chat=null;S.to=[{k:'all',label:'Everyone',icon:'users',people:ALL}];S.panel='new';S.toOpen=false;S.bcText=T[5][3].replace(/^Happy/,'Hi {first_name}! Happy')},
 sendBc(){const b=S.bcTo;S.to=[];S.tq='';S.done={n:b.people.length,title:b.title,sched:S.sched};S.broadcasts.unshift({n:b.kind==='classes'?'Broadcast · Classes':'Broadcast · Clients',pv:(S.sched?'Scheduled · ':'Sent · ')+b.title,tm:S.sched?S.sched.split(' · ')[0]:'Now',icon:b.kind==='classes'?'cal':'users'});S.panel='done';clearTimeout(S._dt);S._dt=setTimeout(()=>{if(S.panel!=='done')return;const d=UI.querySelector('.dock.sent');if(d)d.classList.add('fade');setTimeout(()=>{if(S.panel==='done'){A.closePanel();render()}},900)},2000);S.sel.clear();S.selClients.clear();S.bcText='';S.sched=null;S.tpl=false},
 xcal(){S.xcal=!S.xcal;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
 shift(el){const d=+el.dataset.d,a=S.anchor;S.anchor=S.xview==='Week'?addD(a,7*d):S.xview==='Month'?new Date(a.getFullYear(),a.getMonth()+d,1):new Date(a.getFullYear()+d,0,1)},
@@ -467,7 +478,7 @@ saveTpl(){const e=S.editor;T.push([e.name.slice(0,11),e.name,'var(--g)',e.text])
 const KEEP_MENUS=new Set(['palOpen','setPal','toOpen','menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
  if(!el&&S.toOpen&&!e.target.closest('.tofield,.tolist')){S.toOpen=false;render();return}
- if(!el&&S.rail&&e.target.closest('.dash,.side,.bgfx')&&!e.target.closest('.npanel')){A.closeInbox();render();return}
+ if(!el&&((S.rail&&!S.railMin)||activeKey())&&e.target.closest('.dash,.side,.bgfx')&&!e.target.closest('.npanel')){A.tuck();render();return}
  if(!el){if(S.palOpen&&!e.target.closest('.pal')){S.palOpen=false;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render()}return}
  const a=el.dataset.a;if(a!=='palOpen'&&a!=='setPal')S.palOpen=false;
  if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(!['spDay','spTime','pickSched','pickCustom'].includes(a))S.schedPop=false}
