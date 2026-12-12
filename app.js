@@ -253,7 +253,7 @@ function nmNames(){const byDay={};[...S.sel].forEach(id=>{const k=id.split('|')[
 const nmLine=()=>{const a=nmNames();return a.slice(0,2).join(', ')+(a.length>2?` +${a.length-2} more`:'')};
 function nmTo(){const people=nmPeople(),cls=[...S.sel].map(clsById),nc=S.selClients.size;
  const title=nmLine();
- return{kind:cls.length&&!nc?'classes':'clients',cls,title,people}}
+ return{kind:cls.length?'classes':'clients',cls,title,people}}
 /* New message: one window. Recipients on top (classes and clients in one list), the message underneath. */
 function nmMatches(){const q=S.nm.q.trim().toLowerCase();return{cls:dayClasses(S.day).filter(c=>!q||c.n.toLowerCase().includes(q)),cl:ALL.map((c,i)=>({...c,i})).filter(c=>!q||c.n.toLowerCase().includes(q))}}
 function newPanel(){const d=S.day,people=nmPeople(),n=people.length,all=S.selClients.size===ALL.length,{cls,cl}=nmMatches(),pick=S.nm.pick;
@@ -281,7 +281,7 @@ ${S.nm.q?'':`<button class="nrow allrow${all?' sel':''}" data-a="selAllClients" 
 ${cl.map(c=>`<button class="nrow${S.selClients.has(c.i)?' sel':''}" data-a="selClient" data-i="${c.i}" aria-pressed="${S.selClients.has(c.i)}">${pav(c,34)}<span class="nx"><b>${esc(c.n)}</b></span><span class="chk">${S.selClients.has(c.i)?I('check',14):''}</span></button>`).join('')}`:''}
 ${!cls.length&&!cl.length?`<p class="nm-none">Nothing matches “${esc(S.nm.q)}”.</p>`:''}</div>
 <div class="foot nm-foot"><p class="nm-sum grow">${n?`<b>${n} ${n===1?'person':'people'}</b> selected`:''}</p><button class="btn ${n?'g':''}" data-a="nmDone" ${n?'':'disabled'}>Write message</button></div></section>`}
-function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>Sent</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--g)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
+function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>${b.sched?'Scheduled':'Sent'}</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--g)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
 
 function editor(){if(!S.editor)return'';const e=S.editor;const cats=[['Injury & recovery','#ff6b6b'],['Schedule change','#73a0ff'],['Personal check-in','#1fe85c'],['Motivation','#ffc94d'],['Nutrition','#ff9f43']];
 const prevTxt=(e.text||'').replace(/\{first_name\}/g,'Noa').replace(/\{last_session\}/g,'Monday’s session').replace(/\{next_session\}/g,'Wed 18 Nov at 18:00').replace(/\{coach_name\}/g,'Dafna');
