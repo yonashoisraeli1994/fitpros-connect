@@ -32,6 +32,7 @@ swap:'<path d="M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 
 cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 wa:'<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/>',
 mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'};
+P.trend='<path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/>';P.bang='<path d="M12 5v9M12 18.4v.4"/>';
 const I=(n,s=22,extra='')=>`<svg class="svgi" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" ${extra}>${P[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av=(i,s)=>`<span class="av" style="width:${s}px;height:${s}px;background-size:${32*s}px ${s}px;background-position:${-i*s}px 0"></span>`;
@@ -62,7 +63,7 @@ const C=[
  upd:{trained:4,meals:true,finish:'On track to finish in ~1 month',finishSub:'If she keeps this pace, she completes her current program by early January',pct:75}},
 {id:'daniel',n:'Daniel Levy',a:1,pv:'Can we change the time?',tm:'09:15',un:1,ch:'Email',thread:[['day','Today · 09:15'],['in','Hi! Can we change the time of Wednesday’s session? 18:00 is hard for me.']]},
 {id:'maya',n:'Maya Bar',a:2,pv:'I hit a new squat record!',tm:'08:40',un:1,ch:'WhatsApp',thread:[['day','Today · 08:40'],['in','I hit a new squat record! 85 kg 🎉']]},
-{id:'yossi',n:'Yossi Mizrahi',a:3,pv:'I’ve missed a few sessions.',tm:'Monday',ch:'FitPros',missed:{cls:'Morning Strength · 06:30',mode:'pulse'},thread:[['day','Monday'],['in','I’ve missed a few sessions. Work has been crazy.'],['out','No worries, let’s get you back on track.']]},
+{id:'yossi',n:'Yossi Mizrahi',a:3,pv:'I’ve missed a few sessions.',tm:'Monday',ch:'FitPros',missed:{cls:'Morning Strength · 06:30',mode:'ghost',n:3,days:['Wed 11','Fri 13','Mon 16'],tm:'06:30'},thread:[['day','Monday'],['in','I’ve missed a few sessions. Work has been crazy.'],['out','No worries, let’s get you back on track.']]},
 {id:'tamar',n:'Tamar Dovrat',a:4,pv:'Ready for my first session!',tm:'Sunday',ch:'Email',thread:[['day','Sunday'],['in','Ready for my first session!']]},
 {id:'shira',n:'Shira Katz',a:5,pv:'See you on Thursday',tm:'Sun',ch:'WhatsApp',thread:[['day','Sunday'],['out','Thursday 07:30 Reformer Pilates works?'],['in','See you on Thursday']]},
 {id:'omer',n:'Omer Levi',a:6,pv:'I finished my program',tm:'Sat',ch:'FitPros',thread:[['day','Saturday'],['in','I finished my program']]},
@@ -70,7 +71,7 @@ const C=[
 {id:'eitan',n:'Eitan Perez',a:8,pv:'Can you share the new plan?',tm:'Fri',ch:'Email',thread:[['day','Friday'],['in','Can you share the new plan?']]},
 {id:'dana',n:'Dana Halevi',a:9,pv:'The new schedule works for me',tm:'Fri',ch:'WhatsApp',thread:[['day','Friday'],['in','The new schedule works for me']]},
 {id:'tal',n:'Tal Azulay',a:10,pv:'Thanks, see you next week',tm:'Thu',ch:'FitPros',thread:[['day','Thursday'],['in','Thanks, see you next week']]},
-{id:'amit',n:'Amit Ron',a:11,pv:'Got it, thank you',tm:'Thu',ch:'Email',missed:{cls:'HIIT Burn · 16:30 yesterday',mode:'ghost'},thread:[['day','Thursday'],['out','New program is in the app.'],['in','Got it, thank you']]},
+{id:'amit',n:'Amit Ron',a:11,pv:'Got it, thank you',tm:'Thu',ch:'Email',missed:{cls:'HIIT Burn · 16:30 yesterday',mode:'ghost',days:['Sun 15'],tm:'Yesterday'},thread:[['day','Thursday'],['out','New program is in the app.'],['in','Got it, thank you']]},
 {id:'lior',n:'Lior Ben-David',a:13,k:0,pv:'Can I bring a friend on Friday?',tm:'Wed',ch:'WhatsApp',thread:[['day','Wed'],['in','Can I bring a friend on Friday?']]},
 {id:'roni',n:'Roni Gal',a:14,k:1,pv:'My knee feels much better now',tm:'Wed',ch:'FitPros',thread:[['day','Wed'],['in','My knee feels much better now']]},
 {id:'itay',n:'Itay Cohen',a:15,k:2,pv:'What should I eat before training?',tm:'Tue',ch:'Email',thread:[['day','Tue'],['in','What should I eat before training?']]},
@@ -129,7 +130,7 @@ function activity(c){const out=[];const lastIn=[...c.thread].reverse().find(m=>m
  if(c.missed)out.push(['#ffb83f',`Missed ${c.missed.cls.split(' ·')[0]}`,'Today 07:00']);
  recentWorkouts(c).forEach(([n,d,m],i)=>out.push(['#1fe85c',`Logged ${n} · ${m}`,`${d} ${['07:40','18:20','09:05','17:45'][i]}`]));
  return out.slice(0,5)}
-const missedMsg=c=>`Hi ${c.n.split(' ')[0]}, we missed you at ${c.missed.cls.split(' ·')[0]}. Everything okay? Want me to save you a spot at the next one?`;
+const missedMsg=c=>{const f=c.n.split(' ')[0],[cls,at]=c.missed.cls.split(' · '),n=c.missed.n||1;return n>=3?`Hi ${f}, I noticed you missed the last ${['three','four','five'][n-3]||n} ${cls} sessions. Is everything okay? If ${at} is hard right now, I can move you to a later class.`:`Hi ${f}, we missed you at ${cls}. Everything okay? Want me to save you a spot at the next one?`};
 
 /* ---------- state ---------- */
 /* ---- colour palettes: every tinted token is turned to the palette's hue in OKLCH, lightness untouched ---- */
@@ -183,6 +184,7 @@ panel:null,// 'cal' | 'clients' | 'compose' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:'',schedAt:null,pick:{mode:'list',d:null,t:null,m:0},scheduled:[],inboxTab:'all',edit:null,tabOpen:null,nm:{q:'',pick:true,tab:'cls'},nmFresh:false};
 const unreadTotal=()=>C.filter(c=>c.un).length;
+Object.assign(S,{nDone:{},nOpen:null,nEdit:null,nText:'',nFresh:false,nJust:null});
 
 /* ---------- render ---------- */
 const PROPI=document.getElementById('propi-src').innerHTML;
@@ -195,7 +197,7 @@ ${navs.map(([n,y,on])=>`<button class="nav${on?' on':''}" style="top:${y*1.125-2
 <button class="nav palbtn${S.palOpen?' on':''}" style="top:960px" data-a="pal" aria-label="Colour palette" title="Colour palette" aria-expanded="${S.palOpen}"><span class="sw" style="--a:${palSwNow()[0]};--b:${palSwNow()[1]}"></span></button>
 <button class="nav" style="top:1010px" data-a="theme" aria-label="Switch to ${S.theme==='dark'?'light':'dark'} mode" title="Switch to ${S.theme==='dark'?'light':'dark'} mode">${I(S.theme==='dark'?'sun':'moon',22)}</button></aside>
 <main class="dash">
-<div class="hdr-actions"><button class="ibtn${S.notif?' on':''}" data-a="notif" aria-label="Notifications" aria-expanded="${S.notif}">${I('bell',24)}<span class="badge">3</span></button>
+<div class="hdr-actions"><button class="ibtn${S.notif?' on':''}" data-a="notif" aria-label="Notifications" aria-expanded="${S.notif}">${I('bell',24)}${needCount()?`<span class="badge">${needCount()}</span>`:''}</button>
 <button class="ibtn" data-a="openInbox" aria-label="Messages">${I('chat',24)}${unreadTotal()?`<span class="badge">${unreadTotal()}</span>`:''}</button></div>
 <div class="stats glass"><span class="it">${I('users',18)}3 New Clients<span class="up">+50%</span></span><i class="sep"></i><span class="it">${I('act',18)}86 Workouts Completed<span class="up">+12%</span></span><i class="sep"></i><span class="it">${I('doc',18)}5 Programs Shared<span class="up">+25%</span></span></div>
 <div class="sec-t" style="left:111px;top:205px">Weekly Report<span class="pro">★ PRO</span></div><div class="sec-s" style="left:111px;top:240px">How your clients are doing this week</div>
@@ -209,13 +211,29 @@ ${navs.map(([n,y,on])=>`<button class="nav${on?' on':''}" style="top:${y*1.125-2
 <section class="act glass"><div class="card-t">Recent Activity</div>
 ${[['Noa Cohen logged Full Body Basics · Week 2 · Day 1','Mon 16 Nov 2026 · 1 hour ago'],['Maya Bar set a new PR · Back Squat 85 kg','Mon 16 Nov 2026 · 3 hours ago'],['Daniel Levy logged Upper Body Push · Week 4 · Day 1','Sun 15 Nov 2026 · Yesterday']].map(([a,b])=>`<div class="arow"><i></i><div><b>${a}</b><small>${b}</small></div></div>`).join('')}</section>
 ${S.notif?notifPanel():''}</main>`}
-function notifPanel(){const un=C.filter(c=>c.un);const who=un.map(c=>c.n.split(' ')[0]).join(', ').replace(/, ([^,]*)$/,' and $1');
-const items=[
- ['#ff6b6b','act','Noa reported pain','After Monday’s session','1h','Reply','openChat','data-id="noa"',true],
- ...(un.length?[['#1fe85c','chat',`${un.length} unread message${un.length>1?'s':''}`,`From ${who}`,'Today','Open','openInbox','',false]]:[]),
- ['#b380ff','cal','Hanukkah hours','Let trainees know the schedule','Soon','Draft','draftHoliday','',false]];
-return `<div class="npanel" role="dialog" aria-label="Notifications"><div class="np-h"><span>Notifications</span><span class="np-c">${items.length}</span><button class="xbtn" data-a="notif" aria-label="Close notifications">${I('x',15)}</button></div>
-<ul class="nlist">${items.map(([col,ic,t,s,tm,cta,a,extra,urgent])=>`<li><button class="nitem${urgent?' urgent':''}" data-a="${a}" ${extra}><span class="nic" style="color:${col};background:${col}1f">${I(ic,18)}</span><span class="ntx"><b>${t}</b><small>${esc(s)}</small></span><span class="nside"><time>${tm}</time><span class="ncta">${cta} ${I('right',14)}</span></span></button></li>`).join('')}</ul></div>`}
+/* ---- notifications: who needs the coach, worked out from the trainees' state ---- */
+function notes(){const by=id=>C.find(c=>c.id===id),f=c=>c.n.split(' ')[0],lastIn=c=>{const m=c.thread.filter(x=>x[0]==='in'||x[0]==='out').pop();return m&&m[0]==='in'?m[1]:null};
+ const L=[],noa=by('noa'),dan=by('daniel'),maya=by('maya');
+ if(/pain|hurt/i.test(lastIn(noa)||''))L.push({id:'pain:noa',g:'need',p:0,c:noa,tone:'red',ic:'bang',who:f(noa),t:'reported lower-back pain',q:lastIn(noa),tm:noa.tm,cta:'Reply',a:'nOpen',msg:T.find(t=>t[0]==='Injury')[3]});
+ C.filter(c=>c.missed).forEach(c=>{const m=c.missed,[cls,at]=m.cls.split(' · '),n=m.n||1;L.push({id:'miss:'+c.id,g:'need',p:n>=3?1:3,c,tone:'amb',ic:'x',who:f(c),t:n>=3?`missed ${n} sessions in a row`:`missed ${cls}`,sub:n>=3?m.cls:`Didn’t show at ${at}`,tm:m.tm||'Today',cta:'Check in',a:'nOpen',miss:m,msg:missedMsg(c)})});
+ if(/change the time|resched/i.test(lastIn(dan)||''))L.push({id:'ask:daniel',g:'need',p:2,c:dan,tone:'',ic:'swap',who:f(dan),t:'wants to move Wednesday',q:lastIn(dan),tm:dan.tm,cta:'Reply',a:'nOpen',msg:''});
+ if(/record/i.test(lastIn(maya)||''))L.push({id:'pr:maya',g:'good',p:0,c:maya,tone:'g',ic:'trend',who:f(maya),t:'hit a new squat record',q:lastIn(maya),tm:maya.tm,cta:'Congratulate',a:'nOpen',msg:T.find(t=>t[0]==='PR')[3]});
+ const days=Math.round((new Date(2026,11,4)-new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()))/864e5);
+ if(days>0)L.push({id:'holiday',g:'soon',p:0,ic:'cal',who:'Hanukkah',t:`starts in ${days} days`,sub:'Let your trainees know the holiday hours',tm:'4 Dec',cta:'Draft message',a:'draftHoliday'});
+ const out=L.filter(n=>S.nDone[n.id]!=='gone');
+ Object.entries(S.nDone).forEach(([id,v])=>{if(v&&v.sent)out.push({id,g:v.g,p:v.p,c:by(v.cid),sent:true})});
+ const G={need:0,good:1,soon:2};return out.sort((a,b)=>G[a.g]-G[b.g]||a.p-b.p)}
+const needCount=()=>notes().filter(n=>n.g==='need'&&!n.sent).length;
+function notifPanel(){const L=notes();
+ const row=n=>{const c=n.c;
+  if(n.sent)return `<li class="nt nt-sent${S.nJust===n.id?' just':''}" data-n="${n.id}"><span class="nt-ok">${I('check',18)}</span><div class="nt-tx"><p>Sent to ${c.n.split(' ')[0]}</p></div><button class="nt-link" data-a="openChat" data-id="${c.id}">View chat</button></li>`;
+  const open=S.nOpen===n.id,ed=S.nEdit===n.id,arg=n.a==='nOpen'?n.id:c?c.id:'';
+  const lead=c?cav(c,40):`<span class="nt-ic">${I(n.ic,20)}</span>`;
+  const more=open&&c?`<div class="nt-more">${ed?`<textarea id="ntext" class="${n.msg?'':'short'}" aria-label="Message to ${esc(n.who)}" placeholder="Write a reply to ${esc(n.who)}…">${esc(S.nText)}</textarea>`:`<p class="nt-msg">${esc(n.msg)}</p>`}
+   <div class="nt-btns"><button class="nt-link" data-a="openChat" data-id="${c.id}">Open chat</button><span class="grow"></span>${ed?`<button class="btn sm" data-a="nEditNo">Cancel</button>`:`<button class="btn sm" data-a="nEdit" data-id="${n.id}">Edit</button>`}<button class="btn sm g" id="nsend" data-a="nSend" data-id="${n.id}"${ed&&!S.nText.trim()?' disabled':''}>Send</button></div></div>`:'';
+  return `<li class="nt${open?' open':''}" data-n="${n.id}"><button class="nt-top" data-a="${n.a}" data-id="${arg}"${c?` aria-expanded="${open}"`:''}>${lead}<span class="nt-tx"><p><b>${esc(n.who)}</b> ${esc(n.t)}</p><small>${esc(n.q||n.sub)}</small></span><span class="nt-side"><time>${n.tm}</time><em>${n.cta}</em></span></button>${more}</li>`};
+ return `<div class="npanel${S.nFresh?' fresh':''}${S.rail?' by-rail':''}" role="dialog" aria-label="Notifications"><header class="np-h"><h2>Notifications</h2><button class="xbtn" data-a="notif" aria-label="Close notifications">${I('x',15)}</button></header>
+ <div class="np-b">${L.length?`<ul>${L.map(row).join('')}</ul>`:`<div class="np-0"><b>You’re all caught up</b><p>When a trainee needs you, it shows up here.</p></div>`}</div></div>`}
 
 function rail(){if(!S.rail)return'';
 if(S.railMode==='client'&&S.chat)return clientPanel(C.find(c=>c.id===S.chat));
@@ -375,14 +393,20 @@ function render(){const keep=document.activeElement&&document.activeElement.id;c
 const nlEl=document.getElementById('nmlist');const nlTop=nlEl?nlEl.scrollTop:0;const th=document.getElementById('thread');const atBottom=!th||th.scrollTop+th.clientHeight>=th.scrollHeight-20;
 app.innerHTML=dash()+rail()+(S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat())+xcal()+editor()+palPop()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
-const t=document.getElementById('thread');if(t&&atBottom)t.scrollTop=t.scrollHeight;moveMascot();
-S.spFresh=false;S.nmFresh=false;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
+const t=document.getElementById('thread');if(t&&atBottom)t.scrollTop=t.scrollHeight;moveMascot();propiTalk();
+S.spFresh=false;S.nmFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
 /* Propi lives outside the re-rendered app so her animations never restart. She is always drawn from the front.
    Inbox closed: she sits on the edge of the stats card on the right, training.
    Inbox opens:  she peeks around the inbox's edge, waddles along the card edge to the left and sits down.
    Inbox closes: she stands, waddles back right and sits down again. */
-stage.innerHTML=`<div id="app"></div><div class="propi-wrap sit" id="mascot" aria-hidden="true">${PROPI.replace('class="propi"','class="propi pfront"')}<div class="pside-w">${PSIDE}</div></div>`;
-const app=document.getElementById('app'),mascot=document.getElementById('mascot');
+stage.innerHTML=`<div id="app"></div><div class="propi-wrap sit" id="mascot">${PROPI.replace('class="propi"','class="propi pfront" aria-hidden="true"')}<div class="pside-w" aria-hidden="true">${PSIDE}</div><button class="say" id="say" data-a="propiSay" aria-live="polite"></button></div>`;
+const app=document.getElementById('app'),mascot=document.getElementById('mascot'),sayEl=document.getElementById('say');
+/* Propi says one short line: how many trainees need the coach, and again whenever that number changes */
+const propiLine=n=>n?`${n===1?'1 trainee needs':n+' trainees need'} you today`:'All caught up. Nice work.';
+let sayT=0,sayN=null;
+function say(t,ms){sayEl.textContent=t;sayEl.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>sayEl.classList.remove('on'),ms)}
+function propiTalk(){const n=needCount();if(sayN===null){sayN=n;setTimeout(()=>{if(!S.notif&&!S.rail)say(propiLine(needCount()),9000)},1500);return}
+ if(n===sayN)return;const less=n<sayN;sayN=n;say(n&&less?`Nice. ${n} to go.`:propiLine(n),4500)}
 const SPOT={R:1560,L:355,SIT:40,STAND:28};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MPOS={x:SPOT.R,y:SPOT.SIT};
@@ -416,7 +440,13 @@ function nmScroll(){const box=document.getElementById('nmlist');if(!box)return;c
 /* ---------- actions ---------- */
 const A={
 openInbox(){S.rail=true;S.railMode='inbox';S.notif=false;S.menu=false},closeInbox(){S.rail=false;S.chat=null;S.panel=null;S.xcal=false},
-notif(){S.notif=!S.notif},pal(){S.palOpen=!S.palOpen},setPal(el){S.pal=el.dataset.v;applyPal()},palNew(){if(S.custs.length>=CUST_MAX)return;S.custs.push({...CUST_START[S.custs.length%CUST_START.length]});S.pal='c'+(S.custs.length-1);applyPal()},palDel(){const i=+S.pal.slice(1);S.custs.splice(i,1);S.pal=S.custs.length?'c'+Math.min(i,S.custs.length-1):'lime';applyPal()},theme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme()},menu(){S.menu=!S.menu},
+notif(){S.notif=!S.notif;if(S.notif){Object.keys(S.nDone).forEach(k=>{if(S.nDone[k].sent)S.nDone[k]='gone'});S.nFresh=true;S.nEdit=null;S.nOpen=null;sayEl.classList.remove('on')}},
+nOpen(el){const id=el.dataset.id;S.nEdit=null;if(S.nOpen===id){S.nOpen=null;return}S.nOpen=id;const n=notes().find(x=>x.id===id);if(n&&!n.msg){S.nEdit=id;S.nText=''}},
+nEdit(el){const n=notes().find(x=>x.id===el.dataset.id);S.nEdit=n.id;S.nText=n.msg},nEditNo(){const n=notes().find(x=>x.id===S.nEdit);S.nEdit=null;if(n&&!n.msg)S.nOpen=null},
+nSend(el){const id=el.dataset.id,n=notes().find(x=>x.id===id&&!x.sent);if(!n||!n.c)return;const c=n.c,t=(S.nEdit===id?S.nText:n.msg).trim();if(!t)return;c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t;c.tm='Now';c.un=0;if(n.miss)c.missed=null;S.nDone[id]={sent:true,cid:c.id,g:n.g,p:n.p};S.nOpen=null;S.nEdit=null;S.nJust=id},
+nGone(el){S.nDone[el.dataset.id]='gone';if(S.nOpen===el.dataset.id)S.nOpen=null},
+nCheer(){const c=C.find(x=>x.id==='maya');if(!S.draft[c.id])S.draft[c.id]=T.find(t=>t[0]==='PR')[3];A.openChat({dataset:{id:c.id}})},
+propiSay(){sayEl.classList.remove('on');if(!S.notif)A.notif()},pal(){S.palOpen=!S.palOpen},setPal(el){S.pal=el.dataset.v;applyPal()},palNew(){if(S.custs.length>=CUST_MAX)return;S.custs.push({...CUST_START[S.custs.length%CUST_START.length]});S.pal='c'+(S.custs.length-1);applyPal()},palDel(){const i=+S.pal.slice(1);S.custs.splice(i,1);S.pal=S.custs.length?'c'+Math.min(i,S.custs.length-1):'lime';applyPal()},theme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme()},menu(){S.menu=!S.menu},
 openChat(el){const c=C.find(x=>x.id===el.dataset.id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.edit=null;S.min=false;S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
 backInbox(){S.railMode='inbox';S.edit=null},
 addItem(el){S.edit={sec:el.dataset.s,i:-1,text:''}},editItem(el){const i=+el.dataset.i;S.edit={sec:el.dataset.s,i,text:info(cur())[el.dataset.s][i].t}},cancelItem(){S.edit=null},
@@ -498,12 +528,17 @@ function railPlay(m){const rail=stage.querySelector('.rail');if(!rail)return;con
   el.animate([{transform:`translate(${(from.left-to.left)/k}px,${(from.top-to.top)/k}px) scale(${s})`},{transform:'none'}],{duration:MO.d,easing:MO.e})};
  fly(av,m.av);fly(nm,m.nm);
  rest.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:70+Math.min(i,8)*22,easing:'ease-out',fill:'backwards'}))}
+/* ---- notifications: a row that opens, closes or turns into "Sent" changes height smoothly, and its reply fades in ---- */
+function noteSnap(a){if(noMotion()||!/^n(Open|Send|Edit|EditNo)$/.test(a))return null;const m={};stage.querySelectorAll('.npanel .nt').forEach(li=>m[li.dataset.n]=li.offsetHeight);return m}
+function notePlay(m){stage.querySelectorAll('.npanel .nt').forEach(li=>{const from=m[li.dataset.n],to=li.offsetHeight;if(from==null||from===to)return;
+ li.style.overflow='hidden';li.animate([{height:from+'px'},{height:to+'px'}],{duration:280,easing:'cubic-bezier(.22,.9,.24,1)'}).onfinish=()=>li.style.overflow='';
+ const more=li.querySelector('.nt-more');if(more&&to>from)more.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,delay:60,easing:'ease-out',fill:'backwards'})})}
 const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView','pickMode','pickDay','pickTime','pickMonth']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
- if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,#mascot')){A.closeInbox();render()}return}
+ if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
  const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
- if(A[a]){const mo=railSnap(a,el);A[a](el);render();if(mo)railPlay(mo);if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
-stage.addEventListener('input',e=>{const t=e.target;
+ if(A[a]){const mo=railSnap(a,el),nm=noteSnap(a);A[a](el);render();if(mo)railPlay(mo);if(nm)notePlay(nm);if(a==='nEdit'||a==='nOpen'){const x=document.getElementById('ntext');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
+stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t.value;const b=document.getElementById('nsend');if(b)b.disabled=!t.value.trim();return}
  if(/^pc-[abc]$/.test(t.id)){custOf(S.pal)[t.id.slice(3)]=t.value;applyPal();const [x,y]=palSwNow();stage.querySelectorAll('.sw.on,.palbtn .sw').forEach(el=>{el.style.setProperty('--a',x);el.style.setProperty('--b',y)});return}
  if(t.id==='q'){S.q=t.value;render()}else if(t.id==='cq'){S.cq=t.value;render()}
  else if(t.id==='draft'){S.draft[S.chat]=t.value;const btn=stage.querySelector('[data-a="send"]');btn.disabled=!t.value.trim();btn.parentElement.classList.toggle('on',!!t.value.trim());t.style.height='22px';t.style.height=Math.min(96,t.scrollHeight)+'px'}

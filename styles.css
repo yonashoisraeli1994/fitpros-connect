@@ -126,25 +126,8 @@ input,textarea{font:inherit;color:var(--ink)}
 /* notifications */
 .ibtn.on{background:var(--t-161d17);color:var(--g)}
 .propi .horn{fill:var(--d-horn)}
-.npanel{position:absolute;right:146px;top:104px;width:340px;background:var(--t-121612);border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:6px;z-index:6}
-.np-h{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;font-size:15px;font-weight:600}
-.np-h span:first-child{flex:1;order:0}
-.np-c{order:1;min-width:22px;height:20px;border-radius:10px;background:rgba(255,255,255,.1);font-size:12px;display:grid;place-items:center;padding:0 6px;color:var(--mu)}
-.np-h .xbtn{order:2}
 .xbtn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);display:grid;place-items:center;color:var(--mu)}
 .xbtn:hover{color:var(--ink)}
-.nlist{list-style:none;margin:0;padding:0}
-.nitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 10px;border-radius:10px}
-.nitem:hover{background:rgba(255,255,255,.05)}
-.nitem.urgent{background:rgba(255,107,107,.08)}.nitem.urgent:hover{background:rgba(255,107,107,.13)}
-.nic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
-.ntx{flex:1}
-.ntx b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
-.ntx small{display:block;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
-.nside time{font-size:12px;color:var(--mu2)}
-.ncta{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--g)}
-.nitem.urgent .ncta{color:#ff8f8f}
 .btn{height:36px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;background:rgba(255,255,255,.07);color:var(--ink);white-space:nowrap}
 .btn:hover{background:rgba(255,255,255,.12)}
 .btn.g{background:var(--g);color:var(--gd)}.btn.g:hover{filter:brightness(1.08)}
@@ -692,3 +675,45 @@ button.sw:hover{transform:scale(1.08)}
 
 /* the outgoing view during the inbox <-> trainee transition */
 .rail-ghost{position:absolute;inset:0;width:auto;height:auto;z-index:-1;background:none;border:0;box-shadow:none;pointer-events:none}
+
+/* ---- notifications: one quiet list, a line and a half per item ---- */
+.npanel{position:absolute;right:146px;top:104px;width:400px;max-height:900px;display:flex;flex-direction:column;background:var(--t-121612);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);z-index:6;transform-origin:calc(100% - 26px) 0}
+.npanel.fresh{animation:npin .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes npin{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.np-h{display:flex;align-items:center;padding:14px 12px 8px 20px;flex:none}
+.np-h h2{flex:1;margin:0;font-size:17px;font-weight:600}
+.np-b{overflow:auto;padding:0 8px 8px}
+.np-b ul{list-style:none;margin:0;padding:0}
+.nt{border-radius:12px}
+.nt-top{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;text-align:left}
+.nt-top:hover,.nt-top:focus-visible{background:rgba(255,255,255,.05)}
+.nt.open{background:rgba(255,255,255,.045)}.nt.open .nt-top:hover{background:none}
+.nt-top .av{flex:none}
+.nt-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--mu)}
+.nt-tx{flex:1;min-width:0;display:block}
+.nt-tx p{margin:0;font-size:14.5px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nt-tx p b{font-weight:600}
+.nt-tx small{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-side{flex:none;align-self:flex-start;position:relative;min-width:44px;text-align:right;font-size:12.5px;line-height:20px;color:var(--mu2)}
+.nt-side em{position:absolute;right:0;top:0;font-style:normal;font-weight:600;color:var(--g);white-space:nowrap;opacity:0}
+.nt-top:hover time,.nt-top:focus-visible time,.nt.open time{visibility:hidden}
+.nt-top:hover em,.nt-top:focus-visible em{opacity:1}.nt.open em{opacity:0}
+.btn.sm{height:30px;padding:0 12px;font-size:13px;border-radius:8px}
+.nt-more{margin:0 12px 0 64px;padding:2px 0 12px}
+.nt-msg,.nt-more textarea{display:block;width:100%;margin:0;padding:11px 13px;border-radius:12px;background:var(--card2);font:inherit;font-size:14px;line-height:1.45;color:var(--ink)}
+.nt-more textarea{height:142px;border:0;outline:1.5px solid rgba(var(--gr),.75);resize:none}
+.nt-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.nt.nt-sent{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.nt.just{animation:ntin .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes ntin{from{opacity:0;transform:translateY(5px)}}
+.nt-ok{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--gr),.14);color:var(--g)}
+.nt-link{flex:none;font-size:13px;font-weight:600;color:var(--g);padding:6px 0}.nt-link:hover{text-decoration:underline}
+.np-0{padding:30px 24px 38px;text-align:center}.np-0 b{font-size:15.5px;font-weight:600}.np-0 p{margin:6px 0 0;font-size:13.5px;color:var(--mu)}
+/* Propi's line */
+.say{position:absolute;right:90px;top:16px;height:38px;padding:0 15px;border-radius:19px 19px 5px 19px;white-space:nowrap;background:var(--d-card);color:var(--d-ink);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--d-cb),var(--d-shadow);cursor:pointer;pointer-events:none;opacity:0;visibility:hidden;transform:translateX(10px) scale(.92);transform-origin:100% 100%;transition:opacity .16s,transform .3s cubic-bezier(.3,1.5,.5,1),visibility 0s .2s}
+.say.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+#mascot[data-side=left] .say{right:auto;left:90px;border-radius:19px 19px 19px 5px;transform-origin:0 100%}
+.propi-wrap.walk .say,.propi-wrap.brake .say{opacity:0}
+@media (prefers-reduced-motion:reduce){.say{transition:none}.npanel.fresh,.nt.just{animation:none}}
+.npanel.by-rail{right:376px;transform-origin:100% 0}
+.nt-btns{align-items:center}.nt-btns .grow{flex:1}.nt-more textarea.short{height:80px}.btn.sm:disabled{opacity:.4;cursor:default}
+.nt.open .nt-tx p,.nt.open .nt-tx small{white-space:normal}.nt.open .nt-top{align-items:flex-start}
