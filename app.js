@@ -473,11 +473,36 @@ useEd(){const i=S.editor.i;S.editor=null;A.useTpl({dataset:{i}})},
 closeEditor(){A.edLeave(()=>{S.editor=null})},
 tcat(el){const c=S.editor.cats,v=el.dataset.v;c.includes(v)?c.splice(c.indexOf(v),1):c.push(v)},tvar(el){const ta=document.getElementById('ttext');const v=`{${el.dataset.v}}`;const s=ta.selectionStart??S.editor.text.length;S.editor.text=S.editor.text.slice(0,s)+v+S.editor.text.slice(s)},
 saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#1fe85c',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.q='';e.orig=edSig(e);toast('Template saved')}};
+/* ---- inbox row <-> trainee panel: the avatar and the name travel between the row and the panel header ---- */
+const MO={d:340,e:'cubic-bezier(.22,.9,.24,1)'};let convTop=0;
+const noMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function railSnap(a,el){if(noMotion())return null;const rail=stage.querySelector('.rail');if(!rail)return null;
+ const open=a==='openChat'&&el.classList.contains('conv'),back=(a==='backInbox'||a==='closeChat'||a==='newMsg')&&!!rail.querySelector('.cx-id');if(!open&&!back)return null;
+ const av=open?el.querySelector('.av'):rail.querySelector('.cx-id .av'),nm=open?el.querySelector('b'):rail.querySelector('.cx-id h3');if(!av||!nm)return null;
+ const sc=rail.querySelector(open?'.convs':'.cp');if(open)convTop=sc?sc.scrollTop:0;
+ const ghost=rail.cloneNode(true);ghost.classList.add('rail-ghost');ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));ghost.querySelectorAll('[data-a]').forEach(n=>n.removeAttribute('data-a'));
+ const gi=open?[...rail.querySelectorAll('.conv')].indexOf(el):-1;
+ return {open,id:open?el.dataset.id:S.chat,av:av.getBoundingClientRect(),nm:nm.getBoundingClientRect(),ghost,gi,top:sc?sc.scrollTop:0}}
+function railPlay(m){const rail=stage.querySelector('.rail');if(!rail)return;const k=rail.getBoundingClientRect().width/rail.offsetWidth||1;
+ let av,nm,rest;
+ if(m.open){av=rail.querySelector('.cx-id .av');nm=rail.querySelector('.cx-id h3');rest=[...rail.querySelectorAll('.cp>.top,.cx-id p,.cp>:not(.top):not(.cx-id)')]}
+ else{const cv=rail.querySelector('.convs');if(cv)cv.scrollTop=convTop;const row=rail.querySelector(`.conv[data-id="${m.id}"]`);if(!row)return;
+  const rr=row.getBoundingClientRect(),cr=cv.getBoundingClientRect();if(rr.bottom<cr.top+4||rr.top>cr.bottom-4)return;
+  av=row.querySelector('.av');nm=row.querySelector('b');rest=[...rail.querySelectorAll('.rail-h,.search,.itabs,.conv,.sched-list')].filter(x=>x!==row).concat([...row.querySelectorAll('small,.tm,.cnt')])}
+ if(!av||!nm)return;
+ /* the old view stays underneath for a moment and fades, minus the two parts that travel */
+ const g=m.ghost;rail.prepend(g);const gs=g.querySelector(m.open?'.convs':'.cp');if(gs)gs.scrollTop=m.top;
+ const hide=m.open?[...g.querySelectorAll('.conv')][m.gi]:g.querySelector('.cx-id');if(hide)hide.querySelectorAll(m.open?'.av,b':'.av,h3').forEach(n=>n.style.visibility='hidden');
+ g.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove();
+ const fly=(el,from)=>{const to=el.getBoundingClientRect(),s=from.height/to.height;el.style.transformOrigin='0 0';
+  el.animate([{transform:`translate(${(from.left-to.left)/k}px,${(from.top-to.top)/k}px) scale(${s})`},{transform:'none'}],{duration:MO.d,easing:MO.e})};
+ fly(av,m.av);fly(nm,m.nm);
+ rest.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:70+Math.min(i,8)*22,easing:'ease-out',fill:'backwards'}))}
 const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView','pickMode','pickDay','pickTime','pickMonth']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
  if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,#mascot')){A.closeInbox();render()}return}
  const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
- if(A[a]){A[a](el);render();if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
+ if(A[a]){const mo=railSnap(a,el);A[a](el);render();if(mo)railPlay(mo);if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
 stage.addEventListener('input',e=>{const t=e.target;
  if(/^pc-[abc]$/.test(t.id)){custOf(S.pal)[t.id.slice(3)]=t.value;applyPal();const [x,y]=palSwNow();stage.querySelectorAll('.sw.on,.palbtn .sw').forEach(el=>{el.style.setProperty('--a',x);el.style.setProperty('--b',y)});return}
  if(t.id==='q'){S.q=t.value;render()}else if(t.id==='cq'){S.cq=t.value;render()}

@@ -689,3 +689,6 @@ button.sw:hover{transform:scale(1.08)}
 .pal-cust{align-items:center}
 .pal-del{margin-left:auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mu2)}
 .pal-del:hover{background:rgba(242,115,115,.12);color:#f58c8c}
+
+/* the outgoing view during the inbox <-> trainee transition */
+.rail-ghost{position:absolute;inset:0;width:auto;height:auto;z-index:-1;background:none;border:0;box-shadow:none;pointer-events:none}
