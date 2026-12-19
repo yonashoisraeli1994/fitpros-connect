@@ -63,7 +63,7 @@ const C=[
  upd:{trained:4,meals:true,finish:'On track to finish in ~1 month',finishSub:'If she keeps this pace, she completes her current program by early January',pct:75}},
 {id:'daniel',n:'Daniel Levy',a:1,pv:'Can we change the time?',tm:'09:15',un:1,ch:'Email',thread:[['day','Today · 09:15'],['in','Hi! Can we change the time of Wednesday’s session? 18:00 is hard for me.']]},
 {id:'maya',n:'Maya Bar',a:2,pv:'I hit a new squat record!',tm:'08:40',un:1,ch:'WhatsApp',thread:[['day','Today · 08:40'],['in','I hit a new squat record! 85 kg 🎉']]},
-{id:'yossi',n:'Yossi Mizrahi',a:3,pv:'I’ve missed a few sessions.',tm:'Monday',ch:'FitPros',missed:{cls:'Morning Strength · 06:30',mode:'ghost',n:3,days:['Wed 11','Fri 13','Mon 16'],tm:'06:30'},thread:[['day','Monday'],['in','I’ve missed a few sessions. Work has been crazy.'],['out','No worries, let’s get you back on track.']]},
+{id:'yossi',n:'Yossi Mizrahi',a:3,pv:'I’ve missed a few sessions.',tm:'Monday',ch:'FitPros',missed:{cls:'Morning Strength · 06:30',n:3,days:['Wed 11','Fri 13','Mon 16'],tm:'06:30'},thread:[['day','Monday'],['in','I’ve missed a few sessions. Work has been crazy.'],['out','No worries, let’s get you back on track.']]},
 {id:'tamar',n:'Tamar Dovrat',a:4,pv:'Ready for my first session!',tm:'Sunday',ch:'Email',thread:[['day','Sunday'],['in','Ready for my first session!']]},
 {id:'shira',n:'Shira Katz',a:5,pv:'See you on Thursday',tm:'Sun',ch:'WhatsApp',thread:[['day','Sunday'],['out','Thursday 07:30 Reformer Pilates works?'],['in','See you on Thursday']]},
 {id:'omer',n:'Omer Levi',a:6,pv:'I finished my program',tm:'Sat',ch:'FitPros',thread:[['day','Saturday'],['in','I finished my program']]},
@@ -71,7 +71,7 @@ const C=[
 {id:'eitan',n:'Eitan Perez',a:8,pv:'Can you share the new plan?',tm:'Fri',ch:'Email',thread:[['day','Friday'],['in','Can you share the new plan?']]},
 {id:'dana',n:'Dana Halevi',a:9,pv:'The new schedule works for me',tm:'Fri',ch:'WhatsApp',thread:[['day','Friday'],['in','The new schedule works for me']]},
 {id:'tal',n:'Tal Azulay',a:10,pv:'Thanks, see you next week',tm:'Thu',ch:'FitPros',thread:[['day','Thursday'],['in','Thanks, see you next week']]},
-{id:'amit',n:'Amit Ron',a:11,pv:'Got it, thank you',tm:'Thu',ch:'Email',missed:{cls:'HIIT Burn · 16:30 yesterday',mode:'ghost',days:['Sun 15'],tm:'Yesterday'},thread:[['day','Thursday'],['out','New program is in the app.'],['in','Got it, thank you']]},
+{id:'amit',n:'Amit Ron',a:11,pv:'Got it, thank you',tm:'Thu',ch:'Email',missed:{cls:'HIIT Burn · 16:30 yesterday',days:['Sun 15'],tm:'Yesterday'},thread:[['day','Thursday'],['out','New program is in the app.'],['in','Got it, thank you']]},
 {id:'lior',n:'Lior Ben-David',a:13,k:0,pv:'Can I bring a friend on Friday?',tm:'Wed',ch:'WhatsApp',thread:[['day','Wed'],['in','Can I bring a friend on Friday?']]},
 {id:'roni',n:'Roni Gal',a:14,k:1,pv:'My knee feels much better now',tm:'Wed',ch:'FitPros',thread:[['day','Wed'],['in','My knee feels much better now']]},
 {id:'itay',n:'Itay Cohen',a:15,k:2,pv:'What should I eat before training?',tm:'Tue',ch:'Email',thread:[['day','Tue'],['in','What should I eat before training?']]},
@@ -263,11 +263,11 @@ function nextSessions(c){const sd=seed(c);const out=[];for(let k=1;out.length<3&
 function recentWorkouts(c){const sd=seed(c);const W=['Full Body Basics','Upper Body Push','Lower Body Power','Core & Mobility','Pull Day'];const days=['Today','Yesterday','Sat','Thu'];return days.slice(0,3+(sd%2)).map((d,i)=>[W[(sd+i)%W.length],d,`${42+((sd*7+i*11)%18)} min`])}
 
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
-const showGhost=c.missed&&c.missed.mode==='ghost'&&!d;const showPulse=c.missed&&c.missed.mode==='pulse'&&!d;
+const showGhost=c.missed&&!d;
 return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
 ${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid])=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:`<div class="msg ${k}">${esc(t)}${meta?`<span class="meta">${esc(meta)}</span>`:''}</div>`).join('')}
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
-${showPulse?`<button class="suggest pulse" data-a="useSuggest">${I('spark',16,'style="color:var(--g)"')}Suggested: missed-session check-in<span class="u">Use</span></button>`:''}
+
 <div class="comp">${schedChip()}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(missedMsg(c))}<br><span class="tag">✦ Suggested · click to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${sendSplit('send',d.trim())}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
 const p2=n=>String(n).padStart(2,'0');
 const fmtAt=d=>`${DN[d.getDay()].slice(0,3)} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)} · ${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -445,7 +445,6 @@ nOpen(el){const id=el.dataset.id;S.nEdit=null;if(S.nOpen===id){S.nOpen=null;retu
 nEdit(el){const n=notes().find(x=>x.id===el.dataset.id);S.nEdit=n.id;S.nText=n.msg},nEditNo(){const n=notes().find(x=>x.id===S.nEdit);S.nEdit=null;if(n&&!n.msg)S.nOpen=null},
 nSend(el){const id=el.dataset.id,n=notes().find(x=>x.id===id&&!x.sent);if(!n||!n.c)return;const c=n.c,t=(S.nEdit===id?S.nText:n.msg).trim();if(!t)return;c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t;c.tm='Now';c.un=0;if(n.miss)c.missed=null;S.nDone[id]={sent:true,cid:c.id,g:n.g,p:n.p};S.nOpen=null;S.nEdit=null;S.nJust=id},
 nGone(el){S.nDone[el.dataset.id]='gone';if(S.nOpen===el.dataset.id)S.nOpen=null},
-nCheer(){const c=C.find(x=>x.id==='maya');if(!S.draft[c.id])S.draft[c.id]=T.find(t=>t[0]==='PR')[3];A.openChat({dataset:{id:c.id}})},
 propiSay(){sayEl.classList.remove('on');if(!S.notif)A.notif()},pal(){S.palOpen=!S.palOpen},setPal(el){S.pal=el.dataset.v;applyPal()},palNew(){if(S.custs.length>=CUST_MAX)return;S.custs.push({...CUST_START[S.custs.length%CUST_START.length]});S.pal='c'+(S.custs.length-1);applyPal()},palDel(){const i=+S.pal.slice(1);S.custs.splice(i,1);S.pal=S.custs.length?'c'+Math.min(i,S.custs.length-1):'lime';applyPal()},theme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme()},menu(){S.menu=!S.menu},
 openChat(el){const c=C.find(x=>x.id===el.dataset.id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.edit=null;S.min=false;S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
 backInbox(){S.railMode='inbox';S.edit=null},
@@ -557,6 +556,6 @@ stage.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter'&&
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.target.id==='tncat'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ncat=null;else A.ncatAdd();render();return}
  if(e.key==='Escape'){S.palOpen=false;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
- if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(c.missed&&c.missed.mode==='ghost'){e.preventDefault();A.useSuggest();render()}}});
+ if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(c.missed){e.preventDefault();A.useSuggest();render()}}});
 render();
 }
