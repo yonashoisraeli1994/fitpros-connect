@@ -758,3 +758,36 @@ button.sw:hover{transform:scale(1.08)}
 @keyframes donein{from{opacity:0;transform:translateY(10px)}}
 @keyframes okpop{from{opacity:0;transform:scale(.7)}}
 @media (prefers-reduced-motion:reduce){.done.fresh>div,.done.fresh .ok{animation:none}}
+
+/* ---------- attach from FitPros: button, chip, picker, card in the bubble ---------- */
+.abtn{flex:none;color:var(--mu);position:relative}
+.abtn:hover,.abtn.on{color:var(--g)}
+.abtn.on{background:rgba(var(--gr),.12)}
+.nm-bar .abtn{margin-right:-2px}
+.ath{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--card);color:var(--g)}
+.achip{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12.5px;line-height:1.35;color:var(--mu)}
+.achip>span:nth-child(2),.fprow>span:nth-child(2){flex:1;min-width:0}
+.achip b,.fprow b,.mcard b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+.achip button{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}
+.achip button:hover{background:rgba(255,255,255,.08)}
+.apop{width:352px}
+.atabs{display:flex;gap:4px;padding:2px 4px 8px}
+.atabs button{flex:1;height:30px;border-radius:15px;font-size:13px;color:var(--mu)}
+.atabs button:hover{background:rgba(255,255,255,.07)}
+.atabs .on,.atabs .on:hover{background:var(--g);color:var(--gd);font-weight:600}
+.fprow{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:8px;text-align:left;font-size:12.5px;line-height:1.35;color:var(--mu)}
+.fprow:hover,.fprow:focus-visible{background:rgba(255,255,255,.07)}
+.fprow.on{background:rgba(var(--gr),.12)}
+.fprow>.svgi{flex:none;color:var(--g)}
+.mcard{display:flex;align-items:center;gap:10px;min-width:216px;margin:8px -4px 0;padding:8px 12px 8px 8px;border-radius:10px;background:var(--t-161b17);color:var(--mu);line-height:1.35}
+.mcard.solo{margin-top:0}
+.mcard small{display:block;font-size:12px}
+.mcard.wait small{color:var(--amb)}
+.mcard.go small{color:var(--g)}
+.mcard small button{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px}
+.msg.sched .mcard{background:var(--card)}
+.mcard.fresh{animation:okpop .46s cubic-bezier(.3,1.4,.5,1)}
+.mans{display:block;margin:4px -4px 0;padding:8px 12px;border-radius:10px;background:var(--t-161b17);color:var(--mu);font-size:12.5px}
+.mans span{display:flex;justify-content:space-between;gap:16px;line-height:1.7}
+.mans b{color:var(--ink);font-weight:500}
+@media (prefers-reduced-motion:reduce){.mcard.fresh{animation:none}}

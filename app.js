@@ -6,6 +6,7 @@ addEventListener('resize',fit);fit();
 
 /* ---------- icons ---------- */
 const P={
+att:'<path d="M20.5 11.5l-8.6 8.6a5.2 5.2 0 0 1-7.4-7.4l8.9-8.9a3.5 3.5 0 0 1 5 5l-8.9 8.9a1.8 1.8 0 0 1-2.5-2.5l8.2-8.2"/>',
 chat:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M7.5 9.5h9M7.5 12.5h6"/>',
 bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',
@@ -185,7 +186,7 @@ function palPop(){if(!S.palOpen)return'';const sw=(id,name,p)=>{const [a,b]=palS
  return `<div class="palpop" role="dialog" aria-label="Colour palette"><div class="pal-row">${PALS.map(([id,name,p])=>sw(id,name,p)).join('')}${S.custs.map((x,i)=>sw('c'+i,n>1?`Your palette ${i+1}`:'Your palette',custParams(x))).join('')}${n<CUST_MAX?`<button class="sw cust" data-a="palNew" title="New palette" aria-label="New palette">${I('plus',14)}</button>`:''}</div>
 ${c?`<div class="pal-cust">${[['a','Light','The colour of the light backgrounds'],['b','Dark','The colour of the dark panels and of dark mode'],['c','Accent','Buttons, highlights and Propi']].map(([k,l,t])=>`<label title="${t}"><input type="color" id="pc-${k}" value="${c[k]}"><span>${l}</span></label>`).join('')}<button class="pal-del" data-a="palDel" aria-label="Delete this palette" title="Delete this palette">${TRASH}</button></div>`:''}</div>`}
 function applyTheme(){document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('fp-theme',S.theme)}catch(e){}}
-const S={pal:(()=>{try{const v=localStorage.getItem('fp-pal');return v==='custom'?'c0':/^c\d+$/.test(v)||PALS.some(x=>x[0]===v)?v:'lime'}catch(e){return'lime'}})(),custs:(()=>{const ok=c=>c&&['a','b','c'].every(k=>/^#[0-9a-f]{6}$/i.test(c[k]+''));try{const l=JSON.parse(localStorage.getItem('fp-pal-customs'));if(Array.isArray(l))return l.filter(ok).slice(0,4);const o=JSON.parse(localStorage.getItem('fp-pal-custom'));return ok(o)?[o]:[]}catch(e){return[]}})(),palOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')}catch(e){}})()==='dark'?'dark':'light',rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
+const S={att:{},attPop:false,attTab:'program',pal:(()=>{try{const v=localStorage.getItem('fp-pal');return v==='custom'?'c0':/^c\d+$/.test(v)||PALS.some(x=>x[0]===v)?v:'lime'}catch(e){return'lime'}})(),custs:(()=>{const ok=c=>c&&['a','b','c'].every(k=>/^#[0-9a-f]{6}$/i.test(c[k]+''));try{const l=JSON.parse(localStorage.getItem('fp-pal-customs'));if(Array.isArray(l))return l.filter(ok).slice(0,4);const o=JSON.parse(localStorage.getItem('fp-pal-custom'));return ok(o)?[o]:[]}catch(e){return[]}})(),palOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')}catch(e){}})()==='dark'?'dark':'light',rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
 panel:null,// 'cal' | 'clients' | 'compose' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:'',schedAt:null,pick:{mode:'list',d:null,t:null,m:0},scheduled:[],inboxTab:'all',edit:null,tabOpen:null,nm:{q:'',pick:true,tab:'cls'},nmFresh:false};
@@ -271,26 +272,45 @@ ${sec('notes','Notes','No notes yet.')}</div></aside>`}
 function nextSessions(c){const sd=seed(c);const out=[];for(let k=1;out.length<3&&k<10;k++){const d=addD(NOW,k);const cs=dayClasses(d).filter(x=>x.cat===(sd%3===1?'Pilates':'Strength'));if(cs.length&&(k+sd)%2===0||cs.length&&k>5){const x=cs[(sd+k)%cs.length];out.push([`${DN[d.getDay()].slice(0,3)} ${d.getDate()}`,x.t,x.n])}}return out}
 function recentWorkouts(c){const sd=seed(c);const W=['Full Body Basics','Upper Body Push','Lower Body Power','Core & Mobility','Pull Day'];const days=['Today','Yesterday','Sat','Thu'];return days.slice(0,3+(sd%2)).map((d,i)=>[W[(sd+i)%W.length],d,`${42+((sd*7+i*11)%18)} min`])}
 
+/* ---- attach from FitPros: things the coach already built there ride along with a message ---- */
+const FP={program:['Programs','db',[['Full Body Basics','4 weeks · 3 workouts a week'],['Strength Foundations','8 weeks · 4 workouts a week'],['Knee-friendly Strength','6 weeks · 3 workouts a week']],['Assigned','Started · Week 1']],
+ form:['Forms','clip',[['Weekly Check-in','8 questions'],['Movement Assessment','12 questions'],['New Trainee Intake','15 questions']],['Waiting for answers','Filled in']],
+ habit:['Habits','leaf',[['10 minutes of stretching','Every day'],['2 litres of water','Every day'],['8 hours of sleep','Every night']],['Added','Day 1 done']],
+ exercise:['Exercises','act',[['Goblet Squat','Legs · with video'],['Glute Bridge','Glutes · with video'],['Dead Bug','Core · with video']],['Sent','Watched']]};
+const FPK={program:'Program',form:'Form',habit:'Habit',exercise:'Exercise'},attName=a=>FP[a.ty][2][a.i][0];
+const attKey=()=>S.panel==='new'?'new':S.chat;
+const attBtn=()=>`<button class="ib abtn${S.attPop?' on':''}" data-a="attPop" data-tip="Attach from FitPros" aria-label="Attach from FitPros" aria-haspopup="dialog" aria-expanded="${S.attPop}">${I('att',18)}</button>`;
+function attChip(note){const a=S.att[attKey()];if(!a)return'';return `<div class="achip"><span class="ath">${I(FP[a.ty][1],16)}</span><span><b>${esc(attName(a))}</b>${FPK[a.ty]} · ${esc(note)}</span><button data-a="attNo" aria-label="Remove ${esc(attName(a))}">${I('x',14)}</button></div>`}
+const attNote=c=>c.ch==='FitPros'?'opens in the FitPros app':`${c.n.split(' ')[0]} will get this as a link`;
+function attPop(){const tab=S.attTab,a=S.att[attKey()];return `<div class="spop apop${S.attFresh?' fresh':''}" role="dialog" aria-label="Attach from FitPros"><div class="sp-h">Attach from FitPros</div>
+ <div class="atabs" role="tablist">${Object.keys(FP).map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-a="attTab" data-v="${k}">${FP[k][0]}</button>`).join('')}</div>
+ ${FP[tab][2].map(([n,sub],i)=>{const on=a&&a.ty===tab&&a.i===i;return `<button class="fprow${on?' on':''}" data-a="attPick" data-i="${i}" aria-pressed="${!!on}"><span class="ath">${I(FP[tab][1],18)}</span><span><b>${esc(n)}</b>${esc(sub)}</span>${on?I('check',16):''}</button>`}).join('')}</div>`}
+const ANS=[['Energy this week','4 of 5'],['Sleep','7 hours a night'],['Sessions done','3 of 3']];
+function attCard(a,i,solo,pend){if(!a)return'';const done=a.st>0,filled=done&&a.ty==='form';
+ return `<span class="mcard${solo?' solo':''}${done?' go':a.ty==='form'&&!pend?' wait':''}${a.fresh?' fresh':''}"><span class="ath">${I(FP[a.ty][1],18)}</span><span><b>${esc(attName(a))}</b><small>${pend?FPK[a.ty]:FP[a.ty][3][a.st]}${filled?` · <button data-a="attAns" data-k="${i}" aria-expanded="${!!a.open}">${a.open?'Hide answers':'View answers'}</button>`:''}</small></span></span>${filled&&a.open?`<span class="mans">${ANS.map(([q,v])=>`<span>${q}<b>${v}</b></span>`).join('')}</span>`:''}`}
+/* the prototype plays the trainee's side: a little later the card moves to its next state */
+function attLive(c,a,quiet){setTimeout(()=>{if(a.st)return;a.st=1;a.fresh=true;render();a.fresh=false;if(quiet)return;const fn=c.n.split(' ')[0],n=attName(a);
+ cheer({program:`${fn} just started ${n}.`,form:`${fn} filled in ${n}. The answers are in the chat.`,habit:`${fn} did day 1 of “${n}”.`,exercise:`${fn} watched ${n}.`}[a.ty])},9000)}
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
 const rq=S.reply[c.id];const sg=!d&&!rq?suggestFor(c):null,showGhost=!!sg;
 return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
-${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt)).join('')}
+${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt,att],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}${attCard(att,i,!t,1)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt,att)).join('')}
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 
-<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(sg.text)}<br><span class="tag">✦ ${esc(T[sg.k][1].length<=16?T[sg.k][1]:T[sg.k][0])} template · Tab to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${sendSplit('send',d.trim())}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
+<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}${attChip(attNote(c))}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(sg.text)}<br><span class="tag">✦ ${esc(T[sg.k][1].length<=16?T[sg.k][1]:T[sg.k][0])} template · Tab to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${attBtn()}${sendSplit('send',d.trim()||S.att[c.id])}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${S.attPop&&!S.min?attPop():''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
 const p2=n=>String(n).padStart(2,'0');
 /* ---- actions on one message: react, forward, remind me, mark unread ---- */
 const REACTS=['👍','❤️','😂','💪','🎉','🙏'];
 const EMOJI=['👍','👎','👏','🙌','💪','🙏','🤝','👌','❤️','🔥','🎉','⭐','🏆','🥇','✅','💯','😂','😊','😍','😎','🤩','😅','😮','😢','😴','🤕','🤔','😬','🏃','🏋️','🧘','🚴','🥗','💧','⏰','📅'];
 const remindAt=()=>{const tom=addD(NOW,1),mon=addD(NOW,((8-NOW.getDay())%7)||7);return [['In 1 hour',new Date(NOW.getTime()+3600e3)],['Tomorrow morning',atTime(tom,'08:00')],['Next Monday',atTime(mon,'08:00')]]};
-function msgHtml(c,k,t,meta,i,qt){const key=c.id+':'+i,x=S.mx[key]||{},on=S.mact&&S.mact.k===key?S.mact.m:null;
+function msgHtml(c,k,t,meta,i,qt,att){const key=c.id+':'+i,x=S.mx[key]||{},on=S.mact&&S.mact.k===key?S.mact.m:null;
  const b=(a,ic,tip,act)=>`<button class="${act?'on':''}" data-a="${a}" data-k="${i}" data-tip="${tip}" aria-label="${tip}">${I(ic,18)}</button>`;
  const emo=e=>`<button class="emo" data-a="mPick" data-k="${i}" data-e="${e}" aria-label="React ${e}">${e}</button>`;
  const bar=on==='react'||on==='emoji'?`<span class="mbar hold">${REACTS.map(emo).join('')}<button class="${on==='emoji'?'on':''}" data-a="mEmoji" data-k="${i}" data-tip="More" aria-label="More emoji">${I('plus',18)}</button></span>`
   :`<span class="mbar${on?' hold':''}">${b('mReply','reply','Reply')}${b('mReact','smile','React')}${b('mFwd','fwd','Forward')}${b('mRemind','clock','Remind me',on==='remind')}${k==='in'?b('mUnread','dot','Mark unread'):''}</span>`;
  const menu=on==='remind'?`<span class="mmenu" role="menu">${remindAt().map(([l,d])=>`<button role="menuitem" data-a="mRemSet" data-k="${i}" data-t="${d.getTime()}"><b>${l}</b><time>${sameDay(d,NOW)?'':DN[d.getDay()].slice(0,3)+' '}${p2(d.getHours())}:${p2(d.getMinutes())}</time></button>`).join('')}</span>`
   :on==='emoji'?`<span class="mmenu emog">${EMOJI.map(emo).join('')}</span>`:'';
- return `<div class="msg ${k}${x.r?' has-r':''}" data-k="${i}"><span class="msw" aria-hidden="true">${I('reply',18)}</span>${qt?`<span class="mq"><b>${esc(qt.who)}</b>${esc(qt.text)}</span>`:''}${esc(t)}${meta?`<span class="meta">${esc(meta)}</span>`:''}${x.rem?`<button class="mrem" data-a="mRemClear" data-k="${i}" data-tip="Remove reminder" aria-label="Remove reminder, ${esc(x.rem)}">${I('clock',12)}${esc(x.rem)}</button>`:''}${x.r?`<button class="mreact" data-a="mPick" data-k="${i}" data-e="${x.r}" aria-label="Remove reaction ${x.r}">${x.r}</button>`:''}${bar}${menu}</div>`}
+ return `<div class="msg ${k}${x.r?' has-r':''}" data-k="${i}"><span class="msw" aria-hidden="true">${I('reply',18)}</span>${qt?`<span class="mq"><b>${esc(qt.who)}</b>${esc(qt.text)}</span>`:''}${esc(t)}${attCard(att,i,!t)}${meta?`<span class="meta">${esc(meta)}</span>`:''}${x.rem?`<button class="mrem" data-a="mRemClear" data-k="${i}" data-tip="Remove reminder" aria-label="Remove reminder, ${esc(x.rem)}">${I('clock',12)}${esc(x.rem)}</button>`:''}${x.r?`<button class="mreact" data-a="mPick" data-k="${i}" data-e="${x.r}" aria-label="Remove reaction ${x.r}">${x.r}</button>`:''}${bar}${menu}</div>`}
 const fmtAt=d=>`${DN[d.getDay()].slice(0,3)} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)} · ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const atTime=(day,hm)=>{const [h,m]=hm.split(':');return new Date(day.getFullYear(),day.getMonth(),day.getDate(),+h,+m)};
 function sendSplit(act,has){return `<div class="split${has?' on':''}"><button class="btn sbtn" data-a="${act}" ${has?'':'disabled'} aria-label="${S.sched?'Schedule message':'Send message'}" title="${S.sched?'Schedule':'Send'}">${I(S.sched?'clock':'send',18)}</button><button class="btn scaret${S.schedPop?' open':''}" data-a="schedPop" aria-label="Schedule send" aria-haspopup="dialog" aria-expanded="${S.schedPop}">${I('down',16)}</button></div>`}
@@ -355,7 +375,7 @@ function newPanel(){const d=S.day,people=nmPeople(),n=people.length,all=S.selCli
  if(!pick)return `${head}
 <div class="nm-to done" data-a="nmPick" title="Change recipients"><span class="lb">To</span><span class="nm-names">${esc(nmLine())}</span><span class="nm-edit">Edit</span></div>
 <div class="nm-body"><textarea id="bc" placeholder="Write your message…" aria-label="Message">${esc(S.bcText)}</textarea></div>
-<div class="comp">${schedChip()}<div class="nm-bar"><p class="nm-sum">${sum}</p>${sendSplit('sendBc',S.bcText.trim()&&n)}</div></div></section>${S.schedPop?schedPop({kind:'bc',b:nmTo()}):''}${tplTabs(S.bcText?0:S.sel.size?([...S.sel].map(clsById).every(c=>c.past)?TK.great:0):TK.update,S.sel.size?'c':'g')}`;
+<div class="comp">${schedChip()}${attChip(n===1&&C.find(c=>c.n===people[0].n)?attNote(C.find(c=>c.n===people[0].n)):'each person gets their own')}<div class="nm-bar"><p class="nm-sum">${n?`<b>${n} ${n===1?'person':'people'}</b> · sent privately`:sum}</p>${attBtn()}${sendSplit('sendBc',(S.bcText.trim()||S.att.new)&&n)}</div></div></section>${S.schedPop?schedPop({kind:'bc',b:nmTo()}):''}${S.attPop?attPop():''}${tplTabs(S.bcText?0:S.sel.size?([...S.sel].map(clsById).every(c=>c.past)?TK.great:0):TK.update,S.sel.size?'c':'g')}`;
  const q=S.nm.q.trim(),tab=S.nm.tab,nowId=(cls.find(c=>!c.past)||{}).id;
  const clsRow=c=>{const on=S.sel.has(c.id);return `<button class="cls${c.past?' past':''}${on?' sel':''}" data-a="selCls" data-id="${c.id}" data-now="${c.id===nowId?1:0}" aria-pressed="${on}"><span class="t">${c.t}</span><b>${esc(c.n)}</b><small>${c.people}<span class="sr"> people</span>${I('users',14)}</small><span class="chk">${on?I('check',14):''}</span></button>`};
  const trRow=c=>{const on=S.selClients.has(c.i);return `<button class="nrow${on?' sel':''}" data-a="selClient" data-i="${c.i}" aria-pressed="${on}">${pav(c,34)}<span class="nx"><b>${esc(c.n)}</b></span><span class="chk">${on?I('check',14):''}</span></button>`};
@@ -415,7 +435,7 @@ const nlEl=document.getElementById('nmlist');const nlTop=nlEl?nlEl.scrollTop:0;c
 app.innerHTML=dash()+rail()+(S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat())+xcal()+editor()+palPop()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 const t=document.getElementById('thread');if(t&&atBottom)t.scrollTop=t.scrollHeight;moveMascot();propiTalk();
-S.spFresh=false;S.nmFresh=false;S.doneFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
+S.spFresh=false;S.attFresh=false;S.nmFresh=false;S.doneFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
 /* Propi lives outside the re-rendered app so her animations never restart. She is always drawn from the front.
    Inbox closed: she sits on the edge of the stats card on the right, training.
    Inbox opens:  she peeks around the inbox's edge, waddles along the card edge to the left and sits down.
@@ -499,18 +519,22 @@ cancelSched(el){const it=S.scheduled.find(x=>x.id===el.dataset.id);if(!it)return
  if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);c.thread=c.thread.filter(m=>m[4]!==it.id);if(!S.draft[c.id])S.draft[c.id]=it.text;c.pv='Draft: '+it.text}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b)S.broadcasts=S.broadcasts.filter(x=>x!==b);C.forEach(c=>{const n=c.thread.length;c.thread=c.thread.filter(m=>m[4]!==it.id);if(c.thread.length<n&&it.prev&&it.prev[c.id])[c.pv,c.tm]=it.prev[c.id]})}
  toast('Scheduled message cancelled'+(it.kind==='chat'?' · moved back to draft':''))},
 sendNow(el){const it=S.scheduled.find(x=>x.id===el.dataset.id);if(!it)return;S.scheduled=S.scheduled.filter(x=>x!==it);
- if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null}c.pv='You: '+it.text;c.tm='Now'}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b){b.pv=b.pv.replace('Scheduled · ','');b.tm='Now'}C.forEach(c=>{const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null;c.pv='You: '+m[1];c.tm='Now'}})}
+ if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null;if(m[6])attLive(c,m[6])}c.pv='You: '+(it.text||'Sent '+attName(m[6]));c.tm='Now'}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b){b.pv=b.pv.replace('Scheduled · ','');b.tm='Now'}C.forEach(c=>{const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null;c.pv='You: '+m[1];c.tm='Now'}})}
  toast('Sent')},
 pickCustom(){if(S.pick.d&&S.pick.t){const d=atTime(new Date(S.pick.d),S.pick.t);S.schedAt=d;S.sched=fmtAt(d)}S.schedPop=false},
 clearSched(){S.sched=null;S.schedAt=null},
-send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim();if(!t)return;
+attPop(){S.attPop=!S.attPop;S.attFresh=S.attPop;const a=S.att[attKey()];if(S.attPop&&a)S.attTab=a.ty},attTab(el){S.attTab=el.dataset.v},
+attPick(el){S.att[attKey()]={ty:S.attTab,i:+el.dataset.i,st:0};S.attPop=false;setTimeout(()=>{const d=document.getElementById(S.panel==='new'?'bc':'draft');if(d)d.focus()})},attNo(){delete S.att[attKey()]},
+attAns(el){const a=cur().thread[+el.dataset.k][6];a.open=!a.open},
+send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim(),at=S.att[c.id],pv=t||(at?'Sent '+attName(at):'');if(!pv)return;
  if(c.missed)c.missed=null;
- if(S.sched){const id='s'+Date.now();c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',id]);S.scheduled.push({id,kind:'chat',cid:c.id,to:c.n,text:t,label:S.sched,at:S.schedAt});c.pv='Scheduled: '+t;const fn=c.n.split(' ')[0],lab=S.sched.replace(' · ',', ');setTimeout(()=>cheer(`I’ll hold it for ${fn} until ${lab}.`))}
- else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t}
+ if(S.sched){const id='s'+Date.now();c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',id]);S.scheduled.push({id,kind:'chat',cid:c.id,to:c.n,text:t,label:S.sched,at:S.schedAt});c.pv='Scheduled: '+pv;const fn=c.n.split(' ')[0],lab=S.sched.replace(' · ',', ');setTimeout(()=>cheer(`I’ll hold it for ${fn} until ${lab}.`))}
+ else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+pv}
+ if(at){c.thread[c.thread.length-1][6]=at;delete S.att[c.id];if(!S.sched)attLive(c,at)}
  const R=S.reply[c.id];if(R){c.thread[c.thread.length-1][5]=R;delete S.reply[c.id]}c.tm='Now';S.draft[c.id]='';S.sched=null;S.schedAt=null},
 newMsg(){if(S.panel!=='new'){S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.nm={q:'',pick:true,tab:'cls'};S.day=new Date(NOW);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)}A.nmPick()},nmTab(el){S.nm.tab=el.dataset.v;S.nm.q='';setTimeout(nmScroll);A.nmPick()},
 nmPick(){S.nm.pick=true;S.tpl=false;setTimeout(()=>{const el=document.getElementById('nmq');if(el)el.focus()})},nmDone(){if(!S.sel.size&&!S.selClients.size)return;S.nm.pick=false;S.nm.q='';setTimeout(()=>{const el=document.getElementById('bc');if(el)el.focus()})},nmRmAll(){S.selClients.clear()},nmAfter(){if(S.panel==='new'&&S.nm.q){S.nm.q='';A.nmPick()}},
-doneClose(){setTimeout(doneOut)},closePanel(){S.panel=null;S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
+doneClose(){setTimeout(doneOut)},closePanel(){delete S.att.new;S.panel=null;S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
 day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(nmScroll)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);A.nmAfter()},
@@ -520,11 +544,12 @@ calNext(){S.xcal=false;S.panel='new';A.nmDone()},
 selClient(el){const i=+el.dataset.i;S.selClients.has(i)?S.selClients.delete(i):S.selClients.add(i);A.nmAfter()},
 selAllClients(){if(S.selClients.size===ALL.length)S.selClients.clear();else ALL.forEach((_,i)=>S.selClients.add(i))},
 draftHoliday(){S.notif=false;S.rail=true;S.railMode='inbox';S.chat=null;S.sel.clear();S.selClients=new Set(ALL.map((_,i)=>i));S.panel='new';S.nmFresh=true;S.nm={q:'',pick:false,tab:'tr'};S.day=new Date(NOW);S.bcText=T[5][3]},
-sendBc(){const b=nmTo(),text=S.bcText.trim();if(!b.people.length||!text)return;const ch={WhatsApp:0,Email:0,FitPros:0};b.people.forEach(p=>ch[p.ch]++);
+sendBc(){const b=nmTo(),text=S.bcText.trim(),at=S.att.new;if(!b.people.length||!(text||at))return;const ch={WhatsApp:0,Email:0,FitPros:0};b.people.forEach(p=>ch[p.ch]++);
  /* every recipient gets it in their own private chat; there is no group thread */
  const sid=S.sched?'s'+Date.now():null,inC=b.people.map(p=>C.find(c=>c.n===p.n)).filter(Boolean),one=b.people.length===1?inC[0]:null,prev={};
- inC.forEach(c=>{const t=text.replace(/\{first_name\}/g,c.n.split(' ')[0]);prev[c.id]=[c.pv,c.tm];
-  if(sid){c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',sid]);c.pv='Scheduled: '+t}else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t}c.tm='Now'});
+ inC.forEach((c,k)=>{const t=text.replace(/\{first_name\}/g,c.n.split(' ')[0]),pv=t||'Sent '+attName(at);prev[c.id]=[c.pv,c.tm];
+  if(sid){c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',sid]);c.pv='Scheduled: '+pv}else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+pv}c.tm='Now';
+  if(at){const a={...at};c.thread[c.thread.length-1][6]=a;if(!sid&&(inC.length===1||k%2===0))attLive(c,a,inC.length>1)}});
  if(one){if(sid)S.scheduled.push({id:sid,kind:'chat',cid:one.id,to:one.n,text:one.thread[one.thread.length-1][1],label:S.sched,at:S.schedAt});else one.missed=null;
   const sc=!!sid;A.closePanel();A.openChat({dataset:{id:one.id}});const fn=one.n.split(' ')[0],lab=S.scheduled.length&&sc?S.scheduled[S.scheduled.length-1].label:'';setTimeout(()=>cheer(sc?`I’ll hold it for ${fn} until ${lab.replace(' · ',', ')}.`:`Sent. ${fn} will get it ${viaCh(one)}.`));return}
  S.done={n:b.people.length,title:b.title,sched:S.sched,ch};S.doneFresh=true;clearTimeout(A.doneT);A.doneT=setTimeout(doneOut,2400);
@@ -592,8 +617,8 @@ stage.addEventListener('wheel',e=>{const over=e.target.closest&&e.target.closest
  SW.t=setTimeout(swEnd,160)},{passive:false});
 const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView','pickMode','pickDay','pickTime','pickMonth']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
- if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
- const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
+ if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||S.attPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
+ const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='attPop'&&a!=='attTab')S.attPop=false;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
  if(A[a]){const mo=railSnap(a,el),nm=noteSnap(a);A[a](el);render();if(mo)railPlay(mo);if(nm)notePlay(nm);if(a==='nEdit'||a==='nOpen'){const x=document.getElementById('ntext');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
 stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t.value;const b=document.getElementById('nsend');if(b)b.disabled=!t.value.trim();return}
  if(/^pc-[abc]$/.test(t.id)){custOf(S.pal)[t.id.slice(3)]=t.value;applyPal();const [x,y]=palSwNow();stage.querySelectorAll('.sw.on,.palbtn .sw').forEach(el=>{el.style.setProperty('--a',x);el.style.setProperty('--b',y)});return}
@@ -613,7 +638,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter
  if(e.target.id==='nmq'){if(e.key==='Enter'){e.preventDefault();if(!S.nm.q.trim()){A.nmDone();render();return}if(S.nm.q.trim()){const m=nmMatches();if(m[0])S.selClients.add(m[0].i);S.nm.q='';render()}return}if(e.key==='Backspace'&&!e.target.value){const c=[...S.selClients];if(c.length===ALL.length)S.selClients.clear();else if(c.length)S.selClients.delete(c[c.length-1]);render();return}}
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.target.id==='tncat'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ncat=null;else A.ncatAdd();render();return}
- if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
+ if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
  if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(suggestFor(c)&&!S.reply[c.id]){e.preventDefault();A.useSuggest();render()}}});
 render();
 }
