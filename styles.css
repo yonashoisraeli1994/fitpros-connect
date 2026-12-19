@@ -852,25 +852,8 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
    ===================================================================== */
 
 /* ---- templates: a readable drawer beside the message (one ink tone, no colour per category) ---- */
-.tdrawer{position:absolute;bottom:0;width:244px;height:540px;z-index:7;display:flex;flex-direction:column;border:1px solid rgba(var(--fg-rgb),.12);border-bottom:0;border-radius:16px 16px 0 0;overflow:hidden;
- --gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 24%,var(--panel)) 80%,transparent);background:var(--gl-sheen),var(--gl);backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);
- box-shadow:0 -18px 60px rgba(0,0,0,calc(.45*var(--shk)));transition:transform .22s ease,opacity .2s}
-:root[data-theme=light] .tdrawer{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 14%,#fbfbf8) 74%,transparent)}
-.tdrawer.hide{transform:translateX(24px);opacity:0;pointer-events:none}
-.td-h{display:flex;align-items:center;gap:2px;height:56px;padding:0 8px 0 16px;border-bottom:1px solid var(--line);flex:none}
-.td-h b{flex:1;font-size:16px;font-weight:600}
-.td-h .ib{color:var(--mu)}.td-h .ib:hover{color:var(--ink)}
-.td-list{flex:1;overflow:auto;padding:8px;scrollbar-width:thin}
-.td-c{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 8px 0 10px;border-radius:10px;color:var(--mu);font-size:14px;font-weight:600;text-align:left}
-.td-c>span:not(.chev){flex:1;color:var(--ink)}
-.td-c i{font-style:normal;font-size:12px;color:var(--mu2)}
-.td-c em{font-style:normal;font-size:11px;font-weight:600;color:var(--g);border:1px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:9px;padding:1px 7px}
 .chev{display:grid;color:var(--mu2);transition:transform .2s;flex:none}
-.td-c:hover{background:rgba(var(--fg-rgb),.06)}
-.td-cat.on .td-c{background:rgba(var(--fg-rgb),.08)}.td-cat.on .td-c>.svgi{color:var(--g)}.td-cat.on .chev{transform:rotate(180deg)}
-.td-cat.rec:not(.on) .td-c{animation:recs 1.8s ease-in-out infinite}
 @keyframes recs{0%,100%{background:transparent}50%{background:color-mix(in srgb,var(--g) 14%,transparent)}}
-.td-items{display:flex;flex-direction:column;gap:6px;padding:6px 0 8px;animation:nrx .2s ease-out}
 .td-i{display:block;width:100%;text-align:left;padding:9px 11px;border-radius:10px;background:rgba(var(--fg-rgb),.05);border:1px solid transparent;transition:border-color .15s,background .15s}
 .td-i:hover{border-color:color-mix(in srgb,var(--g) 70%,transparent);background:rgba(var(--fg-rgb),.08)}
 .td-i b{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600}
@@ -879,10 +862,6 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 .td-i:hover p{-webkit-line-clamp:9}
 .td-i.used{border-color:color-mix(in srgb,var(--g) 60%,transparent)}
 .td-e{font-size:12.5px;color:var(--mu2);padding:8px 10px}
-.td-f{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line);flex:none}
-.td-f button{flex:1;height:34px;border-radius:9px;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(var(--fg-rgb),.06);color:var(--ink);white-space:nowrap}
-.td-f button:first-child{flex:none;padding:0 12px;color:var(--g)}
-.td-f button:hover{background:rgba(var(--fg-rgb),.11)}
 /* the template under the pointer shows inside the message box before it is used */
 .tprev{display:none;font-size:14px;line-height:1.4;color:rgba(var(--fg-rgb),.55);max-height:118px;overflow:hidden}
 .tprev::before{content:"Preview";display:block;font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--g);margin-bottom:3px}
@@ -987,12 +966,7 @@ button.rx:hover{border-color:var(--g)}
 .ibtn.bump{animation:bump .6s ease-out}
 @keyframes bump{30%{transform:scale(1.2)}60%{transform:scale(.94)}}
 /* list ↔ trainee: the rest of the panel settles in while avatar and name travel */
-.rail.enter-client .cp .top b,.rail.enter-client .hero p,.rail.enter-client .hero .tags,.rail.enter-client .kpis,.rail.enter-client .blk{animation:cpin .44s cubic-bezier(.2,.8,.2,1) both}
-.rail.enter-client .hero p,.rail.enter-client .hero .tags{animation-delay:.1s}
-.rail.enter-client .kpis{animation-delay:.08s}
-.rail.enter-client .blk:nth-of-type(1){animation-delay:.12s}.rail.enter-client .blk:nth-of-type(2){animation-delay:.16s}.rail.enter-client .blk:nth-of-type(3){animation-delay:.2s}.rail.enter-client .blk:nth-of-type(n+4){animation-delay:.24s}
 @keyframes cpin{from{opacity:0;transform:translateY(16px)}}
-.rail.enter-inbox .rail-top,.rail.enter-inbox .rail-h,.rail.enter-inbox .search,.rail.enter-inbox .chips-f,.rail.enter-inbox .conv{animation:inin .32s ease-out both}
 @keyframes inin{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.rail.enter-client *,.rail.enter-inbox *,.conv.fresh,.rx,.td-items,.lib{animation:none!important}}
 
@@ -1083,3 +1057,152 @@ button.nr-m:hover{background:rgba(var(--fg-rgb),.05)}
 .propi-wrap.ex-stretch .sl{transform:rotate(165deg)}.propi-wrap.ex-stretch .sr{transform:rotate(-165deg)}
 @keyframes st-b{0%,100%{transform:rotate(0)}25%{transform:rotate(-11deg)}75%{transform:rotate(11deg)}}
 .conv.unread .tx small{padding-right:30px}
+
+/* =====================================================================
+   Round 3 — template tabs, client details inside the chat, a calmer Propi, motion
+   ===================================================================== */
+
+/* things animate when they arrive, not each time the screen is redrawn */
+.sheet,.pal,.lib,.rx,.nr-x,.nrow.sent .ok,.ndig .nd-row{animation:none}
+.sheet.enter{animation:sheet .22s ease-out}
+.pal.enter{animation:sheet .18s ease-out}
+.scrim.enter{animation:fadein .2s ease-out}.scrim.enter .lib{animation:libin .24s cubic-bezier(.2,.8,.2,1)}
+.rx.enter{animation:pop .25s cubic-bezier(.2,.9,.3,1.6)}
+.nr-x.enter{animation:nrx .2s ease-out}
+.nrow.sent.enter .ok{animation:pop .3s cubic-bezier(.2,.9,.3,1.6)}
+.ndig.enter .nd-row{animation:nrx .2s ease-out}
+.tolist.enter{animation:nrx .18s ease-out}
+.npanel.enter{animation:npin .22s cubic-bezier(.2,.8,.2,1);transform-origin:100% 0}
+.dock.enter{animation:dockin .3s cubic-bezier(.2,.8,.2,1)}
+.rail.enter{animation:railin .3s cubic-bezier(.2,.8,.2,1)}
+.ttabs.enter .ttab{animation:tabsin .28s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.07s + var(--n,0)*.028s)}
+.xcal.enter{animation:xin .28s cubic-bezier(.2,.8,.2,1)}
+.cinfo.enter .ci-in,.ci-more.enter{animation:cpin .34s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes fadein{from{opacity:0}}
+@keyframes npin{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+@keyframes dockin{from{opacity:0;transform:translateY(28px)}}
+@keyframes railin{from{opacity:0;transform:translateX(36px)}}
+@keyframes tabsin{from{opacity:0;transform:translateX(14px)}}
+@keyframes xin{from{opacity:0;transform:scale(.94)}}
+.leave{pointer-events:none!important}
+.dock.leave{animation:dockout .22s ease-in forwards}
+.rail.leave{animation:railout .22s ease-in forwards}
+.npanel.leave{animation:npout .16s ease-in forwards}
+.scrim.leave{animation:fadeout .18s ease-in forwards}
+.xcal.leave{animation:xout .2s ease-in forwards}
+@keyframes dockout{to{opacity:0;transform:translateY(24px)}}
+@keyframes railout{to{opacity:0;transform:translateX(30px)}}
+@keyframes npout{to{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes xout{to{opacity:0;transform:scale(.95)}}
+.xcal{transform-origin:calc(100% - 190px) calc(100% - 300px)}
+.flyav{z-index:15;pointer-events:none}
+
+/* ---- a palette swatch pressed again swaps its two colours ---- */
+.sw.spin{animation:swspin .5s cubic-bezier(.3,.7,.3,1.15) both}
+@keyframes swspin{from{transform:rotate(-180deg)}to{transform:none}}
+
+/* ---- Propi lives on the dashboard: every floating window is in front of him ---- */
+.propi-wrap{z-index:6}
+.propi-wrap.stand .leg{animation:none!important;transform:none}
+.propi-wrap.p-bow .bod{animation:bow 1.2s ease-in-out}
+@keyframes bow{0%,100%{transform:none}30%,62%{transform:translateY(6px) scaleY(.86)}}
+.propi-wrap.p-shake .propi:not(.pside){transform-origin:50% 92%;animation:pshake .4s ease-in-out 5}
+@keyframes pshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+
+/* ---- templates: tabs that are always beside the message; their messages open on hover ---- */
+.ttabs{position:absolute;bottom:14px;width:150px;display:flex;flex-direction:column;gap:5px;z-index:8;pointer-events:none}
+.ttabs>*{pointer-events:auto}
+.tcat{position:relative;display:flex;justify-content:flex-end}
+.ttab{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 24%,var(--panel)) 86%,transparent);display:flex;align-items:center;gap:9px;width:138px;height:40px;padding:0 10px 0 12px;margin-left:auto;border-radius:12px 0 0 12px;text-align:left;font-size:13px;font-weight:600;color:var(--mu);
+ background:var(--gl-sheen),var(--gl);backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);border:1px solid rgba(var(--fg-rgb),.12);border-right:0;box-shadow:-10px 8px 24px rgba(0,0,0,calc(.28*var(--shk)));transition:width .16s ease,color .15s}
+:root[data-theme=light] .ttab,:root[data-theme=light] .tf-c{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 14%,#fbfbf8) 88%,transparent)}
+.ttab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttab>.svgi{color:var(--mu2);transition:color .15s}
+.tcat:hover .ttab,.tcat.pin .ttab,.ttab:focus-visible,.ttab.add:hover{width:150px;color:var(--ink)}
+.tcat:hover .ttab>.svgi,.tcat.pin .ttab>.svgi{color:var(--g)}
+.tcat.pin .ttab{box-shadow:inset 3px 0 0 var(--g),-10px 8px 24px rgba(0,0,0,calc(.28*var(--shk)))}
+.ttab .dot{width:7px;height:7px;border-radius:50%;background:var(--g);flex:none;animation:dotp 1.8s ease-in-out infinite}
+@keyframes dotp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 60%,transparent)}60%{box-shadow:0 0 0 7px transparent}}
+.ttab.add{margin-top:3px;color:var(--g)}.ttab.add>.svgi{color:var(--g)}
+.tfly{position:absolute;right:100%;bottom:0;width:304px;padding-right:8px;visibility:hidden;pointer-events:none;transition:visibility 0s linear .16s}
+.tfly>.tf-c{opacity:0;transform:translateX(10px);transition:opacity .16s ease,transform .16s ease}
+.tcat:hover>.tfly,.tcat.pin>.tfly,.tcat:focus-within>.tfly{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.tcat:hover>.tfly>.tf-c,.tcat.pin>.tfly>.tf-c,.tcat:focus-within>.tfly>.tf-c{opacity:1;transform:none;transition-delay:.06s}
+.ttabs:has(.tcat:hover) .tcat.pin:not(:hover)>.tfly{visibility:hidden;pointer-events:none;transition:none}
+.tf-c{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 24%,var(--panel)) 92%,transparent);max-height:600px;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;
+ background:var(--gl-sheen),var(--gl);backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);border:1px solid rgba(var(--fg-rgb),.14);box-shadow:0 18px 50px rgba(0,0,0,calc(.5*var(--shk)))}
+.tf-h{display:flex;align-items:center;gap:8px;padding:0 0 2px 6px;font-size:13.5px;color:var(--mu)}
+.tf-h b{color:var(--ink);font-weight:600}.tf-h small{margin-right:auto;font-size:12px;color:var(--mu2)}
+.tf-h em{font-style:normal;font-size:11px;font-weight:600;color:var(--g);border:1px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:9px;padding:1px 7px}
+.tf-h>.svgi{color:var(--g)}
+.tf-h .ib{width:28px;height:28px;color:var(--mu)}.tf-h .ib:hover{color:var(--ink)}
+.td-i:hover p{-webkit-line-clamp:12}
+
+/* ---- the template window also writes and files a new template ---- */
+.lib.editing .lib-i:not(.on),.lib.editing .lib-cats{opacity:.4;pointer-events:none}
+.lib-i.draft{border-style:dashed;text-align:left}
+.lib-prev{overflow:hidden}
+.lf{flex:1;min-height:0;overflow:auto;margin:4px -8px 12px 0;padding-right:8px;scrollbar-width:thin}
+.lf .fld{display:block;margin:12px 0 6px}
+.lf .inp{font-size:14px;padding:9px 11px}
+.lf textarea.inp{display:block;height:104px;resize:none;line-height:1.4}
+.lf .inp:focus{border-color:var(--g)}
+.lf .chip{display:inline-flex;align-items:center;padding:5px 10px;font-size:12.5px}
+.lf .chip.add{border-style:dashed;color:var(--g)}
+.lf .inp.nc{flex:1 1 150px;min-width:0;height:30px;padding:0 12px;font-size:12.5px;border-radius:16px}
+.lf .vars{margin-bottom:7px}
+.lf-prev{border-radius:12px;background:var(--panel2);padding:12px;display:flex}
+.lf-prev .msg{max-width:100%;margin:0 0 0 auto;font-size:13.5px}
+.lp-ask{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.lp-ask span{flex:1}
+.lib-h .btn.out{border:1px solid var(--g);color:var(--g);background:none}
+
+/* ---- the open chat: client details between the header and the conversation ---- */
+.dock>.wall{top:auto;bottom:0;height:484px}
+.ib.ibi{color:var(--mu)}.ib.ibi.on{color:var(--g)}
+.cinfo{flex:none;position:relative;z-index:2;display:flex;flex-direction:column;overflow:hidden;border-bottom:1px solid var(--line);background:rgba(var(--fg-rgb),.035)}
+.cinfo.off{height:0;border-bottom:0}
+.ci-in{flex:1;min-height:0;overflow:auto;padding:12px 18px 0;scrollbar-width:thin}
+.ci-top{display:flex;align-items:center;gap:6px;margin-bottom:11px}
+.ci-top small{margin-left:auto;font-size:12px;color:var(--mu);white-space:nowrap}
+.ci-top .tg{white-space:nowrap}
+.ci-kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ci-kpis>div{padding:8px 0 8px 12px}.ci-kpis>div:first-child{padding-left:0}.ci-kpis>div+div{border-left:1px solid var(--line)}
+.ci-kpis b{display:block;font-size:20px;font-weight:600;letter-spacing:-.4px;line-height:1.15}.ci-kpis b i{font-style:normal;font-size:12.5px;color:var(--mu);font-weight:500}
+.ci-kpis small{font-size:11px;color:var(--mu)}
+.ci-prog{padding:10px 0 0}
+.ci-ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ci-ph b{font-size:14.5px;font-weight:600}.ci-ph small{font-size:12px;color:var(--mu);white-space:nowrap}
+.ci-prog .seg{margin:8px 0 9px}
+.ci-prog .next{font-size:13px;margin-bottom:9px}
+.cinfo .flag{margin:0 0 9px}
+.ci-more{border-top:1px solid var(--line);margin-top:2px}
+.ci-more .blk{padding-top:13px}
+.ci-tog{flex:none;height:28px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;color:var(--mu);border-top:1px solid var(--line);width:100%}
+.ci-tog:hover{color:var(--ink);background:rgba(var(--fg-rgb),.05)}
+.cinfo.full .ci-tog .chev{transform:rotate(180deg)}
+
+/* ---- calendars: the collapse button sits where the expand button was; weeks and days slide ---- */
+.xh .xh-c{margin-right:-6px}
+.xbody{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.sl{position:relative;overflow:hidden}
+.sl-old{position:absolute!important;inset:0;pointer-events:none}
+.mcal-t{flex:1;height:34px;border-radius:9px;text-align:center;font-size:15px;font-weight:600;color:var(--ink)}
+.mcal-t:hover{background:rgba(var(--fg-rgb),.06)}
+@media (prefers-reduced-motion:reduce){.enter,.leave,.sw.spin{animation:none!important}}
+.ci-top small{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* the conversation that is open stays marked in the inbox */
+.rail .conv.cur,:root[data-pal] .rail .conv.cur{background:color-mix(in srgb,var(--g) 12%,var(--card));box-shadow:inset 3px 0 0 var(--g);border-radius:12px;border-bottom-color:transparent}
+.lib{height:724px}
+.lib.editing .lib-b{grid-template-columns:230px 1fr 448px}
+
+/* small things seen while checking every palette in light mode */
+:root{--amb:#fbbf24}:root[data-theme=light]{--amb:#9a5b00}
+/* a pinned list waits for its tabs to arrive */
+.ttabs.enter .tf-c{animation:tabsin .26s cubic-bezier(.2,.8,.2,1) .3s backwards}
+/* Propi never walks behind a conversation in use: he ducks where he is and comes up on the other side */
+.propi-wrap.duck>.propi{transform:translateY(30px) scale(.55);opacity:0;transition:transform .26s cubic-bezier(.5,0,.9,.5),opacity .18s ease .08s}
+.propi-wrap.duck>.pbub{opacity:0;transition:opacity .12s}
+.propi-wrap.rise>.propi{transform-origin:50% 100%;animation:prise .38s cubic-bezier(.2,.9,.3,1.25) backwards}
+@keyframes prise{from{transform:translateY(30px) scale(.55);opacity:0}}
