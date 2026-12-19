@@ -208,24 +208,40 @@ const n=S.sel.size;
 return `<section class="xcal" aria-label="Calendar expanded"><div class="xh"><button class="ib dh-lead" data-a="xcal" aria-label="Collapse calendar" title="Collapse">${I('collapse',20)}</button><span class="grow" style="margin-left:12px">Calendar</span></div>
 <div class="xnav"><span></span><div class="c"><button class="ib" data-a="shift" data-d="-1" aria-label="Previous">${I('left',22)}</button><span>${title}</span><button class="ib" data-a="shift" data-d="1" aria-label="Next">${I('right',22)}</button></div>
 <div class="r"><button class="ib fbtn${S.filter!=='All'?' fon':''}" data-a="fmenu" aria-label="Filter">${I('filter',20)}</button>${S.fmenu?fmenu().replace('class="fmenu"','class="fmenu" style="left:auto;right:150px;top:46px"'):''}<button class="vbtn" data-a="vmenu">${v}${I('down',18,'style="color:var(--ink)"')}</button>${S.vmenu?`<div class="vmenu">${['Week','Month','Year'].map(x=>`<button class="${x===v?'on':''}" data-a="setView" data-v="${x}">${x}</button>`).join('')}</div>`:''}</div></div>
-${body}${n?`<div class="xfoot">${n} class${n>1?'es':''} selected<button class="btn" data-a="clearSel">Clear</button><button class="btn g" data-a="calNext">Message them</button></div>`:''}</section>`}
+${body}${n?`<div class="xfoot">${n} class${n>1?'es':''} selected<button class="btn" data-a="clearSel">Clear</button><button class="btn g" data-a="calNext">${S.xFromTo?"Done":"Message them"}</button></div>`:''}</section>`}
 
 function clientsPanel(){const q=S.cq.toLowerCase();const list=ALL.map((c,i)=>({...c,i})).filter(c=>c.n.toLowerCase().includes(q));const n=S.selClients.size;const cols=['var(--g)','#73a0ff','#ffc94d','#ff8f8f','#b380ff'];
 return `<section class="dock" aria-label="Choose clients"><div class="dh"><button class="ib back-l" data-a="backNew" aria-label="Back to message">${I('left',18)}</button><b>Choose clients</b><span class="dh-act"><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></span></div>
 <label class="search" style="margin-top:12px">${I('search',17,'style="color:var(--mu2)"')}<input id="cq" placeholder="Search ${ALL.length} clients…" value="${esc(S.cq)}" autocomplete="off"></label>
 <div class="clist">${list.map(c=>`<button class="crow${S.selClients.has(c.i)?' sel':''}" data-a="selClient" data-i="${c.i}">${c.a!=null?av(c.a,34):`<span class="ini" style="background:${cols[c.i%5]}">${c.n.split(' ').map(x=>x[0]).join('')}</span>`}<b>${esc(c.n)}</b><span class="chk">${S.selClients.has(c.i)?I('check',14):''}</span></button>`).join('')}</div>
 <div class="foot"><span class="grow">${n} selected</span><button class="btn" data-a="selAllClients">${n===ALL.length?'Clear':'Select all'}</button><button class="btn ${n?'g':''}" data-a="clientsNext" ${n?'':'disabled'}>Next</button></div></section>`}
-function toList(){const q=S.tq.trim().toLowerCase();const m=x=>!q||x.toLowerCase().includes(q);
-const has=l=>S.to.some(t=>t.label===l);
-const people=ALL.map((c,i)=>({...c,i})).filter(c=>m(c.n)&&!has(c.n));
-return `<div class="tolist" role="listbox">
-${m('all clients everyone')&&!has('Everyone')?`<button class="tl-row" data-a="addAll"><span class="tl-ic">${I('users',18)}</span><span><b>All clients</b><small>${ALL.length} people · each gets a private message</small></span></button>`:''}
-${m('calendar class')?`<button class="tl-row" data-a="byCal"><span class="tl-ic">${I('cal',18)}</span><span><b>By calendar</b><small>Everyone in a class or a whole day</small></span>${I('right',16)}</button>`:''}
-<div class="tl-h">Clients</div>${people.slice(0,q?8:40).map(c=>`<button class="tl-row" data-a="addPerson" data-i="${c.i}">${c.a!=null?av(c.a,32):`<span class="ini" style="background:#73a0ff;width:32px;height:32px;font-size:12px">${c.n.split(' ').map(w=>w[0]).join('')}</span>`}<span><b>${c.n}</b><small>${c.ch}</small></span></button>`).join('')||'<div class="empty">No one matches</div>'}
-</div>`}
+function toList(){const q=S.tq.trim().toLowerCase();const m=x=>!q||x.toLowerCase().includes(q);const tab=S.toTab||'classes';
+const tabs=`<div class="tl-tabs" role="tablist"><button role="tab" class="${tab==='classes'?'on':''}" data-a="toTab" data-v="classes">${I('cal',15)}Classes</button><button role="tab" class="${tab==='trainees'?'on':''}" data-a="toTab" data-v="trainees">${I('users',15)}Trainees</button></div>`;
+if(tab==='classes'){const d=S.day;const mon=addD(d,-((d.getDay()+6)%7));const sun=addD(mon,6);
+ const title=mon.getMonth()===sun.getMonth()?`${mon.getDate()}–${sun.getDate()} ${MN[sun.getMonth()]} ${sun.getFullYear()}`:`${mon.getDate()} ${MN[mon.getMonth()].slice(0,3)} – ${sun.getDate()} ${MN[sun.getMonth()].slice(0,3)} ${sun.getFullYear()}`;
+ const picked=ds=>S.to.some(t=>t.k==='class'&&t.id&&t.id.split('|')[0]===ds);
+ const strip=Array.from({length:7},(_,i)=>{const x=addD(mon,i);const ds=dayClasses(x)[0]?.id.split('|')[0];return `<button class="wk-d${sameDay(x,NOW)?' today':''}${sameDay(x,d)?' on':''}${x<new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())?' past':''}" data-a="toDay" data-t="${x.getTime()}"><small>${DN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><i class="${ds&&picked(ds)?'dot':''}"></i></button>`}).join('');
+ const list=dayClasses(d).filter(c=>m(c.n)||m(c.t));const allOn=list.length&&list.every(c=>S.to.some(t=>t.id===c.id));
+ return `<div class="tolist tl2" role="listbox">${tabs}
+<div class="mcal-h"><button class="ib" data-a="toWk" data-d="-1" aria-label="Previous week">${I('left',18)}</button><span>${title}</span><button class="ib" data-a="toWk" data-d="1" aria-label="Next week">${I('right',18)}</button>${NOW>=mon&&NOW<addD(sun,1)?'':`<button class="tl-today" data-a="toToday">Today</button>`}<button class="ib tl-x" data-a="toXcal" aria-label="Open the full calendar" title="Full calendar">${I('expand',17)}</button></div>
+<div class="wk">${strip}</div>
+<div class="mcol${sameDay(d,NOW)?' today':''}"><div class="mcol-h"><h5>${DN[d.getDay()]} ${d.getDate()}${sameDay(d,NOW)?' · Today':''}</h5>${list.length?`<button class="tl-all" data-a="toAllCls">${allOn?'Clear all':`Select all ${list.length}`}</button>`:''}</div>
+${list.map(c=>{const on=S.to.some(t=>t.id===c.id);return `<button class="wc mwc${on?' sel':''}${c.past?' past':''}" data-a="toCls" data-id="${c.id}"><span><span class="t">${c.t}</span><b>${c.n}</b></span><small>${classPeople([c]).length}${I('users',13)}</small><span class="chk">${on?I('check',13):''}</span></button>`}).join('')||'<div class="empty">No classes this day</div>'}</div></div>`}
+const every=S.to.some(t=>t.k==='all');const people=ALL.map((c,i)=>({...c,i})).filter(c=>m(c.n));
+return `<div class="tolist tl2" role="listbox">${tabs}
+<div class="tl-sub"><span>${ALL.length} trainees</span><button class="tl-all" data-a="toAllPpl">${every?'Clear all':`Select all ${ALL.length}`}</button></div>
+${people.map(c=>{const on=every||S.to.some(t=>t.k==='person'&&t.label===c.n);return `<button class="tl-row tl-p${on?' on':''}" data-a="toPerson" data-i="${c.i}">${c.a!=null?av(c.a,30):`<span class="ini" style="background:#73a0ff;width:30px;height:30px;font-size:12px">${c.n.split(' ').map(w=>w[0]).join('')}</span>`}<span><b>${c.n}</b><small>${c.ch}</small></span><span class="chk">${on?I('check',13):''}</span></button>`}).join('')||'<div class="empty">No one matches</div>'}</div>`}
+function toChips(){const out=[];const done=new Set();
+S.to.forEach((t,k)=>{if(done.has(k))return;
+ if(t.k==='class'&&t.id){const ds=t.id.split('|')[0];const day=dayClasses(new Date(ds));const ks=S.to.map((x,j)=>x.k==='class'&&x.id&&x.id.split('|')[0]===ds?j:-1).filter(j=>j>=0);
+  if(day.length>1&&ks.length===day.length){ks.forEach(j=>done.add(j));const d=new Date(ds);const lab=sameDay(d,NOW)?'Today':sameDay(d,addD(NOW,1))?'Tomorrow':`${DN[d.getDay()].slice(0,3)} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}`;
+   out.push(`<span class="tochip">${I('cal',14)}${lab} · all ${day.length} classes<button data-a="rmDay" data-d="${ds}" aria-label="Remove ${lab}">${I('x',12)}</button></span>`);return}}
+ out.push(`<span class="tochip">${t.icon?I(t.icon,14):''}${esc(t.label)}<button data-a="rmTo" data-i="${k}" aria-label="Remove ${esc(t.label)}">${I('x',12)}</button></span>`)});
+const cap=4;if(out.length>cap&&!S.toMore)return out.slice(0,cap-1).join('')+`<button class="tochip more" data-a="toMore">+${out.length-cap+1} more</button>`;
+return out.join('')}
 function newPanel(){const ok=S.to.length&&S.bcText.trim();const n=uniq(S.to.flatMap(t=>t.people)).length;
 return `<section class="dock" aria-label="New message"><div class="dh"><b>New message</b><span class="dh-act"><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></span></div>
-<div class="tofield${S.toOpen?' open':''}" data-a="toOpen"><span class="tl">To</span>${S.to.map((t,k)=>`<span class="tochip">${t.icon?I(t.icon,14):''}${esc(t.label)}<button data-a="rmTo" data-i="${k}" aria-label="Remove ${esc(t.label)}">${I('x',12)}</button></span>`).join('')}<input id="tq" placeholder="${S.to.length?'':'People, groups or everyone'}" value="${esc(S.tq)}" autocomplete="off">${S.toOpen?toList():''}</div>
+<div class="tofield${S.toOpen?' open':''}" data-a="toOpen"><span class="tl">To</span>${toChips()}<input id="tq" placeholder="${S.to.length?'':'Classes or trainees'}" value="${esc(S.tq)}" autocomplete="off">${S.toOpen?toList():''}</div>
 ${n?`<div class="tosum">${I('users',14)}${n} ${n===1?'person':'people'} · each gets a private message</div>`:''}
 <div class="bigbox"><textarea id="bc" placeholder="Write your message… use {first_name} to personalise">${esc(S.bcText)}</textarea></div>
 <div class="comp"><div class="cbar"><button class="btn ${S.tpl?'out':''}" data-a="tpl">Templates</button><span class="grow"></span>${S.sched?`<button class="when" data-a="clearSched" title="Cancel scheduled time">${esc(S.sched)}<span class="wx" aria-hidden="true">×</span></button>`:''}<button class="ib clk${S.sched?' on':''}" data-a="schedPop" aria-label="Schedule send">${I('clock',19)}</button><button class="btn ${ok?'g':''}" data-a="sendNew" ${ok?'':'disabled'}>Send</button></div>
@@ -329,7 +345,7 @@ function buildSpots(){CARDS=[...UI.querySelectorAll('.dash .stats,.dash .wr,.das
 let CARDS=[];
 function occluders(){const o=[];if(S.rail&&!S.railMin)o.push([1560,0,360,1080]);
  const ak=activeKey();S.order.forEach(k=>{const R=slotRight(k);const top=S.mins.has(k)?1024:540;const W=slotW(k);o.push([1920-R-W-(k===ak&&S.tpl?50:0),top,W+(k===ak&&S.tpl?50:0),1080-top])});
- if(S.notif)o.push([1380,104,460,300]);if(S.palOpen)o.push([65,860,260,220]);return o}
+ if(S.xcal)o.push([65,0,1495,1080]);if(S.notif)o.push([1380,104,460,300]);if(S.palOpen)o.push([65,860,260,220]);return o}
 const hit=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
 const spotFree=n=>{const [x,y]=SPOTS[n];const r=[x+10,y,80,100];return !occluders().some(o=>hit(r,o))};
 const PBOT={guard(){}};const LANE=78;
@@ -404,6 +420,7 @@ if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSele
 const t=document.getElementById('thread');if(t)t.scrollTop=atBottom?t.scrollHeight:thTop;Object.entries(keepS).forEach(([q,v])=>{const e=UI.querySelector(q);if(e)e.scrollTop=v});UI.querySelectorAll('.thread[data-k]').forEach(e=>{e.scrollTop=e.dataset.k in idleS?idleS[e.dataset.k]:e.scrollHeight});
 PBOT.guard();const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}}
 function toast(m){S.toast=m;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},2600)}
+function toScrollNow(){const L=document.querySelector('.tolist.tl2');const el=L&&L.querySelector('.mwc:not(.past)');if(L&&el)L.scrollTop=Math.max(0,el.offsetTop-L.querySelector('.mcol').offsetTop-6+L.querySelector('.mcol').offsetTop-L.offsetTop-260)}
 function scrollToNow(){const el=document.querySelector('#classes [data-now="1"]');const box=document.getElementById('classes');if(el&&box)box.scrollTop=el.offsetTop-box.offsetTop-4;else if(box)box.scrollTop=0}
 
 /* ---------- actions ---------- */
@@ -451,31 +468,38 @@ send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim();if(!t
  if(c.missed)c.missed=null;c.thread.push(['out',t,S.sched?`⏱ Scheduled · ${S.sched}`:'Now · '+c.ch]);c.pv=(S.sched?'Scheduled: ':'You: ')+t;c.tm='Now';S.draft[c.id]='';S.sched=null},
 byCal(){S.toOpen=false;S.tq='';S.panel='cal';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;setTimeout(scrollToNow)},
 byClients(){S.panel='clients';S.menu=false;S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null},
-newMsg(){if(S.order.includes('new')&&activeKey()!=='new'){A.focusDock({dataset:{k:'new'}});return}saveNew();addKey('new');S.mins.delete('new');S.newSave=null;S.panel='new';S.tq='';S.to=[];S.toOpen=false;S.bcText='';S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;S.xcal=false;S.notif=false;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},backNew(){S.panel='new';S.xcal=false},toOpen(){S.toOpen=true;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},
+newMsg(){if(S.order.includes('new')&&activeKey()!=='new'){A.focusDock({dataset:{k:'new'}});return}saveNew();addKey('new');S.mins.delete('new');S.newSave=null;S.panel='new';S.tq='';S.to=[];S.toMore=false;S.toOpen=false;S.bcText='';S.chat=null;S.railMode='inbox';S.tpl=false;S.sched=null;S.xcal=false;S.notif=false;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},backNew(){S.panel='new';S.xcal=false},toOpen(){S.toOpen=true;setTimeout(()=>{const i=document.getElementById('tq');i&&i.focus()})},
+toTab(el){S.toTab=el.dataset.v;S.tq='';S.toOpen=true},
+toToday(){S.day=new Date(NOW)},toDay(el){S.day=new Date(+el.dataset.t)},toWk(el){S.day=addD(S.day,7*+el.dataset.d)},
+toXcal(){S.toOpen=false;S.xcal=true;S.xFromTo=true;S.sel=new Set(S.to.filter(t=>t.k==='class'&&t.id).map(t=>t.id));S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},
+toCls(el){const id=el.dataset.id;const k=S.to.findIndex(t=>t.id===id);if(k>=0){S.to.splice(k,1);return}const [ds,t]=id.split('|');const c=dayClasses(new Date(ds)).find(x=>x.t===t);const d=new Date(ds);const pre=sameDay(d,NOW)?'':`${DN[d.getDay()].slice(0,3)} ${d.getDate()} · `;S.to.push({k:'class',id,label:`${pre}${c.t} ${c.n}`,icon:'cal',people:classPeople([c])})},
+toAllCls(){const list=dayClasses(S.day);const allOn=list.every(c=>S.to.some(t=>t.id===c.id));if(allOn)S.to=S.to.filter(t=>!list.some(c=>c.id===t.id));else list.forEach(c=>{if(!S.to.some(t=>t.id===c.id))A.toCls({dataset:{id:c.id}})})},
+toAllPpl(){if(S.to.some(t=>t.k==='all'))S.to=S.to.filter(t=>t.k!=='all');else{S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL})}},
+toPerson(el){const p=ALL[+el.dataset.i];const ei=S.to.findIndex(t=>t.k==='all');if(ei>=0){S.to.splice(ei,1);ALL.forEach(x=>{if(x!==p)S.to.push({k:'person',label:x.n,people:[x]})});return}const k=S.to.findIndex(t=>t.k==='person'&&t.label===p.n);if(k>=0)S.to.splice(k,1);else S.to.push({k:'person',label:p.n,people:[p]})},
 addAll(){S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL});S.tq='';S.toOpen=false},
 addClass(el){const [ds,t]=el.dataset.id.split('|');const c=dayClasses(new Date(ds)).find(x=>x.t===t);S.to.push({k:'class',label:`${c.t} ${c.n}`,icon:'cal',people:classPeople([c])});S.tq='';S.toOpen=false},
 addPerson(el){const p=ALL[+el.dataset.i];S.to.push({k:'person',label:p.n,people:[p]});S.tq='';S.toOpen=false},
-rmTo(el){S.to.splice(+el.dataset.i,1)},
+rmTo(el){S.to.splice(+el.dataset.i,1)},rmDay(el){const ds=el.dataset.d;S.to=S.to.filter(t=>!(t.k==='class'&&t.id&&t.id.split('|')[0]===ds))},toMore(){S.toMore=true;S.toOpen=true},
 sendNew(){const people=uniq(S.to.flatMap(t=>t.people));const title=S.to.map(t=>t.label).join(', ');S.bcTo={kind:S.to.some(t=>t.k==='class')?'classes':'clients',title,people};S.toOpen=false;A.sendBc()},closePanel(){S.mins.delete('new');S.order=S.order.filter(x=>x!=='new');S.newSave=null;S.panel=null;S.to=[];S.tq='';S.toOpen=false;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
 day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(scrollToNow)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id)},
 selAll(){const ids=dayClasses(S.day).filter(c=>S.filter==='All'||c.cat===S.filter).map(c=>c.id);const all=ids.every(i=>S.sel.has(i));ids.forEach(i=>all?S.sel.delete(i):S.sel.add(i))},
 clearSel(){S.sel.clear()},
-calNext(){const ids=[...S.sel];const cls=ids.map(id=>{const [ds,t]=id.split('|');return dayClasses(new Date(ds)).find(c=>c.t===t)});const people=classPeople(cls);
- cls.forEach(c=>{const l=`${c.t} ${c.n}`;if(!S.to.some(t=>t.label===l))S.to.push({k:'class',label:l,icon:'cal',people:classPeople([c])})});S.sel.clear();S.panel='new';S.xcal=false},
+calNext(){if(S.xFromTo){S.to=S.to.filter(t=>!(t.k==='class'&&t.id&&!S.sel.has(t.id)));S.xFromTo=false;S.toOpen=true}const ids=[...S.sel];const cls=ids.map(id=>{const [ds,t]=id.split('|');return dayClasses(new Date(ds)).find(c=>c.t===t)});const people=classPeople(cls);
+ cls.forEach(c=>{const l=`${c.t} ${c.n}`;if(!S.to.some(t=>t.label===l||t.id===c.id))S.to.push({k:'class',id:c.id,label:l,icon:'cal',people:classPeople([c])})});S.sel.clear();S.panel='new';S.xcal=false},
 selClient(el){const i=+el.dataset.i;S.selClients.has(i)?S.selClients.delete(i):S.selClients.add(i)},
 selAllClients(){if(S.selClients.size===ALL.length)S.selClients.clear();else ALL.forEach((_,i)=>S.selClients.add(i))},
 clientsNext(){const people=[...S.selClients].map(i=>ALL[i]);if(people.length===ALL.length){S.to=S.to.filter(t=>t.k==='class');S.to.push({k:'all',label:'Everyone',icon:'users',people:ALL})}else people.forEach(p=>{if(!S.to.some(t=>t.label===p.n))S.to.push({k:'person',label:p.n,people:[p]})});S.selClients.clear();S.panel='new'},
 draftHoliday(){saveNew();addKey('new');S.mins.delete('new');S.notif=false;S.rail=true;S.railMin=false;S.railMode='inbox';S.chat=null;S.to=[{k:'all',label:'Everyone',icon:'users',people:ALL}];S.panel='new';S.toOpen=false;S.bcText=T[5][3].replace(/^Happy/,'Hi {first_name}! Happy')},
 sendBc(){const b=S.bcTo;S.to=[];S.tq='';S.done={n:b.people.length,title:b.title,sched:S.sched};S.broadcasts.unshift({n:b.kind==='classes'?'Broadcast · Classes':'Broadcast · Clients',pv:(S.sched?'Scheduled · ':'Sent · ')+b.title,tm:S.sched?S.sched.split(' · ')[0]:'Now',icon:b.kind==='classes'?'cal':'users'});S.panel='done';clearTimeout(S._dt);S._dt=setTimeout(()=>{if(S.panel!=='done')return;const d=UI.querySelector('.dock.sent');if(d)d.classList.add('fade');setTimeout(()=>{if(S.panel==='done'){A.closePanel();render()}},900)},2000);S.sel.clear();S.selClients.clear();S.bcText='';S.sched=null;S.tpl=false},
-xcal(){S.xcal=!S.xcal;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
+xcal(){if(S.xcal&&S.xFromTo){A.calNext();return}S.xcal=!S.xcal;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
 shift(el){const d=+el.dataset.d,a=S.anchor;S.anchor=S.xview==='Week'?addD(a,7*d):S.xview==='Month'?new Date(a.getFullYear(),a.getMonth()+d,1):new Date(a.getFullYear()+d,0,1)},
 toWeek(el){S.anchor=new Date(+el.dataset.t);S.xview='Week'},toMonth(el){S.anchor=new Date(S.anchor.getFullYear(),+el.dataset.m,1);S.xview='Month'},
 newTpl(){S.editor={name:'',cat:'Personal check-in',text:''};S.tpl=false},closeEditor(){S.editor=null},
 tcat(el){S.editor.cat=el.dataset.v},tvar(el){const ta=document.getElementById('ttext');const v=`{${el.dataset.v}}`;const s=ta.selectionStart??S.editor.text.length;S.editor.text=S.editor.text.slice(0,s)+v+S.editor.text.slice(s)},
 saveTpl(){const e=S.editor;T.push([e.name.slice(0,11),e.name,'var(--g)',e.text]);S.folder=T.length-1;S.editor=null;S.tpl=true;toast('Template saved')}};
-const KEEP_MENUS=new Set(['palOpen','setPal','toOpen','menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView']);
+const KEEP_MENUS=new Set(['toDay','toWk','rmDay','toMore','toTab','toToday','toCls','toAllCls','toAllPpl','toPerson','day','rmTo','palOpen','setPal','toOpen','menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
  if(!el&&S.toOpen&&!e.target.closest('.tofield,.tolist')){S.toOpen=false;render();return}
  if(!el&&((S.rail&&!S.railMin)||activeKey())&&e.target.closest('.dash,.side,.bgfx')&&!e.target.closest('.npanel')){A.tuck();render();return}
