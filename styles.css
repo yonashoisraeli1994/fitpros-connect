@@ -751,3 +751,4 @@ button.sw:hover{transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){.msg{transition:none}}
 .msg:hover,.msg:focus-within{z-index:4}.msg:has(.mbar.hold){z-index:5}
 .mbar [data-tip]::after{bottom:auto;top:calc(100% + 8px)}
+.conv small.miss{color:var(--amb)}

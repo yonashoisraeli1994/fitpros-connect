@@ -220,6 +220,9 @@ function notes(){const by=id=>C.find(c=>c.id===id),f=c=>c.n.split(' ')[0],lastIn
  if(/record/i.test(lastIn(maya)||''))L.push({id:'pr:maya',g:'good',p:0,c:maya,tone:'g',ic:'trend',who:f(maya),t:'hit a new squat record',q:lastIn(maya),tm:maya.tm,cta:'Congratulate',a:'nOpen',msg:T.find(t=>t[0]==='PR')[3]});
  const days=Math.round((new Date(2026,11,4)-new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()))/864e5);
  if(days>0)L.push({id:'holiday',g:'soon',p:0,ic:'cal',who:'Hanukkah',t:`starts in ${days} days`,sub:'Let your trainees know the holiday hours',tm:'4 Dec',cta:'Draft message',a:'draftHoliday'});
+ /* reminders the coach set on a message */
+ Object.entries(S.mx).filter(([,x])=>x.rem).sort((a,b)=>a[1].remAt-b[1].remAt).forEach(([key,x],j)=>{const [cid,i]=key.split(':'),c=by(cid),m=c&&c.thread[+i],d=new Date(x.remAt);if(!m)return;
+  L.push({id:'rem:'+key,g:'soon',p:-9+j,c,who:'Reminder',t:`to get back to ${f(c)}`,sub:m[1],tm:(sameDay(d,NOW)?'':DN[d.getDay()].slice(0,3)+' ')+p2(d.getHours())+':'+p2(d.getMinutes()),cta:'Open chat',a:'openChat',plain:true})});
  const out=L.filter(n=>S.nDone[n.id]!=='gone');
  Object.entries(S.nDone).forEach(([id,v])=>{if(v&&v.sent)out.push({id,g:v.g,p:v.p,c:by(v.cid),sent:true})});
  const G={need:0,good:1,soon:2};return out.sort((a,b)=>G[a.g]-G[b.g]||a.p-b.p)}
@@ -231,7 +234,7 @@ function notifPanel(){const L=notes();
   const lead=c?cav(c,40):`<span class="nt-ic">${I(n.ic,20)}</span>`;
   const more=open&&c?`<div class="nt-more">${ed?`<textarea id="ntext" class="${n.msg?'':'short'}" aria-label="Message to ${esc(n.who)}" placeholder="Write a reply to ${esc(n.who)}…">${esc(S.nText)}</textarea>`:`<p class="nt-msg">${esc(n.msg)}</p>`}
    <div class="nt-btns"><button class="nt-link" data-a="openChat" data-id="${c.id}">Open chat</button><span class="grow"></span>${ed?`<button class="btn sm" data-a="nEditNo">Cancel</button>`:`<button class="btn sm" data-a="nEdit" data-id="${n.id}">Edit</button>`}<button class="btn sm g" id="nsend" data-a="nSend" data-id="${n.id}"${ed&&!S.nText.trim()?' disabled':''}>Send</button></div></div>`:'';
-  return `<li class="nt${open?' open':''}" data-n="${n.id}"><button class="nt-top" data-a="${n.a}" data-id="${arg}"${c?` aria-expanded="${open}"`:''}>${lead}<span class="nt-tx"><p><b>${esc(n.who)}</b> ${esc(n.t)}</p><small>${esc(n.q||n.sub)}</small></span><span class="nt-side"><time>${n.tm}</time><em>${n.cta}</em></span></button>${more}</li>`};
+  return `<li class="nt${open?' open':''}" data-n="${n.id}"><button class="nt-top" data-a="${n.a}" data-id="${arg}"${c&&!n.plain?` aria-expanded="${open}"`:''}>${lead}<span class="nt-tx"><p><b>${esc(n.who)}</b> ${esc(n.t)}</p><small>${esc(n.q||n.sub)}</small></span><span class="nt-side"><time>${n.tm}</time><em>${n.cta}</em></span></button>${more}</li>`};
  return `<div class="npanel${S.nFresh?' fresh':''}${S.rail?' by-rail':''}" role="dialog" aria-label="Notifications"><header class="np-h"><h2>Notifications</h2><button class="xbtn" data-a="notif" aria-label="Close notifications">${I('x',15)}</button></header>
  <div class="np-b">${L.length?`<ul>${L.map(row).join('')}</ul>`:`<div class="np-0"><b>You’re all caught up</b><p>When a trainee needs you, it shows up here.</p></div>`}</div></div>`}
 
@@ -242,7 +245,7 @@ return `<aside class="rail"><div class="rail-h"><span class="grow">Inbox</span><
 <label class="search">${I('search',17,'style="color:var(--mu2)"')}<input id="q" placeholder="Search trainees…" value="${esc(S.q)}" autocomplete="off"></label>
 <div class="itabs" role="tablist">${tab('all','All')}${tab('unread','Unread',unreadTotal())}${hasS?tab('sched','Scheduled',S.scheduled.length,'clock'):''}</div>
 ${S.inboxTab==='sched'?schedList():''}<div class="convs"${S.inboxTab==='sched'?' hidden':''}>${S.broadcasts.filter(b=>!onlyUn&&b.n.toLowerCase().includes(q)).map(b=>`<div class="conv read bc"><span class="av" style="width:40px;height:40px">${I(b.icon,20)}</span><div class="tx"><b>${esc(b.n)}</b><small>${esc(b.pv)}</small></div><span class="tm">${b.tm}</span></div>`).join('')}
-${list.map(c=>`<button class="conv ${c.un?'unread':'read'}" data-a="openChat" data-id="${c.id}">${cav(c,40)}<div class="tx"><b>${c.n}</b><small>${esc(c.pv)}</small></div><span class="tm">${c.tm}</span>${c.un?`<span class="cnt">${c.un}</span>`:''}</button>`).join('')||(onlyUn&&!S.q?'<div class="empty">You’re all caught up. No unread messages.</div>':'<div class="empty">No trainees match “'+esc(S.q)+'”</div>')}</div>
+${list.map(c=>`<button class="conv ${c.un?'unread':'read'}" data-a="openChat" data-id="${c.id}">${cav(c,40)}<div class="tx"><b>${c.n}</b>${c.missed?`<small class="miss">${c.missed.n>=3?`Missed ${c.missed.n} sessions in a row`:`Missed ${esc(c.missed.cls.split(' · ')[0])}`}</small>`:`<small>${esc(c.pv)}</small>`}</div><span class="tm">${c.tm}</span>${c.un?`<span class="cnt">${c.un}</span>`:''}</button>`).join('')||(onlyUn&&!S.q?'<div class="empty">You’re all caught up. No unread messages.</div>':'<div class="empty">No trainees match “'+esc(S.q)+'”</div>')}</div>
 </aside>`}
 function schedList(){const list=[...S.scheduled].sort((a,b)=>a.at-b.at);
 return `<div class="convs slistv">${list.map(it=>`<div class="sitem"><div class="si-h">${I(it.kind==='chat'?'chat':'users',15)}<b>${esc(it.to)}</b><time>${esc(it.label)}</time></div><p>${esc(it.text)}</p><div class="si-a">${it.kind==='chat'?`<button class="btn" data-a="openChat" data-id="${it.cid}">Open chat</button>`:''}<span class="grow"></span><button class="btn" data-a="cancelSched" data-id="${it.id}">Cancel</button><button class="btn gl" data-a="sendNow" data-id="${it.id}">Send now</button></div></div>`).join('')||`<div class="sempty">${I('clock',26)}<b>Nothing scheduled</b><small>Use the arrow next to Send to pick a time.</small></div>`}</div>`}
@@ -361,7 +364,7 @@ ${q?'':bar(`${ALL.length} trainees`,'selAllClients',all?'Clear all':`Select all 
  return `${head.replace('<button class="ib" data-a="closePanel"',`${tab==='cls'?`<button class="ib" data-a="xcal" aria-label="Open full calendar" title="Full calendar">${I('expand',18)}</button>`:''}<button class="ib" data-a="closePanel"`)}
 <div class="itabs nm-tabs" role="tablist" aria-label="Recipients">${tb('cls','Classes',S.sel.size)}${tb('tr','Trainees',S.selClients.size)}</div>
 ${body}
-<div class="foot nm-foot"><p class="nm-sum grow">${n?`<b>${n} ${n===1?'person':'people'}</b> selected`:''}</p><button class="btn ${n?'g':''}" data-a="nmDone" ${n?'':'disabled'}>Write message</button></div></section>`}
+<div class="foot nm-foot"><p class="nm-sum grow">${n?`<b>${n} ${n===1?'person':'people'}</b> selected`:''}</p><button class="btn ${n?'g':''}" data-a="nmDone" ${n?'':'disabled'}>${S.fwd?'Continue':'Write message'}</button></div></section>`}
 function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>${b.sched?'Scheduled':'Sent'}</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--g)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
 
 const VARS={p:['first_name','last_session','next_session','coach_name'],c:['class_name','date','time','coach_name']};
@@ -457,7 +460,7 @@ mEmoji(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.m==='emoji'?{k,
 mReact(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.k===k&&S.mact.m==='react'?null:{k,m:'react'}},
 mRemind(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.k===k&&S.mact.m==='remind'?null:{k,m:'remind'}},
 mPick(el){const k=S.chat+':'+el.dataset.k,x=S.mx[k]||(S.mx[k]={});x.r=x.r===el.dataset.e?null:el.dataset.e},
-mRemSet(el){const k=S.chat+':'+el.dataset.k;(S.mx[k]||(S.mx[k]={})).rem=fmtAt(new Date(+el.dataset.t));setTimeout(()=>toast('Reminder set'))},
+mRemSet(el){const k=S.chat+':'+el.dataset.k;const x=S.mx[k]||(S.mx[k]={}),d=new Date(+el.dataset.t);x.rem=fmtAt(d);x.remAt=d.getTime();setTimeout(()=>toast('Reminder set'))},
 mRemClear(el){const x=S.mx[S.chat+':'+el.dataset.k];if(x)x.rem=null},
 mUnread(el){const c=cur(),i=+el.dataset.k;c.un=c.thread.slice(i).filter(m=>m[0]==='in').length||1;S.chat=null;S.railMode='inbox';S.tpl=false;setTimeout(()=>toast('Marked as unread'))},
 mFwd(el){const c=cur(),t=c.thread[+el.dataset.k][1];S.fwd={from:c.n.split(' ')[0],text:t};S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.sel.clear();S.selClients.clear();S.bcText=t;S.nm={q:'',pick:true,tab:'cls'};S.day=addD(NOW,1);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)},
