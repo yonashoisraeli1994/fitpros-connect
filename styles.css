@@ -752,3 +752,9 @@ button.sw:hover{transform:scale(1.08)}
 .msg:hover,.msg:focus-within{z-index:4}.msg:has(.mbar.hold){z-index:5}
 .mbar [data-tip]::after{bottom:auto;top:calc(100% + 8px)}
 .conv small.miss{color:var(--amb)}
+/* sent confirmation: arrives as one piece, the tick lands last */
+.done.fresh>div{animation:donein .34s cubic-bezier(.22,.9,.24,1) both}
+.done.fresh .ok{animation:okpop .46s cubic-bezier(.3,1.5,.5,1) .08s both}
+@keyframes donein{from{opacity:0;transform:translateY(10px)}}
+@keyframes okpop{from{opacity:0;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.done.fresh>div,.done.fresh .ok{animation:none}}

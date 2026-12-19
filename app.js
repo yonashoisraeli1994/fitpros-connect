@@ -98,7 +98,8 @@ const T=[['No template','','#9aa3ae','Write your own message. Pick a folder to s
 ['Workshop','Workshop or special event','#7399FF','Join us on {date} at {time} for our {workshop name}. Save your spot in advance.',['csched'],'c'],
 ['Holiday','Holiday greeting','#FACC4D','Happy holidays! Wishing you a restful break. See you back in class soon.',['cmot'],'c'],
 ['Vacation','Coach on vacation','#7399FF','I’m on vacation until {date}, so classes during this time are cancelled. See you when I’m back!',['csched'],'c'],
-['Update','Training update','#7399FF','Hi {first_name}, a quick update about your training this week: ',['sched'],'g']];
+['Update','Training update','#7399FF','Hi {first_name}, a quick update about your training this week: ',['sched'],'g'],
+['Missed','Missed session','#ffb83f','Hi {first_name}, we missed you at {last_session}. Everything okay? Want me to save you a spot at the next one?',['sched']]];
 const TK={great:8,update:13};
 /* a tab is a category (icon + colour); a template can sit in more than one */
 const CATS=[['injury','heart','Injury'],['sched','cal','Schedule'],['cheer','star','Encouragement']];
@@ -130,7 +131,12 @@ function activity(c){const out=[];const lastIn=[...c.thread].reverse().find(m=>m
  if(c.missed)out.push(['#ffb83f',`Missed ${c.missed.cls.split(' ·')[0]}`,'Today 07:00']);
  recentWorkouts(c).forEach(([n,d,m],i)=>out.push(['#1fe85c',`Logged ${n} · ${m}`,`${d} ${['07:40','18:20','09:05','17:45'][i]}`]));
  return out.slice(0,5)}
-const missedMsg=c=>{const f=c.n.split(' ')[0],[cls,at]=c.missed.cls.split(' · '),n=c.missed.n||1;return n>=3?`Hi ${f}, I noticed you missed the last ${['three','four','five'][n-3]||n} ${cls} sessions. Is everything okay? If ${at} is hard right now, I can move you to a later class.`:`Hi ${f}, we missed you at ${cls}. Everything okay? Want me to save you a spot at the next one?`};
+const missedMsg=c=>{const f=c.n.split(' ')[0],[cls,at]=c.missed.cls.split(' · '),n=c.missed.n||1;return n>=3?`Hi ${f}, I noticed you missed the last ${['three','four','five'][n-3]||n} ${cls} sessions. Is everything okay? If ${at} is hard right now, I can move you to a later class.`:fillT(T.find(t=>t[1]==='Missed session')[3],c)};
+const fillT=(t,c)=>t.replace(/\{first_name\}/g,c.n.split(' ')[0]).replace(/\{last_session\}/g,c.missed?c.missed.cls.split(' · ')[0]:'our last session').replace(/\{next_session\}/g,'the next session').replace(/\{coach_name\}/g,'Dafna');
+/* what the reply field offers, always a template from the library and named as one */
+function suggestFor(c){const tk=n=>T.findIndex(t=>t[1]===n&&!t[5]);if(c.missed)return{text:missedMsg(c),k:tk('Missed session')};
+ const m=c.thread.filter(x=>x[0]==='in'||x[0]==='out').pop();if(!m||m[0]!=='in')return null;
+ const k=/pain|hurt|injur|sore/i.test(m[1])?tk('Check-in after injury'):/record|personal best|\bPR\b/i.test(m[1])?tk('Celebrate an achievement'):-1;return k>0?{text:fillT(T[k][3],c),k}:null}
 
 /* ---------- state ---------- */
 /* ---- colour palettes: every tinted token is turned to the palette's hue in OKLCH, lightness untouched ---- */
@@ -266,12 +272,12 @@ function nextSessions(c){const sd=seed(c);const out=[];for(let k=1;out.length<3&
 function recentWorkouts(c){const sd=seed(c);const W=['Full Body Basics','Upper Body Push','Lower Body Power','Core & Mobility','Pull Day'];const days=['Today','Yesterday','Sat','Thu'];return days.slice(0,3+(sd%2)).map((d,i)=>[W[(sd+i)%W.length],d,`${42+((sd*7+i*11)%18)} min`])}
 
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
-const rq=S.reply[c.id];const showGhost=c.missed&&!d&&!rq;
+const rq=S.reply[c.id];const sg=!d&&!rq?suggestFor(c):null,showGhost=!!sg;
 return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
 ${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt)).join('')}
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 
-<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(missedMsg(c))}<br><span class="tag">✦ Suggested · click to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${sendSplit('send',d.trim())}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
+<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(sg.text)}<br><span class="tag">✦ ${esc(T[sg.k][1].length<=16?T[sg.k][1]:T[sg.k][0])} template · Tab to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${sendSplit('send',d.trim())}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
 const p2=n=>String(n).padStart(2,'0');
 /* ---- actions on one message: react, forward, remind me, mark unread ---- */
 const REACTS=['👍','❤️','😂','💪','🎉','🙏'];
@@ -365,7 +371,7 @@ ${q?'':bar(`${ALL.length} trainees`,'selAllClients',all?'Clear all':`Select all 
 <div class="itabs nm-tabs" role="tablist" aria-label="Recipients">${tb('cls','Classes',S.sel.size)}${tb('tr','Trainees',S.selClients.size)}</div>
 ${body}
 <div class="foot nm-foot"><p class="nm-sum grow">${n?`<b>${n} ${n===1?'person':'people'}</b> selected`:''}</p><button class="btn ${n?'g':''}" data-a="nmDone" ${n?'':'disabled'}>${S.fwd?'Continue':'Write message'}</button></div></section>`}
-function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>${b.sched?'Scheduled':'Sent'}</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div><div class="done"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--g)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
+function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>${b.sched?'Scheduled':'Sent'}</b><button class="ib" data-a="doneClose" aria-label="Close">${I('x',18)}</button></div><div class="done${S.doneFresh?' fresh':''}"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--g)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
 
 const VARS={p:['first_name','last_session','next_session','coach_name'],c:['class_name','date','time','coach_name']};
 const catSet=a=>a==='c'?CATS_C:CATS;
@@ -409,7 +415,7 @@ const nlEl=document.getElementById('nmlist');const nlTop=nlEl?nlEl.scrollTop:0;c
 app.innerHTML=dash()+rail()+(S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat())+xcal()+editor()+palPop()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 const t=document.getElementById('thread');if(t&&atBottom)t.scrollTop=t.scrollHeight;moveMascot();propiTalk();
-S.spFresh=false;S.nmFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
+S.spFresh=false;S.nmFresh=false;S.doneFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
 /* Propi lives outside the re-rendered app so her animations never restart. She is always drawn from the front.
    Inbox closed: she sits on the edge of the stats card on the right, training.
    Inbox opens:  she peeks around the inbox's edge, waddles along the card edge to the left and sits down.
@@ -417,11 +423,15 @@ S.spFresh=false;S.nmFresh=false;S.nFresh=false;S.nJust=null;const dr=document.ge
 stage.innerHTML=`<div id="app"></div><div class="propi-wrap sit" id="mascot">${PROPI.replace('class="propi"','class="propi pfront" aria-hidden="true"')}<div class="pside-w" aria-hidden="true">${PSIDE}</div><button class="say" id="say" data-a="propiSay" aria-live="polite"></button></div>`;
 const app=document.getElementById('app'),mascot=document.getElementById('mascot'),sayEl=document.getElementById('say');
 /* Propi says one short line: how many trainees need the coach, and again whenever that number changes */
-const propiLine=n=>n?`${n===1?'1 trainee needs':n+' trainees need'} you today`:'All caught up. Nice work.';
+const propiLine=n=>n?`${n===1?'1 trainee needs':n+' trainees need'} you today`:'Everyone’s taken care of. Nice work today.';
 let sayT=0,sayN=null;
 function say(t,ms){sayEl.textContent=t;sayEl.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>sayEl.classList.remove('on'),ms)}
+/* a small hop on the spot, then the line */
+const viaCh=c=>c.ch==='WhatsApp'?'on WhatsApp':c.ch==='Email'?'by email':'in the FitPros app';
+function cheer(t,ms=4600){say(t,ms);const el=mascot.querySelector('.pfront');if(!el||reduceMotion||!mascot.classList.contains('sit'))return;
+ el.animate([{transform:'translateY(0)'},{transform:'translateY(2px) scale(1.05,.93)',offset:.2},{transform:'translateY(-12px) scale(.96,1.05)',offset:.5},{transform:'translateY(1px) scale(1.04,.95)',offset:.82},{transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.3,.7,.4,1)'})}
 function propiTalk(){const n=needCount();if(sayN===null){sayN=n;setTimeout(()=>{if(!S.notif&&!S.rail)say(propiLine(needCount()),9000)},1500);return}
- if(n===sayN)return;const less=n<sayN;sayN=n;say(n&&less?`Nice. ${n} to go.`:propiLine(n),4500)}
+ if(n===sayN)return;const less=n<sayN;sayN=n;say(n&&less?`Nice one. ${n===1?'Just 1 more trainee needs':n+' more trainees need'} you.`:propiLine(n),4600)}
 const SPOT={R:1560,L:355,SIT:40,STAND:28};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MPOS={x:SPOT.R,y:SPOT.SIT};
@@ -448,6 +458,9 @@ function moveMascot(){const side=S.rail?'left':'right';if(mascot.dataset.side===
   pose('stand');goY(SPOT.STAND);
   at(300,()=>{pose('walk');goX(SPOT.R,RUN,EASE)});
   arrive(300+RUN*1000)}}
+/* the confirmation sinks back into the edge it came from */
+function doneOut(){clearTimeout(A.doneT);if(S.panel!=='done')return;const d=stage.querySelector('.dock'),end=()=>{if(S.panel==='done'){A.closePanel();render()}};
+ if(!d||noMotion())return end();d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(22px)'}],{duration:240,easing:'cubic-bezier(.4,0,.9,.4)',fill:'forwards'});setTimeout(end,230)}
 function toast(m){S.toast=m;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},2600)}
 /* today opens on the next class, with the one before it still in view */
 function nmScroll(){const box=document.getElementById('nmlist');if(!box)return;const el=sameDay(S.day,NOW)&&box.querySelector('[data-now="1"]');box.scrollTop=el?el.offsetTop-62:0}
@@ -460,44 +473,44 @@ mEmoji(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.m==='emoji'?{k,
 mReact(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.k===k&&S.mact.m==='react'?null:{k,m:'react'}},
 mRemind(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.k===k&&S.mact.m==='remind'?null:{k,m:'remind'}},
 mPick(el){const k=S.chat+':'+el.dataset.k,x=S.mx[k]||(S.mx[k]={});x.r=x.r===el.dataset.e?null:el.dataset.e},
-mRemSet(el){const k=S.chat+':'+el.dataset.k;const x=S.mx[k]||(S.mx[k]={}),d=new Date(+el.dataset.t);x.rem=fmtAt(d);x.remAt=d.getTime();setTimeout(()=>toast('Reminder set'))},
+mRemSet(el){const k=S.chat+':'+el.dataset.k;const x=S.mx[k]||(S.mx[k]={}),d=new Date(+el.dataset.t);x.rem=fmtAt(d);x.remAt=d.getTime();setTimeout(()=>{toast('Reminder set');cheer(`Noted. I’ll keep it in your bell for ${x.rem.replace(' · ',', ')}.`)})},
 mRemClear(el){const x=S.mx[S.chat+':'+el.dataset.k];if(x)x.rem=null},
-mUnread(el){const c=cur(),i=+el.dataset.k;c.un=c.thread.slice(i).filter(m=>m[0]==='in').length||1;S.chat=null;S.railMode='inbox';S.tpl=false;setTimeout(()=>toast('Marked as unread'))},
+mUnread(el){const c=cur(),i=+el.dataset.k;c.un=c.thread.slice(i).filter(m=>m[0]==='in').length||1;S.chat=null;S.railMode='inbox';S.tpl=false;setTimeout(()=>{toast('Marked as unread');cheer(`${c.n.split(' ')[0]} is back on your list for later.`)})},
 mFwd(el){const c=cur(),t=c.thread[+el.dataset.k][1];S.fwd={from:c.n.split(' ')[0],text:t};S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.sel.clear();S.selClients.clear();S.bcText=t;S.nm={q:'',pick:true,tab:'cls'};S.day=addD(NOW,1);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)},
 notif(){S.notif=!S.notif;if(S.notif){Object.keys(S.nDone).forEach(k=>{if(S.nDone[k].sent)S.nDone[k]='gone'});S.nFresh=true;S.nEdit=null;S.nOpen=null;sayEl.classList.remove('on')}},
 nOpen(el){const id=el.dataset.id;S.nEdit=null;if(S.nOpen===id){S.nOpen=null;return}S.nOpen=id;const n=notes().find(x=>x.id===id);if(n&&!n.msg){S.nEdit=id;S.nText=''}},
 nEdit(el){const n=notes().find(x=>x.id===el.dataset.id);S.nEdit=n.id;S.nText=n.msg},nEditNo(){const n=notes().find(x=>x.id===S.nEdit);S.nEdit=null;if(n&&!n.msg)S.nOpen=null},
 nSend(el){const id=el.dataset.id,n=notes().find(x=>x.id===id&&!x.sent);if(!n||!n.c)return;const c=n.c,t=(S.nEdit===id?S.nText:n.msg).trim();if(!t)return;c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t;c.tm='Now';c.un=0;if(n.miss)c.missed=null;S.nDone[id]={sent:true,cid:c.id,g:n.g,p:n.p};S.nOpen=null;S.nEdit=null;S.nJust=id},
 nGone(el){S.nDone[el.dataset.id]='gone';if(S.nOpen===el.dataset.id)S.nOpen=null},
-propiSay(){sayEl.classList.remove('on');if(!S.notif)A.notif()},pal(){S.palOpen=!S.palOpen},setPal(el){S.pal=el.dataset.v;applyPal()},palNew(){if(S.custs.length>=CUST_MAX)return;S.custs.push({...CUST_START[S.custs.length%CUST_START.length]});S.pal='c'+(S.custs.length-1);applyPal()},palDel(){const i=+S.pal.slice(1);S.custs.splice(i,1);S.pal=S.custs.length?'c'+Math.min(i,S.custs.length-1):'lime';applyPal()},theme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme()},menu(){S.menu=!S.menu},
+propiSay(){sayEl.classList.remove('on');if(!S.notif)A.notif()},pal(){S.palOpen=!S.palOpen},setPal(el){if(S.pal!==el.dataset.v){const p=PALS.find(x=>x[0]===el.dataset.v);setTimeout(()=>cheer(p?`Ooh, ${p[1]}. It suits me, right?`:'Your own colours. They suit me, right?'))};S.pal=el.dataset.v;applyPal()},palNew(){if(S.custs.length>=CUST_MAX)return;S.custs.push({...CUST_START[S.custs.length%CUST_START.length]});S.pal='c'+(S.custs.length-1);applyPal()},palDel(){const i=+S.pal.slice(1);S.custs.splice(i,1);S.pal=S.custs.length?'c'+Math.min(i,S.custs.length-1):'lime';applyPal()},theme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();const d=S.theme==='dark';setTimeout(()=>cheer(d?'Lights off. Easier on the eyes.':'Lights on. Good morning.'))},menu(){S.menu=!S.menu},
 openChat(el){const c=C.find(x=>x.id===el.dataset.id);c.un=0;S.chat=c.id;S.rail=true;S.railMode='client';S.edit=null;S.min=false;S.tpl=false;S.folder=0;S.panel=null;S.sched=null;S.schedPop=false;S.notif=false;S.menu=false;S.xcal=false},
 backInbox(){S.railMode='inbox';S.edit=null},
 addItem(el){S.edit={sec:el.dataset.s,i:-1,text:''}},editItem(el){const i=+el.dataset.i;S.edit={sec:el.dataset.s,i,text:info(cur())[el.dataset.s][i].t}},cancelItem(){S.edit=null},
 saveItem(){const E=S.edit;if(!E)return;const L=info(cur())[E.sec];const t=E.text.trim();if(t){if(E.i<0)L.unshift({t,at:stamp()});else Object.assign(L[E.i],{t,at:stamp(),ed:true,src:null})}S.edit=null},
 delItem(el){info(cur())[el.dataset.s].splice(+el.dataset.i,1);S.edit=null},closeChat(){S.chat=null;S.railMode='inbox';S.tpl=false},minChat(){S.min=!S.min;S.tpl=false;S.schedPop=false},
 tpl(){S.tpl=!S.tpl;S.schedPop=false},tabOpen(el){S.tabOpen=S.tabOpen===el.dataset.v?null:el.dataset.v},folder(el){S.folder=+el.dataset.i},
-useTpl(el){let txt=T[+el.dataset.i][3];if(S.panel==='new'){if(S.sel.size===1){}S.bcText=T[+el.dataset.i][5]?txt:txt.replace(/^Hi /,'Hi {first_name}, ');setTimeout(()=>{const b=document.getElementById('bc');if(b)b.focus()})}else S.draft[S.chat]=txt;S.tpl=false;S.tabOpen=null},
-useSuggest(){const c=C.find(x=>x.id===S.chat);S.draft[c.id]=missedMsg(c)},
+useTpl(el){let txt=T[+el.dataset.i][3];if(S.panel==='new'){if(S.sel.size===1){}S.bcText=T[+el.dataset.i][5]?txt:txt.replace(/^Hi /,'Hi {first_name}, ');setTimeout(()=>{const b=document.getElementById('bc');if(b)b.focus()})}else S.draft[S.chat]=fillT(txt,cur());S.tpl=false;S.tabOpen=null},
+useSuggest(){const c=C.find(x=>x.id===S.chat),g=suggestFor(c);if(g)S.draft[c.id]=g.text;setTimeout(()=>{const d=document.getElementById('draft');if(d){d.focus();d.setSelectionRange(d.value.length,d.value.length)}})},
 schedPop(){S.schedPop=!S.schedPop;S.spFresh=S.schedPop;S.tpl=false;S.pick={mode:'list',d:S.schedAt?new Date(S.schedAt.getFullYear(),S.schedAt.getMonth(),S.schedAt.getDate()).getTime():null,t:S.schedAt?`${p2(S.schedAt.getHours())}:${p2(S.schedAt.getMinutes())}`:null,m:0}},
 pickSched(el){const d=new Date(+el.dataset.t);S.schedAt=d;S.sched=fmtAt(d);S.schedPop=false},
 pickMode(el){S.pick.mode=el.dataset.v;if(el.dataset.v==='custom'&&!S.pick.d)A.pickDay({dataset:{t:addD(NOW,1).getTime()}})},pickDay(el){S.pick.d=+el.dataset.t;const D=new Date(S.pick.d);if(!S.pick.t||atTime(D,S.pick.t)<=NOW){S.pick.t=null;for(let h=8;h<=21&&!S.pick.t;h++)for(const m of ['00','30']){const v=`${p2(h)}:${m}`;if(atTime(D,v)>NOW){S.pick.t=v;break}}}},pickTime(el){S.pick.t=el.dataset.v},pickMonth(el){S.pick.m=Math.max(0,S.pick.m+ +el.dataset.d)},
 inboxTab(el){S.inboxTab=el.dataset.v},
 cancelSched(el){const it=S.scheduled.find(x=>x.id===el.dataset.id);if(!it)return;S.scheduled=S.scheduled.filter(x=>x!==it);
- if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);c.thread=c.thread.filter(m=>m[4]!==it.id);if(!S.draft[c.id])S.draft[c.id]=it.text;c.pv='Draft: '+it.text}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b)S.broadcasts=S.broadcasts.filter(x=>x!==b)}
+ if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);c.thread=c.thread.filter(m=>m[4]!==it.id);if(!S.draft[c.id])S.draft[c.id]=it.text;c.pv='Draft: '+it.text}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b)S.broadcasts=S.broadcasts.filter(x=>x!==b);C.forEach(c=>{const n=c.thread.length;c.thread=c.thread.filter(m=>m[4]!==it.id);if(c.thread.length<n&&it.prev&&it.prev[c.id])[c.pv,c.tm]=it.prev[c.id]})}
  toast('Scheduled message cancelled'+(it.kind==='chat'?' · moved back to draft':''))},
 sendNow(el){const it=S.scheduled.find(x=>x.id===el.dataset.id);if(!it)return;S.scheduled=S.scheduled.filter(x=>x!==it);
- if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null}c.pv='You: '+it.text;c.tm='Now'}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b){b.pv='Sent · '+it.to;b.tm='Now'}}
+ if(it.kind==='chat'){const c=C.find(x=>x.id===it.cid);const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null}c.pv='You: '+it.text;c.tm='Now'}else{const b=S.broadcasts.find(x=>x.sid===it.id);if(b){b.pv=b.pv.replace('Scheduled · ','');b.tm='Now'}C.forEach(c=>{const m=c.thread.find(m=>m[4]===it.id);if(m){m[2]='Now · '+c.ch;m[3]=null;c.pv='You: '+m[1];c.tm='Now'}})}
  toast('Sent')},
 pickCustom(){if(S.pick.d&&S.pick.t){const d=atTime(new Date(S.pick.d),S.pick.t);S.schedAt=d;S.sched=fmtAt(d)}S.schedPop=false},
 clearSched(){S.sched=null;S.schedAt=null},
 send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim();if(!t)return;
  if(c.missed)c.missed=null;
- if(S.sched){const id='s'+Date.now();c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',id]);S.scheduled.push({id,kind:'chat',cid:c.id,to:c.n,text:t,label:S.sched,at:S.schedAt});c.pv='Scheduled: '+t}
+ if(S.sched){const id='s'+Date.now();c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',id]);S.scheduled.push({id,kind:'chat',cid:c.id,to:c.n,text:t,label:S.sched,at:S.schedAt});c.pv='Scheduled: '+t;const fn=c.n.split(' ')[0],lab=S.sched.replace(' · ',', ');setTimeout(()=>cheer(`I’ll hold it for ${fn} until ${lab}.`))}
  else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t}
  const R=S.reply[c.id];if(R){c.thread[c.thread.length-1][5]=R;delete S.reply[c.id]}c.tm='Now';S.draft[c.id]='';S.sched=null;S.schedAt=null},
 newMsg(){if(S.panel!=='new'){S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.nm={q:'',pick:true,tab:'cls'};S.day=new Date(NOW);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)}A.nmPick()},nmTab(el){S.nm.tab=el.dataset.v;S.nm.q='';setTimeout(nmScroll);A.nmPick()},
 nmPick(){S.nm.pick=true;S.tpl=false;setTimeout(()=>{const el=document.getElementById('nmq');if(el)el.focus()})},nmDone(){if(!S.sel.size&&!S.selClients.size)return;S.nm.pick=false;S.nm.q='';setTimeout(()=>{const el=document.getElementById('bc');if(el)el.focus()})},nmRmAll(){S.selClients.clear()},nmAfter(){if(S.panel==='new'&&S.nm.q){S.nm.q='';A.nmPick()}},
-closePanel(){S.panel=null;S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
+doneClose(){setTimeout(doneOut)},closePanel(){S.panel=null;S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
 day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(nmScroll)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);A.nmAfter()},
@@ -507,7 +520,17 @@ calNext(){S.xcal=false;S.panel='new';A.nmDone()},
 selClient(el){const i=+el.dataset.i;S.selClients.has(i)?S.selClients.delete(i):S.selClients.add(i);A.nmAfter()},
 selAllClients(){if(S.selClients.size===ALL.length)S.selClients.clear();else ALL.forEach((_,i)=>S.selClients.add(i))},
 draftHoliday(){S.notif=false;S.rail=true;S.railMode='inbox';S.chat=null;S.sel.clear();S.selClients=new Set(ALL.map((_,i)=>i));S.panel='new';S.nmFresh=true;S.nm={q:'',pick:false,tab:'tr'};S.day=new Date(NOW);S.bcText=T[5][3]},
-sendBc(){const b=nmTo();if(!b.people.length||!S.bcText.trim())return;const ch={WhatsApp:0,Email:0,FitPros:0};b.people.forEach(p=>ch[p.ch]++);S.done={n:b.people.length,title:b.title,sched:S.sched,ch};clearTimeout(A.doneT);A.doneT=setTimeout(()=>{if(S.panel==='done'){A.closePanel();render()}},5000);const sid=S.sched?'s'+Date.now():null;if(sid)S.scheduled.push({id:sid,kind:'bc',to:b.title,text:S.bcText,label:S.sched,at:S.schedAt});S.broadcasts.unshift({sid,n:b.kind==='classes'?'Broadcast · Classes':'Broadcast · Trainees',pv:(S.sched?'Scheduled · ':'Sent · ')+b.title,tm:S.sched?S.sched.split(' · ')[0]:'Now',icon:b.kind==='classes'?'cal':'users'});S.panel='done';S.sel.clear();S.selClients.clear();S.bcText='';S.sched=null;S.schedAt=null;S.tpl=false},
+sendBc(){const b=nmTo(),text=S.bcText.trim();if(!b.people.length||!text)return;const ch={WhatsApp:0,Email:0,FitPros:0};b.people.forEach(p=>ch[p.ch]++);
+ /* every recipient gets it in their own private chat; there is no group thread */
+ const sid=S.sched?'s'+Date.now():null,inC=b.people.map(p=>C.find(c=>c.n===p.n)).filter(Boolean),one=b.people.length===1?inC[0]:null,prev={};
+ inC.forEach(c=>{const t=text.replace(/\{first_name\}/g,c.n.split(' ')[0]);prev[c.id]=[c.pv,c.tm];
+  if(sid){c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',sid]);c.pv='Scheduled: '+t}else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t}c.tm='Now'});
+ if(one){if(sid)S.scheduled.push({id:sid,kind:'chat',cid:one.id,to:one.n,text:one.thread[one.thread.length-1][1],label:S.sched,at:S.schedAt});else one.missed=null;
+  const sc=!!sid;A.closePanel();A.openChat({dataset:{id:one.id}});const fn=one.n.split(' ')[0],lab=S.scheduled.length&&sc?S.scheduled[S.scheduled.length-1].label:'';setTimeout(()=>cheer(sc?`I’ll hold it for ${fn} until ${lab.replace(' · ',', ')}.`:`Sent. ${fn} will get it ${viaCh(one)}.`));return}
+ S.done={n:b.people.length,title:b.title,sched:S.sched,ch};S.doneFresh=true;clearTimeout(A.doneT);A.doneT=setTimeout(doneOut,2400);
+ if(sid)S.scheduled.push({id:sid,kind:'bc',to:b.title,text,label:S.sched,at:S.schedAt,prev});
+ S.broadcasts.unshift({sid,n:b.kind==='classes'?'Sent to classes':'Sent to trainees',pv:(S.sched?'Scheduled · ':'')+b.title+' · '+b.people.length+' private chats',tm:S.sched?S.sched.split(' · ')[0]:'Now',icon:b.kind==='classes'?'cal':'users'});
+ const np=b.people.length,lab=(S.sched||'').replace(' · ',', ');setTimeout(()=>cheer(sid?`I’ll send it to all ${np} on ${lab}.`:`Off they go. ${np} people, each in their own chat.`));S.panel='done';S.sel.clear();S.selClients.clear();S.bcText='';S.sched=null;S.schedAt=null;S.tpl=false},
 xcal(){S.xcal=!S.xcal;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
 shift(el){const d=+el.dataset.d,a=S.anchor;S.anchor=S.xview==='Week'?addD(a,7*d):S.xview==='Month'?new Date(a.getFullYear(),a.getMonth()+d,1):new Date(a.getFullYear()+d,0,1)},
 toWeek(el){S.anchor=new Date(+el.dataset.t);S.xview='Week'},toMonth(el){S.anchor=new Date(S.anchor.getFullYear(),+el.dataset.m,1);S.xview='Month'},
@@ -525,7 +548,7 @@ askYes(){const e=S.editor,a=e.ask;e.ask=null;if(a.t==='del'){T[e.i][5]='x';S.edi
 useEd(){const i=S.editor.i;S.editor=null;A.useTpl({dataset:{i}})},
 closeEditor(){A.edLeave(()=>{S.editor=null})},
 tcat(el){const c=S.editor.cats,v=el.dataset.v;c.includes(v)?c.splice(c.indexOf(v),1):c.push(v)},tvar(el){const ta=document.getElementById('ttext');const v=`{${el.dataset.v}}`;const s=ta.selectionStart??S.editor.text.length;S.editor.text=S.editor.text.slice(0,s)+v+S.editor.text.slice(s)},
-saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#1fe85c',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.q='';e.orig=edSig(e);toast('Template saved')}};
+saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;setTimeout(()=>cheer(`Saved. “${e.name}” is ready for next time.`));if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#1fe85c',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.q='';e.orig=edSig(e);toast('Template saved')}};
 /* ---- inbox row <-> trainee panel: the avatar and the name travel between the row and the panel header ---- */
 const MO={d:340,e:'cubic-bezier(.22,.9,.24,1)'};let convTop=0;
 const noMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -585,12 +608,12 @@ stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t
  else if(t.id==='ttext'){S.editor.text=t.value;render()}});
 stage.addEventListener('focusout',e=>{if(e.target.id==='tncat'&&S.editor&&S.editor.ncat!=null&&e.target.isConnected){A.ncatAdd();render()}});
 stage.addEventListener('change',e=>{if(e.target.id==='ptime'){S.pick.t=e.target.value;render()}if(e.target.id==='pdate'){A.pickDay({dataset:{t:e.target.value}});render()}});
-stage.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.saveItem();render();return}
+document.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.saveItem();render();return}
  if(e.target.id==='cedit'&&e.key==='Escape'){S.edit=null;render();return}
  if(e.target.id==='nmq'){if(e.key==='Enter'){e.preventDefault();if(!S.nm.q.trim()){A.nmDone();render();return}if(S.nm.q.trim()){const m=nmMatches();if(m[0])S.selClients.add(m[0].i);S.nm.q='';render()}return}if(e.key==='Backspace'&&!e.target.value){const c=[...S.selClients];if(c.length===ALL.length)S.selClients.clear();else if(c.length)S.selClients.delete(c[c.length-1]);render();return}}
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.target.id==='tncat'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ncat=null;else A.ncatAdd();render();return}
  if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
- if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(c.missed){e.preventDefault();A.useSuggest();render()}}});
+ if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(suggestFor(c)&&!S.reply[c.id]){e.preventDefault();A.useSuggest();render()}}});
 render();
 }
