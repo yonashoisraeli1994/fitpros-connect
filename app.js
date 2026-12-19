@@ -32,7 +32,7 @@ swap:'<path d="M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 
 cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 wa:'<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/>',
 mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'};
-P.trend='<path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/>';P.bang='<path d="M12 5v9M12 18.4v.4"/>';
+P.reply='<path d="M10 5l-6 6 6 6"/><path d="M4 11h10a6 6 0 0 1 6 6v2"/>';P.smile='<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9 9.8v.2M15 9.8v.2"/>';P.fwd='<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>';P.dot='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>';P.trend='<path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/>';P.bang='<path d="M12 5v9M12 18.4v.4"/>';
 const I=(n,s=22,extra='')=>`<svg class="svgi" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" ${extra}>${P[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av=(i,s)=>`<span class="av" style="width:${s}px;height:${s}px;background-size:${32*s}px ${s}px;background-position:${-i*s}px 0"></span>`;
@@ -184,7 +184,7 @@ panel:null,// 'cal' | 'clients' | 'compose' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
 xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:'',schedAt:null,pick:{mode:'list',d:null,t:null,m:0},scheduled:[],inboxTab:'all',edit:null,tabOpen:null,nm:{q:'',pick:true,tab:'cls'},nmFresh:false};
 const unreadTotal=()=>C.filter(c=>c.un).length;
-Object.assign(S,{nDone:{},nOpen:null,nEdit:null,nText:'',nFresh:false,nJust:null});
+Object.assign(S,{reply:{},mx:{},mact:null,fwd:null,nDone:{},nOpen:null,nEdit:null,nText:'',nFresh:false,nJust:null});
 
 /* ---------- render ---------- */
 const PROPI=document.getElementById('propi-src').innerHTML;
@@ -263,13 +263,25 @@ function nextSessions(c){const sd=seed(c);const out=[];for(let k=1;out.length<3&
 function recentWorkouts(c){const sd=seed(c);const W=['Full Body Basics','Upper Body Push','Lower Body Power','Core & Mobility','Pull Day'];const days=['Today','Yesterday','Sat','Thu'];return days.slice(0,3+(sd%2)).map((d,i)=>[W[(sd+i)%W.length],d,`${42+((sd*7+i*11)%18)} min`])}
 
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
-const showGhost=c.missed&&!d;
+const rq=S.reply[c.id];const showGhost=c.missed&&!d&&!rq;
 return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
-${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid])=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:`<div class="msg ${k}">${esc(t)}${meta?`<span class="meta">${esc(meta)}</span>`:''}</div>`).join('')}
+${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt)).join('')}
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 
-<div class="comp">${schedChip()}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(missedMsg(c))}<br><span class="tag">✦ Suggested · click to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${sendSplit('send',d.trim())}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
+<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(missedMsg(c))}<br><span class="tag">✦ Suggested · click to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${sendSplit('send',d.trim())}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
 const p2=n=>String(n).padStart(2,'0');
+/* ---- actions on one message: react, forward, remind me, mark unread ---- */
+const REACTS=['👍','❤️','😂','💪','🎉','🙏'];
+const EMOJI=['👍','👎','👏','🙌','💪','🙏','🤝','👌','❤️','🔥','🎉','⭐','🏆','🥇','✅','💯','😂','😊','😍','😎','🤩','😅','😮','😢','😴','🤕','🤔','😬','🏃','🏋️','🧘','🚴','🥗','💧','⏰','📅'];
+const remindAt=()=>{const tom=addD(NOW,1),mon=addD(NOW,((8-NOW.getDay())%7)||7);return [['In 1 hour',new Date(NOW.getTime()+3600e3)],['Tomorrow morning',atTime(tom,'08:00')],['Next Monday',atTime(mon,'08:00')]]};
+function msgHtml(c,k,t,meta,i,qt){const key=c.id+':'+i,x=S.mx[key]||{},on=S.mact&&S.mact.k===key?S.mact.m:null;
+ const b=(a,ic,tip,act)=>`<button class="${act?'on':''}" data-a="${a}" data-k="${i}" data-tip="${tip}" aria-label="${tip}">${I(ic,18)}</button>`;
+ const emo=e=>`<button class="emo" data-a="mPick" data-k="${i}" data-e="${e}" aria-label="React ${e}">${e}</button>`;
+ const bar=on==='react'||on==='emoji'?`<span class="mbar hold">${REACTS.map(emo).join('')}<button class="${on==='emoji'?'on':''}" data-a="mEmoji" data-k="${i}" data-tip="More" aria-label="More emoji">${I('plus',18)}</button></span>`
+  :`<span class="mbar${on?' hold':''}">${b('mReply','reply','Reply')}${b('mReact','smile','React')}${b('mFwd','fwd','Forward')}${b('mRemind','clock','Remind me',on==='remind')}${k==='in'?b('mUnread','dot','Mark unread'):''}</span>`;
+ const menu=on==='remind'?`<span class="mmenu" role="menu">${remindAt().map(([l,d])=>`<button role="menuitem" data-a="mRemSet" data-k="${i}" data-t="${d.getTime()}"><b>${l}</b><time>${sameDay(d,NOW)?'':DN[d.getDay()].slice(0,3)+' '}${p2(d.getHours())}:${p2(d.getMinutes())}</time></button>`).join('')}</span>`
+  :on==='emoji'?`<span class="mmenu emog">${EMOJI.map(emo).join('')}</span>`:'';
+ return `<div class="msg ${k}${x.r?' has-r':''}" data-k="${i}"><span class="msw" aria-hidden="true">${I('reply',18)}</span>${qt?`<span class="mq"><b>${esc(qt.who)}</b>${esc(qt.text)}</span>`:''}${esc(t)}${meta?`<span class="meta">${esc(meta)}</span>`:''}${x.rem?`<button class="mrem" data-a="mRemClear" data-k="${i}" data-tip="Remove reminder" aria-label="Remove reminder, ${esc(x.rem)}">${I('clock',12)}${esc(x.rem)}</button>`:''}${x.r?`<button class="mreact" data-a="mPick" data-k="${i}" data-e="${x.r}" aria-label="Remove reaction ${x.r}">${x.r}</button>`:''}${bar}${menu}</div>`}
 const fmtAt=d=>`${DN[d.getDay()].slice(0,3)} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)} · ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const atTime=(day,hm)=>{const [h,m]=hm.split(':');return new Date(day.getFullYear(),day.getMonth(),day.getDate(),+h,+m)};
 function sendSplit(act,has){return `<div class="split${has?' on':''}"><button class="btn sbtn" data-a="${act}" ${has?'':'disabled'} aria-label="${S.sched?'Schedule message':'Send message'}" title="${S.sched?'Schedule':'Send'}">${I(S.sched?'clock':'send',18)}</button><button class="btn scaret${S.schedPop?' open':''}" data-a="schedPop" aria-label="Schedule send" aria-haspopup="dialog" aria-expanded="${S.schedPop}">${I('down',16)}</button></div>`}
@@ -330,7 +342,7 @@ function newPanel(){const d=S.day,people=nmPeople(),n=people.length,all=S.selCli
  const chips=all?[chip(`${I('users',14)}<span>All trainees · ${ALL.length}</span>`,'nmRmAll','','all trainees')]:[...S.selClients].map(i=>chip(`${pav(ALL[i],20)}<span>${esc(ALL[i].n)}</span>`,'selClient',`data-i="${i}"`,esc(ALL[i].n)));
  const allDay=cls.length&&cls.every(c=>S.sel.has(c.id));
  const sum=n?`<b>${n} ${n===1?'person':'people'}</b> · each gets a private message`:'Choose who gets this message';
- const head=`<section class="dock nm${S.nmFresh?' fresh':''}" aria-label="New message"><div class="dh"><b>New message</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div>`;
+ const head=`<section class="dock nm${S.nmFresh?' fresh':''}" aria-label="New message"><div class="dh"><b>${S.fwd?'Forward message':'New message'}</b><button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div>${S.fwd&&pick?`<p class="nm-fwd">${I('fwd',15)}<span>${esc(S.fwd.text)}</span></p>`:''}`;
  if(!pick)return `${head}
 <div class="nm-to done" data-a="nmPick" title="Change recipients"><span class="lb">To</span><span class="nm-names">${esc(nmLine())}</span><span class="nm-edit">Edit</span></div>
 <div class="nm-body"><textarea id="bc" placeholder="Write your message…" aria-label="Message">${esc(S.bcText)}</textarea></div>
@@ -440,6 +452,15 @@ function nmScroll(){const box=document.getElementById('nmlist');if(!box)return;c
 /* ---------- actions ---------- */
 const A={
 openInbox(){S.rail=true;S.railMode='inbox';S.notif=false;S.menu=false},closeInbox(){S.rail=false;S.chat=null;S.panel=null;S.xcal=false},
+mReply(el){const c=cur(),m=c.thread[+el.dataset.k];S.reply[c.id]={who:m[0]==='in'?c.n.split(' ')[0]:'You',text:m[1]};setTimeout(()=>{const d=document.getElementById('draft');if(d)d.focus()})},mReplyNo(){delete S.reply[S.chat]},
+mEmoji(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.m==='emoji'?{k,m:'react'}:{k,m:'emoji'}},
+mReact(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.k===k&&S.mact.m==='react'?null:{k,m:'react'}},
+mRemind(el){const k=S.chat+':'+el.dataset.k;S.mact=S.mact&&S.mact.k===k&&S.mact.m==='remind'?null:{k,m:'remind'}},
+mPick(el){const k=S.chat+':'+el.dataset.k,x=S.mx[k]||(S.mx[k]={});x.r=x.r===el.dataset.e?null:el.dataset.e},
+mRemSet(el){const k=S.chat+':'+el.dataset.k;(S.mx[k]||(S.mx[k]={})).rem=fmtAt(new Date(+el.dataset.t));setTimeout(()=>toast('Reminder set'))},
+mRemClear(el){const x=S.mx[S.chat+':'+el.dataset.k];if(x)x.rem=null},
+mUnread(el){const c=cur(),i=+el.dataset.k;c.un=c.thread.slice(i).filter(m=>m[0]==='in').length||1;S.chat=null;S.railMode='inbox';S.tpl=false;setTimeout(()=>toast('Marked as unread'))},
+mFwd(el){const c=cur(),t=c.thread[+el.dataset.k][1];S.fwd={from:c.n.split(' ')[0],text:t};S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.sel.clear();S.selClients.clear();S.bcText=t;S.nm={q:'',pick:true,tab:'cls'};S.day=addD(NOW,1);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)},
 notif(){S.notif=!S.notif;if(S.notif){Object.keys(S.nDone).forEach(k=>{if(S.nDone[k].sent)S.nDone[k]='gone'});S.nFresh=true;S.nEdit=null;S.nOpen=null;sayEl.classList.remove('on')}},
 nOpen(el){const id=el.dataset.id;S.nEdit=null;if(S.nOpen===id){S.nOpen=null;return}S.nOpen=id;const n=notes().find(x=>x.id===id);if(n&&!n.msg){S.nEdit=id;S.nText=''}},
 nEdit(el){const n=notes().find(x=>x.id===el.dataset.id);S.nEdit=n.id;S.nText=n.msg},nEditNo(){const n=notes().find(x=>x.id===S.nEdit);S.nEdit=null;if(n&&!n.msg)S.nOpen=null},
@@ -470,10 +491,10 @@ send(){const c=C.find(x=>x.id===S.chat);const t=(S.draft[c.id]||'').trim();if(!t
  if(c.missed)c.missed=null;
  if(S.sched){const id='s'+Date.now();c.thread.push(['out',t,`Scheduled · ${S.sched}`,'sched',id]);S.scheduled.push({id,kind:'chat',cid:c.id,to:c.n,text:t,label:S.sched,at:S.schedAt});c.pv='Scheduled: '+t}
  else{c.thread.push(['out',t,'Now · '+c.ch]);c.pv='You: '+t}
- c.tm='Now';S.draft[c.id]='';S.sched=null;S.schedAt=null},
-newMsg(){if(S.panel!=='new'){S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.sel.clear();S.selClients.clear();S.bcText='';S.nm={q:'',pick:true,tab:'cls'};S.day=new Date(NOW);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)}A.nmPick()},nmTab(el){S.nm.tab=el.dataset.v;S.nm.q='';setTimeout(nmScroll);A.nmPick()},
+ const R=S.reply[c.id];if(R){c.thread[c.thread.length-1][5]=R;delete S.reply[c.id]}c.tm='Now';S.draft[c.id]='';S.sched=null;S.schedAt=null},
+newMsg(){if(S.panel!=='new'){S.panel='new';S.nmFresh=true;S.chat=null;S.railMode='inbox';S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.nm={q:'',pick:true,tab:'cls'};S.day=new Date(NOW);S.tpl=false;S.sched=null;S.xcal=false;setTimeout(nmScroll)}A.nmPick()},nmTab(el){S.nm.tab=el.dataset.v;S.nm.q='';setTimeout(nmScroll);A.nmPick()},
 nmPick(){S.nm.pick=true;S.tpl=false;setTimeout(()=>{const el=document.getElementById('nmq');if(el)el.focus()})},nmDone(){if(!S.sel.size&&!S.selClients.size)return;S.nm.pick=false;S.nm.q='';setTimeout(()=>{const el=document.getElementById('bc');if(el)el.focus()})},nmRmAll(){S.selClients.clear()},nmAfter(){if(S.panel==='new'&&S.nm.q){S.nm.q='';A.nmPick()}},
-closePanel(){S.panel=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
+closePanel(){S.panel=null;S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
 day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(nmScroll)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);A.nmAfter()},
@@ -532,10 +553,21 @@ function noteSnap(a){if(noMotion()||!/^n(Open|Send|Edit|EditNo)$/.test(a))return
 function notePlay(m){stage.querySelectorAll('.npanel .nt').forEach(li=>{const from=m[li.dataset.n],to=li.offsetHeight;if(from==null||from===to)return;
  li.style.overflow='hidden';li.animate([{height:from+'px'},{height:to+'px'}],{duration:280,easing:'cubic-bezier(.22,.9,.24,1)'}).onfinish=()=>li.style.overflow='';
  const more=li.querySelector('.nt-more');if(more&&to>from)more.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,delay:60,easing:'ease-out',fill:'backwards'})})}
+/* ---- swipe a message sideways on the trackpad to reply to it ---- */
+const SW={el:null,x:0,t:0,lock:0};
+function swEnd(){if(SW.el){SW.el.classList.remove('swiping');SW.el.style.removeProperty('--sw')}SW.el=null;SW.x=0}
+stage.addEventListener('wheel',e=>{const over=e.target.closest&&e.target.closest('#thread .msg:not(.sched)');
+ /* once a swipe has started it keeps the message it started on, even if the bubble slides out from under the pointer */
+ const m=SW.el&&SW.el.isConnected&&e.target.closest('#thread')?SW.el:over;if(!m||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+ e.preventDefault();/* after a reply the trackpad keeps gliding: ignore it until the gesture has really stopped */
+ if(SW.lock){clearTimeout(SW.lt);SW.lt=setTimeout(()=>SW.lock=0,260);return}if(SW.el!==m){swEnd();SW.el=m;m.classList.add('swiping')}
+ SW.x+=e.deltaX*.9;const x=Math.min(120,Math.abs(SW.x));m.style.setProperty('--sw',x);clearTimeout(SW.t);
+ if(x>=84){SW.lock=1;SW.lt=setTimeout(()=>SW.lock=0,260);const k=m.dataset.k;swEnd();A.mReply({dataset:{k}});render();return}
+ SW.t=setTimeout(swEnd,160)},{passive:false});
 const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView','pickMode','pickDay','pickTime','pickMonth']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
- if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
- const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
+ if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
+ const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
  if(A[a]){const mo=railSnap(a,el),nm=noteSnap(a);A[a](el);render();if(mo)railPlay(mo);if(nm)notePlay(nm);if(a==='nEdit'||a==='nOpen'){const x=document.getElementById('ntext');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
 stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t.value;const b=document.getElementById('nsend');if(b)b.disabled=!t.value.trim();return}
  if(/^pc-[abc]$/.test(t.id)){custOf(S.pal)[t.id.slice(3)]=t.value;applyPal();const [x,y]=palSwNow();stage.querySelectorAll('.sw.on,.palbtn .sw').forEach(el=>{el.style.setProperty('--a',x);el.style.setProperty('--b',y)});return}
@@ -555,7 +587,7 @@ stage.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter'&&
  if(e.target.id==='nmq'){if(e.key==='Enter'){e.preventDefault();if(!S.nm.q.trim()){A.nmDone();render();return}if(S.nm.q.trim()){const m=nmMatches();if(m[0])S.selClients.add(m[0].i);S.nm.q='';render()}return}if(e.key==='Backspace'&&!e.target.value){const c=[...S.selClients];if(c.length===ALL.length)S.selClients.clear();else if(c.length)S.selClients.delete(c[c.length-1]);render();return}}
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.target.id==='tncat'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ncat=null;else A.ncatAdd();render();return}
- if(e.key==='Escape'){S.palOpen=false;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
+ if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
  if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(c.missed){e.preventDefault();A.useSuggest();render()}}});
 render();
 }

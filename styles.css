@@ -713,3 +713,41 @@ button.sw:hover{transform:scale(1.08)}
 .npanel.by-rail{right:376px;transform-origin:100% 0}
 .nt-btns{align-items:center}.nt-btns .grow{flex:1}.nt-more textarea.short{height:80px}.btn.sm:disabled{opacity:.4;cursor:default}
 .nt.open .nt-tx p,.nt.open .nt-tx small{white-space:normal}.nt.open .nt-top{align-items:flex-start}
+
+/* ---- actions on one message ---- */
+.mbar{position:absolute;top:-29px;display:flex;gap:1px;padding:2px;border-radius:10px;background:var(--card);border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 18px rgba(0,0,0,.45);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s;z-index:3}
+.msg.in .mbar{left:10px}.msg.out .mbar{right:10px}
+.msg:hover .mbar,.msg:focus-within .mbar,.mbar.hold{opacity:1;visibility:visible;transition-delay:0s}
+.mbar button{position:relative;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--mu)}
+.mbar button:hover,.mbar button.on{background:rgba(255,255,255,.09);color:var(--ink)}
+.mbar .emo,.emog .emo{font-size:20px;line-height:1}.mbar .emo:hover{transform:scale(1.18)}
+[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);padding:4px 8px;border-radius:6px;background:var(--t-f0f5f1);color:var(--t-0d100d);font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .1s}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transition-delay:.35s}
+.mmenu{position:absolute;top:calc(100% + 4px);width:214px;white-space:nowrap;padding:5px;border-radius:12px;background:var(--card);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);color:var(--ink);z-index:4}
+.msg.in .mmenu{left:10px}.msg.out .mmenu{right:10px}
+.mmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:36px;padding:0 10px;border-radius:8px;text-align:left;font-size:13.5px}
+.mmenu button:hover{background:rgba(255,255,255,.07)}.mmenu b{font-weight:500}.mmenu time{font-size:12px;color:var(--mu2)}
+.msg.has-r{margin-bottom:22px}
+.mreact{position:absolute;bottom:-14px;height:24px;min-width:32px;padding:0 7px;border-radius:12px;background:var(--card);border:1.5px solid var(--t-161b17);font-size:13px;line-height:1;display:grid;place-items:center}
+.msg.in .mreact{left:10px}.msg.out .mreact{right:10px}
+.mreact:hover{background:var(--panel2)}
+.mrem{position:relative;display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;font-weight:600;color:inherit;opacity:.85}
+.msg.in .mrem{color:var(--amb);opacity:1}.mrem:hover{text-decoration:line-through}
+.nm-fwd{display:flex;align-items:center;gap:8px;flex:none;margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px;color:var(--mu)}
+.nm-fwd .svgi{flex:none}.nm-fwd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread{overflow-x:hidden}
+.mmenu.emog{display:grid;grid-template-columns:repeat(9,34px);width:auto;padding:6px}
+.mmenu.emog button{display:grid;place-items:center;width:34px;height:34px;padding:0}
+.msg{transform:translateX(calc(var(--sw,0)*1px));transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.msg.swiping{transition:none}
+.msw{position:absolute;left:-36px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);opacity:calc(var(--sw,0)/70);transform:scale(calc(.6 + var(--sw,0)/210));pointer-events:none}
+.mq,.rq span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;line-height:1.4}
+.mq{margin:-2px -4px 7px;padding:6px 9px;border-radius:8px;background:rgba(0,0,0,.16);max-width:230px}
+.msg.in .mq{background:rgba(255,255,255,.07)}
+.mq b,.rq b{display:block;font-weight:600}
+.rq{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 8px 8px 12px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mu)}
+.rq span{flex:1;min-width:0}.rq b{color:var(--g)}
+.rq button{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}.rq button:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.msg{transition:none}}
+.msg:hover,.msg:focus-within{z-index:4}.msg:has(.mbar.hold){z-index:5}
+.mbar [data-tip]::after{bottom:auto;top:calc(100% + 8px)}
