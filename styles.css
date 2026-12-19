@@ -794,3 +794,55 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 :root[data-pal="5"][data-theme=light]{--p:#34343a!important;--m:#4a4a50!important;--p2:#8d8b86!important}
 :root[data-pal="5"]:not([data-theme=light]){--p2:#2e2e33!important}
 :root[data-pal="5"][data-theme=light]{--g:#34343a!important;--gd:#f4f2ee!important}
+/* To list: Classes / Trainees tabs (lecturer feedback) */
+.tolist.tl2{max-height:430px;padding:0 6px 6px}
+.tl-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px 0;background:inherit;margin:0 -6px;padding:6px 6px;backdrop-filter:blur(26px)}
+.tl-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:34px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mu)}
+.tl-tabs button:hover{background:rgba(var(--fg-rgb),.06);color:var(--ink)}
+.tl-tabs button.on{background:rgba(var(--fg-rgb),.1);color:var(--ink);box-shadow:inset 0 -2px 0 var(--g)}
+.tl-day{display:flex;align-items:center;gap:4px;padding:6px 2px 4px}
+.tl-dl{flex:1;text-align:center;padding:4px 0;border-radius:10px}
+.tl-dl b{display:block;font-size:14.5px}.tl-dl small{font-size:12px;color:var(--mu)}
+.tl-dl.today b{color:var(--g)}
+.tl-dl.today{background:color-mix(in srgb,var(--g) 12%,transparent)}
+.tl-today{height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:600;color:var(--g);border:1px solid color-mix(in srgb,var(--g) 50%,transparent)}
+.tl-x{margin-left:2px}
+.tl-sub{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px;font-size:12px;color:var(--mu2);font-weight:600;letter-spacing:.3px}
+.tl-all{font-size:12.5px;font-weight:600;color:var(--g);padding:2px 4px;border-radius:6px}
+.tl-all:hover{text-decoration:underline}
+.tl-cls{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 10px;border-radius:9px;color:var(--mu)}
+.tl-cls:hover,.tl-p:hover{background:rgba(var(--fg-rgb),.06)}
+.tl-cls .t{font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;color:var(--g);width:44px;flex:none}
+.tl-cls b{flex:1;font-size:14px;font-weight:600;color:var(--ink)}
+.tl-cls small{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.tl-cls.past{opacity:.55}
+.tl-cls .chk,.tl-p .chk{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(var(--fg-rgb),.25);display:grid;place-items:center;flex:none;color:var(--gd)}
+.tl-cls.on .chk,.tl-p.on .chk{background:var(--g);border-color:var(--g)}
+.tl-cls.on,.tl-p.on{background:color-mix(in srgb,var(--g) 9%,transparent)}
+.tochip.more{padding:0 12px;color:var(--mu);background:rgba(var(--fg-rgb),.08);cursor:pointer}
+.tochip.more:hover{color:var(--ink)}
+/* mini calendar inside To — same language as the big week view */
+.mcal-h{display:flex;align-items:center;gap:6px;padding:8px 2px 6px}
+.mcal-h span{flex:1;text-align:center;font-size:15px;font-weight:600}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 2px 8px}
+.wk-d{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border-radius:9px;border:1px solid transparent;color:var(--ink)}
+.wk-d small{font-size:11px;color:var(--mu);font-weight:600}
+.wk-d b{font-size:15px;font-weight:600}
+.wk-d i{width:5px;height:5px;border-radius:50%}
+.wk-d i.dot{background:var(--g)}
+.wk-d:hover{background:rgba(var(--fg-rgb),.06)}
+.wk-d.past b{color:var(--mu)}
+.wk-d.today{border-color:var(--g)}.wk-d.today small,.wk-d.today b{color:var(--g)}
+.wk-d.on{background:rgba(var(--fg-rgb),.1)}
+.wk-d.on.today{background:color-mix(in srgb,var(--g) 16%,transparent)}
+.mcol{border:1px solid var(--line);border-radius:12px;padding:8px 8px 2px;background:rgba(var(--fg-rgb),.03)}
+.mcol.today{border-color:color-mix(in srgb,var(--g) 70%,transparent)}
+.mcol-h{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 8px}
+.mcol h5{margin:0;font-size:13px;font-weight:600}.mcol.today h5{color:var(--g)}
+.mwc{display:flex;align-items:center;gap:10px}
+.mwc>span:first-child{flex:1;min-width:0}
+.mwc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mwc small{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mu)}
+.mwc.past{opacity:.5}
+.mwc .chk{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(var(--fg-rgb),.25);display:grid;place-items:center;flex:none;color:var(--gd)}
+.mwc.sel{border-color:var(--g)}.mwc.sel .chk{background:var(--g);border-color:var(--g)}
