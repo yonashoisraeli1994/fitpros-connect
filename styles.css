@@ -790,3 +790,7 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 :root[data-pal] .dock .reply,:root[data-pal] .dock .bigbox,:root[data-pal] .comp-idle{background:color-mix(in srgb,var(--g) 15%,var(--win2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 38%,transparent);transition:background .35s ease,box-shadow .35s ease}
 :root[data-pal] .dock .reply:focus-within,:root[data-pal] .dock .bigbox:focus-within{background:color-mix(in srgb,var(--g) 21%,var(--win2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--g) 68%,transparent),0 0 0 4px color-mix(in srgb,var(--g) 14%,transparent)}
 :root[data-pal] .dock .reply textarea::placeholder,:root[data-pal] .dock .bigbox textarea::placeholder,:root[data-pal] .comp-idle{color:color-mix(in srgb,var(--g) 55%,var(--mu2))}
+/* soft black & white palette: in light mode the main colour turns graphite so it still reads */
+:root[data-pal="5"][data-theme=light]{--p:#34343a!important;--m:#4a4a50!important;--p2:#8d8b86!important}
+:root[data-pal="5"]:not([data-theme=light]){--p2:#2e2e33!important}
+:root[data-pal="5"][data-theme=light]{--g:#34343a!important;--gd:#f4f2ee!important}
