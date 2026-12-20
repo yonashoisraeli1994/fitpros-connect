@@ -836,16 +836,8 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 .wk-d.on{background:rgba(var(--fg-rgb),.1)}
 .wk-d.on.today{background:color-mix(in srgb,var(--g) 16%,transparent)}
 .mcol{border:1px solid var(--line);border-radius:12px;padding:8px 8px 2px;background:rgba(var(--fg-rgb),.03)}
-.mcol.today{border-color:color-mix(in srgb,var(--g) 70%,transparent)}
 .mcol-h{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 8px}
 .mcol h5{margin:0;font-size:13px;font-weight:600}.mcol.today h5{color:var(--g)}
-.mwc{display:flex;align-items:center;gap:10px}
-.mwc>span:first-child{flex:1;min-width:0}
-.mwc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mwc small{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mu)}
-.mwc.past{opacity:.5}
-.mwc .chk{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(var(--fg-rgb),.25);display:grid;place-items:center;flex:none;color:var(--gd)}
-.mwc.sel{border-color:var(--g)}.mwc.sel .chk{background:var(--g);border-color:var(--g)}
 
 /* =====================================================================
    Feedback round — templates, message actions, notifications, Propi talks
@@ -1206,3 +1198,78 @@ button.nr-m:hover{background:rgba(var(--fg-rgb),.05)}
 .propi-wrap.duck>.pbub{opacity:0;transition:opacity .12s}
 .propi-wrap.rise>.propi{transform-origin:50% 100%;animation:prise .38s cubic-bezier(.2,.9,.3,1.25) backwards}
 @keyframes prise{from{transform:translateY(30px) scale(.55);opacity:0}}
+
+/* =====================================================================
+   Round 4 — one calendar language, a way forward after choosing people, the T toggle, a real green-black swap, a pattern for client details
+   ===================================================================== */
+
+/* ---- one class card in both calendars: time, how many people, a mark when chosen ---- */
+.wc{display:grid;grid-template-columns:1fr auto auto;column-gap:7px;row-gap:1px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:9px;padding:8px 9px 9px 11px;margin-bottom:7px;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.wc .t{grid-column:1;color:var(--g);font-size:13px;font-weight:600}
+.wc .cn{grid-column:2;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mu2)}
+.wc .chk{grid-column:3;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(var(--fg-rgb),.2);background:none;display:grid;place-items:center;color:var(--gd);transition:background .15s,border-color .15s}
+.wc b{grid-column:1/-1;display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc:hover{background:color-mix(in srgb,var(--g) 8%,var(--card))}.wc:hover .chk{border-color:rgba(var(--fg-rgb),.5)}
+.wc.past{opacity:.45}
+.wc.sel{border-color:var(--g);background:var(--gsel)}
+.wc.sel .chk,.tl-p.on .chk{background:var(--g);border-color:var(--g)}
+.mwc{padding:9px 11px 10px 12px}.mwc b{font-size:14px}
+.tl-cls .chk,.tl-p .chk{width:17px;height:17px;border-radius:50%;border-color:rgba(var(--fg-rgb),.2)}
+/* ---- today is a filled number everywhere; a stroke only ever means "chosen" ---- */
+.dnum{font-style:normal}
+.dnum.td{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:12px;background:var(--g);color:var(--gd);font-weight:700}
+.col h5,.mcol h5{display:flex;align-items:center;gap:5px;color:var(--ink)}
+.col.today,.mday.today{border-color:transparent}.col.today h5,.mcol.today h5{color:var(--ink)}
+.ym.cur{outline:0}
+.wk-d{border:0;padding:6px 0 5px}
+.wk-d b{min-width:27px;height:27px;border-radius:14px;display:grid;place-items:center}
+.wk-d.today small{color:var(--g)}
+.wk-d.today b{background:var(--g);color:var(--gd);font-weight:700}
+.wk-d.on,.wk-d.on.today{background:rgba(var(--fg-rgb),.1);box-shadow:inset 0 -2px 0 var(--g)}
+/* ---- the bar that confirms a choice: the same one under the big calendar and under the small list ---- */
+.selbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px 9px 16px;box-shadow:0 14px 40px rgba(0,0,0,calc(.5*var(--shk)));font-weight:600;font-size:14.5px}
+.selbar>span{flex:1;white-space:nowrap;margin-right:6px}
+.selbar.none>span{color:var(--mu);font-weight:500}
+:root[data-pal] .selbar{background:color-mix(in srgb,var(--p2) 22%,var(--card))}
+/* ---- New message: choosing people is its own step, with room and a way on to the message ---- */
+.dock.picking{height:770px}
+.tofield{max-height:124px;overflow:auto;scrollbar-width:thin}
+.dock>.tolist,.dock>.tolist.tl2{position:relative;left:auto;right:auto;top:auto;flex:1;min-height:0;max-height:none;margin:8px 12px 0;box-shadow:none;z-index:1}
+.tobar{flex:none;margin:10px 12px 12px;position:relative;z-index:2}
+.fwdq.one p{-webkit-line-clamp:1}
+/* ---- the T in the message bar opens and closes the template tabs ---- */
+.tbtn{position:relative}
+.tbtn.on{color:var(--g);background:color-mix(in srgb,var(--g) 15%,transparent)}
+.tbtn .dot{position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 2px color-mix(in srgb,var(--p2) 24%,var(--panel));animation:dotp 1.8s ease-in-out infinite}
+.ttabs.leave .ttab{animation:tabsout .2s ease-in forwards;animation-delay:calc((7 - var(--n,0))*.014s)}
+.ttabs.leave .tfly{display:none}
+@keyframes tabsout{to{opacity:0;transform:translateX(18px)}}
+.tofield.has input{flex:1 0 auto;width:auto;min-width:24px;max-width:100%;field-sizing:content}
+.tl-p.on{background:var(--gsel);box-shadow:inset 0 0 0 1.5px var(--g)}
+.tl-p{margin-bottom:3px}
+.col h5,.mcol h5{height:24px;margin-top:0}
+
+/* ---- black-green swapped: the screen is the green itself, everything on it is black ---- */
+:root[data-inv][data-theme=light]{--fg-rgb:4,26,12;--shk:.34;
+ --outer:color-mix(in srgb,var(--p2) 78%,#04361a);--bg:color-mix(in srgb,var(--p2) 90%,#fff);--bg2:color-mix(in srgb,var(--p2) 86%,#fff);--side:color-mix(in srgb,var(--p2) 78%,#fff);
+ --panel:color-mix(in srgb,var(--p2) 66%,#fff);--panel2:color-mix(in srgb,var(--p2) 72%,#fff);--card:color-mix(in srgb,var(--p2) 52%,#fff);--card2:color-mix(in srgb,var(--p2) 60%,#fff);--cell:color-mix(in srgb,var(--p2) 62%,#fff);--bubble:color-mix(in srgb,var(--p2) 40%,#fff);
+ --glass:color-mix(in srgb,color-mix(in srgb,var(--p2) 50%,#fff) 70%,transparent);--line:rgba(4,40,18,.17);--line2:color-mix(in srgb,var(--p2) 55%,#06381b);
+ --ink:#03140a;--mu:#0f3d24;--mu2:#1c5636;--nav:#0f3d24;--g:var(--p);
+ --gbg:color-mix(in srgb,var(--p) 14%,var(--panel));--gbg2:color-mix(in srgb,var(--p) 9%,var(--panel));--gsel:color-mix(in srgb,var(--p) 16%,var(--card));
+ --rank-bg:color-mix(in srgb,var(--p) 86%,var(--p2));--rank-fg:var(--p2);--win:color-mix(in srgb,var(--p2) 62%,#fff);--win2:color-mix(in srgb,var(--p2) 46%,#fff);
+ --fold:color-mix(in srgb,var(--p2) 60%,#fff);--fold-on:color-mix(in srgb,var(--p2) 40%,#fff);--amb:#7a3d00;--red:#d81f14;
+ --doodle-c:rgba(4,40,18,.16);--doodle-c2:rgba(4,40,18,.24);--ill-c:rgba(4,40,18,.2);--wall-c:rgba(4,40,18,.3);--sw-base:#0b0d0b;
+ --i1:color-mix(in srgb,var(--p2) 70%,#06381b);--i2:color-mix(in srgb,var(--p2) 86%,#fff);--i3:color-mix(in srgb,var(--p2) 60%,#fff)}
+:root[data-inv][data-theme=light] .bgfx{background:linear-gradient(to top right,color-mix(in srgb,var(--p2) 62%,#fff) 0%,color-mix(in srgb,var(--p2) 90%,#fff) 50%,color-mix(in srgb,var(--p2) 80%,#06421f) 100%)!important}
+:root[data-inv][data-theme=light],:root[data-inv][data-theme=light] .dock,:root[data-inv][data-theme=light] .rail,:root[data-inv][data-theme=light] .tolist,:root[data-inv][data-theme=light] .dock .sheet{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 56%,#fff) 80%,transparent)}
+:root[data-inv][data-theme=light] .ttab,:root[data-inv][data-theme=light] .tf-c{--gl:color-mix(in srgb,color-mix(in srgb,var(--p2) 50%,#fff) 90%,transparent)}
+:root[data-inv][data-theme=light] .side,:root[data-inv][data-theme=light] .rail,:root[data-inv][data-theme=light] .dock,:root[data-inv][data-theme=light] .npanel{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 16px 40px rgba(2,40,16,.22)}
+
+/* ---- client details: pen lines from top to bottom, a surface that belongs to nothing else, and a clear edge over the conversation ---- */
+.cinfo{--ci-l:color-mix(in srgb,var(--g) 26%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--g) 9%,transparent),color-mix(in srgb,var(--g) 3%,transparent)),color-mix(in srgb,color-mix(in srgb,var(--p2) 22%,var(--panel)) 86%,transparent);border-bottom:0;box-shadow:0 14px 22px -14px rgba(0,0,0,calc(.75*var(--shk)))}
+.ci-lines{position:absolute;left:0;top:0;width:100%;height:486px;z-index:0;pointer-events:none;fill:none;stroke:var(--ci-l);stroke-linecap:round}
+.ci-in,.ci-tog{position:relative;z-index:1}
+.ci-tog{background:color-mix(in srgb,color-mix(in srgb,var(--p2) 22%,var(--panel)) 94%,transparent);border-top:1px solid color-mix(in srgb,var(--g) 30%,var(--line))}
+.ci-tog:hover{background:color-mix(in srgb,var(--g) 10%,color-mix(in srgb,var(--p2) 22%,var(--panel)))}
+.cinfo.off{box-shadow:none}
+:root[data-theme=light] .cinfo{--ci-l:color-mix(in srgb,var(--g) 24%,transparent)}
