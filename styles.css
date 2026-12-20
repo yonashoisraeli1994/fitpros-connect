@@ -650,6 +650,11 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 
 /* the mascot wears the accent */
 svg [fill="#1FE85C"]{fill:var(--g)}
+svg [stroke="#1FE85C"]{stroke:var(--g)}
+/* the far arm and leg in the side view are the accent in shade; the belly patch is its tint */
+svg [fill="#17C44D"]{fill:color-mix(in srgb,var(--g) 84%,#000)}svg [stroke="#17C44D"]{stroke:color-mix(in srgb,var(--g) 84%,#000)}
+svg [stroke="#13A940"]{stroke:color-mix(in srgb,var(--g) 73%,#000)}
+svg [fill="#C9F9D6"]{fill:color-mix(in srgb,var(--g) 25%,#fff)}
 /* ---- colour palette: a row of split circles beside the nav, the coach's own colours underneath ---- */
 .palpop{position:absolute;left:74px;bottom:54px;padding:9px;border-radius:14px;background:var(--t-212822);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:8;animation:menuin .14s ease-out}
 .pal-row{display:flex;gap:9px}
