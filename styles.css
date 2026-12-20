@@ -1305,3 +1305,14 @@ button.nr-m:hover{background:rgba(var(--fg-rgb),.05)}
 
 /* ---- today: the name of the day sits on the filled mark together with its number ---- */
 .dhd{display:inline-flex;align-items:center;height:24px;padding:0 10px;margin-left:-7px;border-radius:12px;background:var(--g);color:var(--gd);font-weight:700;white-space:nowrap}
+
+/* =====================================================================
+   Round 6 — one colour rule for every pair: the swapped screen is built the same way whatever the colour
+   ===================================================================== */
+:root[data-inv][data-theme=light]{--fg-rgb:14,16,14;--outer:color-mix(in srgb,var(--p2) 80%,#000);
+ --line:color-mix(in srgb,color-mix(in srgb,var(--p2) 30%,#000) 20%,transparent);--line2:color-mix(in srgb,var(--p2) 60%,#000);
+ --ink:color-mix(in srgb,var(--p2) 8%,#070707);--mu:color-mix(in srgb,var(--p2) 26%,#141414);--mu2:color-mix(in srgb,var(--p2) 38%,#1c1c1c);--nav:var(--mu);--amb:#4a2400;--red:#c2180e;
+ --doodle-c:color-mix(in srgb,color-mix(in srgb,var(--p2) 30%,#000) 18%,transparent);--doodle-c2:color-mix(in srgb,color-mix(in srgb,var(--p2) 30%,#000) 26%,transparent);
+ --ill-c:color-mix(in srgb,color-mix(in srgb,var(--p2) 30%,#000) 22%,transparent);--wall-c:color-mix(in srgb,color-mix(in srgb,var(--p2) 30%,#000) 30%,transparent);--i1:color-mix(in srgb,var(--p2) 70%,#000)}
+:root[data-inv][data-theme=light] .bgfx{background:linear-gradient(to top right,color-mix(in srgb,var(--p2) 62%,#fff) 0%,color-mix(in srgb,var(--p2) 90%,#fff) 50%,color-mix(in srgb,var(--p2) 84%,#000) 100%)!important}
+:root[data-inv][data-theme=light] .side,:root[data-inv][data-theme=light] .rail,:root[data-inv][data-theme=light] .dock,:root[data-inv][data-theme=light] .npanel{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 40px rgba(0,0,0,.18)}
