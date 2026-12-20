@@ -664,8 +664,8 @@ function scrollToNow(){const el=document.querySelector('#classes [data-now="1"]'
 
 /* ---------- actions ---------- */
 /* ---- several open conversations: oldest stays right, newer open to its left ---- */
-const RAILCHIP=280;const TPW=150;const tabsOn=()=>{const k=activeKey();return !!S.tOn&&!!k&&!S.mins.has(k)&&S.panel!=='done'&&!(S.panel==='new'&&S.toOpen)};const tabRoom=()=>tabsOn()?TPW+FLYW:0;
-const railW=()=>S.rail?(S.railMin?RAILCHIP+12:360):12;
+const RAILCHIP=360;const TPW=150;const tabsOn=()=>{const k=activeKey();return !!S.tOn&&!!k&&!S.mins.has(k)&&S.panel!=='done'&&!(S.panel==='new'&&S.toOpen)};const tabRoom=()=>tabsOn()?TPW+FLYW:0;
+const railW=()=>S.rail?360:12;
 const isMin=k=>S.mins.has(k||activeKey());
 const activeKey=()=>S.chat?'chat:'+S.chat:(['new','cal','clients','done'].includes(S.panel)?'new':null);
 /* up to 6 conversations; the one in use stays full size, the others shrink to share the bottom bar */
