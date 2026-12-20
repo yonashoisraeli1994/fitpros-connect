@@ -1322,7 +1322,13 @@ button.nr-m:hover{background:rgba(var(--fg-rgb),.05)}
 :root[data-rm] .rail.enter{animation:railup .3s cubic-bezier(.3,.8,.3,1)}
 /* closing is the chat's own motion: the window itself gets shorter, down to its header */
 :root[data-rm] .railchip.enter{animation:chipdown .3s cubic-bezier(.3,.8,.3,1)}
-@keyframes chipdown{from{height:1080px}}
+@keyframes chipdown{from{height:1073px}}
 @keyframes raildown{to{transform:translateY(1024px)}}
-@keyframes railup{from{transform:translateY(1024px)}}
+@keyframes railup{from{transform:translateY(1017px)}}
 @keyframes chipin{0%,92%{opacity:0}100%{opacity:1}}
+
+/* the minimised inbox wears the same header as the open one, in the same place, so nothing jumps when one becomes the other */
+.dock.railchip .sb-ic{display:none}
+.dock.railchip .dh b{font-size:22px;font-weight:600;letter-spacing:-.3px;flex:0 1 auto}
+.dock.railchip .dh .rc-n{margin-left:10px}
+.dock.railchip .dh .dh-act{margin-left:auto}
