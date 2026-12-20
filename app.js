@@ -433,17 +433,19 @@ const FLIPS=(()=>{try{return new Set(JSON.parse(localStorage.getItem('fp-flip'))
 const hx=c=>{const h=c.replace('#','');const f=h.length===3?[...h].map(x=>x+x).join(''):h;return [0,2,4].map(i=>parseInt(f.slice(i,i+2),16))};
 const mixc=(a,b,t)=>{const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v*t+B[i]*(1-t)).toString(16).padStart(2,'0')).join('')};
 const lum=c=>{const [r,g,b]=hx(c).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+/* one rule for every pair. A pair has a screen colour and an accent colour. The screen is always built by the same recipe.
+   Pressing the chosen pair again swaps the two roles: on dark it becomes a screen in the accent colour itself with dark ink,
+   on light a deep screen in that colour with light ink. Ink follows the brightness of the screen, not the pair. */
+const calm=c=>mixc(mixc(c,'#7d827f',.8),'#000000',.94);   // a colour calm enough to fill a whole screen
 function palColors(){const lt=S.theme==='light';
  if(S.pal===CU)return {a:CUSTOM[0],b:CUSTOM[1],m:CUSTOM[0],gd:null,light:lt};
- const p=PALETTES[S.pal]||PALETTES[0],f=FLIPS.has(S.pal);
- if(S.pal===BW)return {a:p[1],b:p[2],m:p[3],gd:null,light:f?!lt:lt};      // black and white swapped is simply the other mode
- if(!f)return {a:p[1],b:p[2],m:p[3]||p[1],gd:null,light:lt};
- /* black and green swapped for real: on dark it becomes a green screen with black accents and black ink; on light, a deep green screen with white accents */
- if(S.pal===0)return lt?{a:'#eef6ee',b:'#139039',m:p[1],gd:'#0b0c0a',light:false}:{a:'#0b1710',b:'#3fb96f',m:'#0b1710',gd:'#8fe6ab',light:true,inv:true};   // a leaf green, not the marker green: the bright one is for small accents on black, not for a whole screen
- let b=p[1],a=p[2];
- if(!lt){if(S.pal===1)b='#c08a0f';else if(lum(b)>.4)b=mixc(b,'#000000',.62);let n=0;while(lum(a)<.3&&n++<8)a=mixc(a,'#ffffff',.85)}   // on a dark screen: a calmer screen tone and an accent that can be read
- const g=lt?mixc(a,'#000000',.74):a;
- return {a,b,m:p[3]&&p[3]===p[2]?p[1]:a,gd:lum(g)>.18?'#0b0c0a':'#f6f4ef',light:lt}}
+ const p=PALETTES[S.pal]||PALETTES[0],f=FLIPS.has(S.pal),basic=S.pal===0;
+ if(S.pal===BW)return {a:p[1],b:p[2],m:p[3],gd:null,light:f?!lt:lt};
+ if(!f)return {a:p[1],b:basic?(lt?p[1]:'#14472b'):p[2],m:p[3]||p[1],gd:null,light:lt};
+ if(!lt){const b=basic?'#3fb96f':calm(p[1]);let a=basic?'#0b1710':p[2],n=0;while(lum(a)>.1&&n++<10)a=mixc(a,'#000000',.86);
+  return {a,b,m:a,gd:mixc(b,'#ffffff',.5),light:true,inv:true}}
+ let b=basic?'#139039':S.pal===1?'#c08a0f':p[1],a=basic?'#eef6ee':p[2],n=0;if(!basic&&S.pal!==1&&lum(b)>.4)b=mixc(b,'#000000',.62);while(lum(a)<.3&&n++<8)a=mixc(a,'#ffffff',.85);
+ return {a,b,m:basic?p[1]:(p[3]&&p[3]===p[2]?p[1]:a),gd:lum(a)>.18?'#0b0c0a':'#f6f4ef',light:false}}
 const lightNow=()=>palColors().light;
 const spinning=i=>S.flipI===i&&Date.now()-S.flipAt<520;
 function swStyle(i){let a,b;if(i===CU){a=CUSTOM[0];b=CUSTOM[1]}else{const p=PALETTES[i];a=p[1];b=i?p[2]:(S.theme==='light'?'#e9e8e2':'#0b0d0b');
@@ -451,7 +453,7 @@ function swStyle(i){let a,b;if(i===CU){a=CUSTOM[0];b=CUSTOM[1]}else{const p=PALE
  return `--a:${a};--b:${b}${spinning(i)?`;animation-delay:-${Date.now()-S.flipAt}ms`:''}`}
 function applyPal(){const c=palColors();const d=document.documentElement;d.dataset.theme=c.light?'light':'dark';d.style.setProperty('--p',c.a);d.style.setProperty('--p2',c.b);d.style.setProperty('--m',c.m);
  if(c.gd)d.style.setProperty('--gd',c.gd);else d.style.removeProperty('--gd');
- if(S.pal>0||FLIPS.has(0))d.dataset.pal=S.pal;else delete d.dataset.pal;
+ d.dataset.pal=S.pal;
  if(c.inv)d.dataset.inv='1';else delete d.dataset.inv}
 const WTYPES=['dumbbell','plate','kettle','shoe','watch','band','bottle','barbell','heart','glove','rope','medal','roller','shaker','cone','grip','ball','whistle','box','arm','plates','tally','pulse','bench','wave','mat'];
 function wallHTML(seed){let h=0;for(const ch of String(seed||'x'))h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
