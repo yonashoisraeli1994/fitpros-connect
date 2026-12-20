@@ -1318,9 +1318,11 @@ button.nr-m:hover{background:rgba(var(--fg-rgb),.05)}
 :root[data-inv][data-theme=light] .side,:root[data-inv][data-theme=light] .rail,:root[data-inv][data-theme=light] .dock,:root[data-inv][data-theme=light] .npanel{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 40px rgba(0,0,0,.18)}
 
 /* ---- the inbox shrinks and grows like a chat: down to its header, and back up ---- */
-:root[data-rm] .rail.leave{animation:raildown .3s cubic-bezier(.3,.8,.3,1) forwards}
+:root[data-rm] .rail.leave{display:none}
 :root[data-rm] .rail.enter{animation:railup .3s cubic-bezier(.3,.8,.3,1)}
-:root[data-rm] .railchip.enter{animation:chipin .3s linear}
+/* closing is the chat's own motion: the window itself gets shorter, down to its header */
+:root[data-rm] .railchip.enter{animation:chipdown .3s cubic-bezier(.3,.8,.3,1)}
+@keyframes chipdown{from{height:1080px}}
 @keyframes raildown{to{transform:translateY(1024px)}}
 @keyframes railup{from{transform:translateY(1024px)}}
 @keyframes chipin{0%,92%{opacity:0}100%{opacity:1}}
