@@ -1273,3 +1273,35 @@ button.nr-m:hover{background:rgba(var(--fg-rgb),.05)}
 .ci-tog:hover{background:color-mix(in srgb,var(--g) 10%,color-mix(in srgb,var(--p2) 22%,var(--panel)))}
 .cinfo.off{box-shadow:none}
 :root[data-theme=light] .cinfo{--ci-l:color-mix(in srgb,var(--g) 24%,transparent)}
+
+/* =====================================================================
+   Round 5 — a calmer green screen, finer pen lines, details that open with the wheel, today's name on the mark
+   ===================================================================== */
+
+/* ---- pen lines: finer, closer, fainter ---- */
+.cinfo{--ci-l:color-mix(in srgb,var(--g) 15%,transparent)}
+:root[data-theme=light] .cinfo{--ci-l:color-mix(in srgb,var(--g) 15%,transparent)}
+
+/* ---- client details: no bar under them. Their lower edge is the same line as the header of the chat beside them.
+        The rest is always there below: the wheel, or the arrows on the rail, open and close it. ---- */
+.cinfo{border-bottom:1px solid var(--line)}
+.cinfo.off{border-bottom:0}
+.ci-in{padding:12px 26px 0 18px;overflow:hidden;scrollbar-width:none;outline:0}
+.ci-in::-webkit-scrollbar{display:none}
+.cinfo.full .ci-in{overflow-y:auto}
+.ci-sum{padding-bottom:1px}
+.ci-more{margin-top:10px;padding-bottom:16px}
+.cinfo:not(.full) .ci-more{pointer-events:none}
+.ci-rail{position:absolute;right:4px;top:6px;bottom:6px;width:18px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cr-b{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;color:var(--mu);opacity:0;pointer-events:none;transition:opacity .2s,color .15s,background .15s;flex:none}
+.cr-b.up .svgi{transform:rotate(180deg)}
+.cinfo.can-up .cr-b.up,.cinfo.can-dn .cr-b.dn{opacity:1;pointer-events:auto}
+.cr-b:hover{color:var(--ink);background:rgba(var(--fg-rgb),.12)}
+.cr-t{flex:1;width:3px;border-radius:2px;background:rgba(var(--fg-rgb),.12);position:relative;min-height:0}
+.cr-th{position:absolute;left:0;top:0;width:3px;border-radius:2px;background:color-mix(in srgb,var(--g) 78%,transparent);transition:transform .1s linear,height .3s cubic-bezier(.3,.8,.3,1)}
+.cinfo.can-dn:not(.full) .cr-b.dn{color:var(--g)}
+.cinfo.enter.can-dn:not(.full) .cr-b.dn .svgi{animation:crnudge 1.5s ease-in-out .5s 2}
+@keyframes crnudge{0%,100%{transform:none}50%{transform:translateY(3px)}}
+
+/* ---- today: the name of the day sits on the filled mark together with its number ---- */
+.dhd{display:inline-flex;align-items:center;height:24px;padding:0 10px;margin-left:-7px;border-radius:12px;background:var(--g);color:var(--gd);font-weight:700;white-space:nowrap}

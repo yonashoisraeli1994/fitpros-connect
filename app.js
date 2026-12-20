@@ -277,25 +277,30 @@ return `<div class="scrim" data-a="libClose" data-ek="lib" data-ex="1"><div clas
 /* the client details get a surface of their own: pen lines drawn top to bottom, side by side */
 const ciLinesCache={};
 function ciLines(seed){if(ciLinesCache[seed])return ciLinesCache[seed];let h=7;for(const ch of String(seed))h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
- const H=486,out=[];let x=5+rnd()*5;
- while(x<358){const w=(1.1+rnd()*1.1).toFixed(2),o=(.5+rnd()*.5).toFixed(2);let y=-8-rnd()*10,px=x+(rnd()-.5)*2;let d=`M${px.toFixed(1)} ${y.toFixed(0)}`;
-  while(y<H){const step=46+rnd()*60;const lift=rnd()<.13;y+=step;const nx=x+(rnd()-.5)*3.2;const cx=x+(rnd()-.5)*4.4;
-   if(lift){y+=5+rnd()*9;d+=`M${nx.toFixed(1)} ${y.toFixed(0)}`}else d+=`Q${cx.toFixed(1)} ${(y-step/2).toFixed(0)} ${nx.toFixed(1)} ${y.toFixed(0)}`}
-  out.push(`<path d="${d}" stroke-width="${w}" opacity="${o}"/>`);x+=7.5+rnd()*6.5}
+ const H=486,out=[];let x=2+rnd()*3;
+ while(x<359){const w=(.45+rnd()*.5).toFixed(2),o=(.45+rnd()*.55).toFixed(2);let y=-8-rnd()*10,px=x+(rnd()-.5)*1.2;let d=`M${px.toFixed(1)} ${y.toFixed(0)}`;
+  while(y<H){const step=46+rnd()*60;const lift=rnd()<.11;y+=step;const nx=x+(rnd()-.5)*1.9;const cx=x+(rnd()-.5)*2.6;
+   if(lift){y+=4+rnd()*8;d+=`M${nx.toFixed(1)} ${y.toFixed(0)}`}else d+=`Q${cx.toFixed(1)} ${(y-step/2).toFixed(0)} ${nx.toFixed(1)} ${y.toFixed(0)}`}
+  out.push(`<path d="${d}" stroke-width="${w}" opacity="${o}"/>`);x+=3.4+rnd()*2.6}
  return ciLinesCache[seed]=`<svg class="ci-lines" viewBox="0 0 360 ${H}" preserveAspectRatio="none" aria-hidden="true">${out.join('')}</svg>`}
 function infoHTML(c){if(S.info==='off')return `<div class="cinfo off" data-ek="info:${c.id}:off"></div>`;
 const x=cinfo(c);const f=first(c);const full=S.info==='full';const dl=(x.trend[7]-x.trend[0]).toFixed(1);const notes=(c.notes||[]).map(n=>[n[2],n[3]]);
-return `<div class="cinfo${full?' full':''}" data-ek="info:${c.id}:on">${ciLines(c.id)}<div class="ci-in">
+return `<div class="cinfo${full?' full':''}" data-ek="info:${c.id}:on">${ciLines(c.id)}<div class="ci-in" tabindex="-1"><div class="ci-sum">
 <div class="ci-top"><span class="tg on">Active</span><span class="tg">${esc(x.goal)}</span><small>Since ${x.since}</small></div>
 <div class="ci-kpis"><div><b>${x.done}<i>/${x.planned}</i></b><small>sessions this week</small></div><div><b>${x.streak}</b><small>day streak</small></div><div><b>${x.att}<i>%</i></b><small>attendance</small></div></div>
 <div class="ci-prog"><div class="ci-ph"><b>${esc(x.prog)}</b><small>Week ${x.week} of ${x.weeks}</small></div><div class="seg">${[...Array(x.weeks)].map((_,i)=>`<i class="${i<x.week-1?'s-ok':i===x.week-1?'s-now':''}"></i>`).join('')}</div><div class="next">${I('clock',14)}<span>Next · ${x.next}</span></div></div>
-${c.flag?`<div class="flag">${esc(c.flag)}</div>`:''}${c.missed?`<div class="flag">${f} missed ${esc(c.missed.cls.split(' ·')[0])} · ${esc(c.missed.cls.split('· ')[1]||'')}</div>`:''}
-${full?`<div class="ci-more" data-ek="more:${c.id}">
+${c.flag?`<div class="flag">${esc(c.flag)}</div>`:''}${c.missed?`<div class="flag">${f} missed ${esc(c.missed.cls.split(' ·')[0])} · ${esc(c.missed.cls.split('· ')[1]||'')}</div>`:''}</div>
+<div class="ci-more"${full?'':' aria-hidden="true"'}>
 <section class="blk"><div class="bh"><span>Last 7 days</span></div><div class="week7">${x.hist.map((h,i)=>`<div class="${h}"><i></i><small>${['M','T','W','T','F','S','S'][i]}</small></div>`).join('')}</div></section>
 <section class="blk"><div class="bh"><span>Body weight</span><em class="${dl<=0?'dn':'up'}">${dl>0?'+':''}${dl} kg · 8 wks</em></div><div class="bw"><b>${x.trend[7]}<i> kg</i></b>${spark(x.trend)}</div></section>
-<section class="blk"><div class="bh"><span>Notes</span><button class="lnk">+ Add</button></div>${notes.length?notes.map(([t,s])=>`<div class="note"><b>${esc(t)}</b><small>${esc(s)}</small></div>`).join(''):`<div class="note nempty">Nothing yet. Add what you want to remember about ${f}.</div>`}</section>
-<section class="blk"><div class="bh"><span>Recent</span></div><ul class="tl">${x.recent.map(([t,w])=>`<li><span>${esc(t)}</span><time>${w}</time></li>`).join('')}</ul></section></div>`:''}
-</div><button class="ci-tog" data-a="infoMore" aria-expanded="${full}">${full?'Show less':`More about ${f}`}<span class="chev">${I('down',14)}</span></button></div>`}
+<section class="blk"><div class="bh"><span>Notes</span><button class="lnk"${full?'':' tabindex="-1"'}>+ Add</button></div>${notes.length?notes.map(([t,s])=>`<div class="note"><b>${esc(t)}</b><small>${esc(s)}</small></div>`).join(''):`<div class="note nempty">Nothing yet. Add what you want to remember about ${f}.</div>`}</section>
+<section class="blk"><div class="bh"><span>Recent</span></div><ul class="tl">${x.recent.map(([t,w])=>`<li><span>${esc(t)}</span><time>${w}</time></li>`).join('')}</ul></section></div>
+</div><div class="ci-rail"><button class="cr-b up" data-a="infoUp" aria-label="Show less" title="Show less">${I('down',14)}</button><span class="cr-t"><i class="cr-th"></i></span><button class="cr-b dn" data-a="infoDown" aria-label="More about ${f}" title="More about ${f}">${I('down',14)}</button></div></div>`}
+/* the rail beside the details says how much there is and where you are in it */
+function ciRail(){const ci=UI&&UI.querySelector('.dock.chatd.cur .cinfo:not(.off)');if(!ci)return;const inn=ci.querySelector('.ci-in'),th=ci.querySelector('.cr-th'),tr=ci.querySelector('.cr-t');if(!inn||!th||!tr)return;
+ const full=S.info==='full';const view=parseFloat(ci.style.height)||inn.clientHeight,all=Math.max(inn.scrollHeight,view);const H=Math.max(20,view-12-2*18-4);
+ const h=Math.max(16,Math.round(H*Math.min(1,view/all)));const top=all-view>1?Math.round((H-h)*Math.min(1,inn.scrollTop/(all-view))):0;
+ th.style.height=h+'px';th.style.transform=`translateY(${top}px)`;ci.classList.toggle('can-up',full);ci.classList.toggle('can-dn',!full||inn.scrollTop<all-view-2)}
 function chat(){if(!S.chat)return'';const c=curC();const d=S.draft[c.id]||'';const sg=sugFor(c);const min=isMin();
 const showGhost=sg&&sg.ghost&&!d;const showPulse=sg&&!sg.ghost&&!d;const ri=S.replyTo[c.id];const rq=ri!=null&&c.thread[ri];const att=S.att['chat:'+c.id];const can=d.trim()||att;const on=S.info!=='off';
 return `<section class="dock chatd${min?' min':' cur'}" data-ek="dock:chat:${c.id}" data-ex="1" aria-label="Chat with ${c.n}"><div class="dh">${face(c,30)}<b>${c.n}</b><span class="dh-act">${min?'':`<button class="ib ibi${on?' on':''}" data-a="infoToggle" aria-pressed="${on}" aria-label="${on?'Hide':'Show'} client details" title="${on?'Hide':'Show'} client details">${I('info',19)}</button>`}<button class="ib" data-a="minChat" aria-label="${min?'Expand':'Minimize'}" style="transform:rotate(${min?180:0}deg)">${I('down',22)}</button><button class="ib" data-a="closeChat" aria-label="Close">${I('x',18)}</button></span></div>
@@ -324,7 +329,7 @@ ${S.fmenu?fmenu():''}
 function fmenu(){return `<div class="fmenu">${['All','Strength','Pilates','HIIT'].map(f=>`<button class="${S.filter===f?'on':''}" data-a="setFilter" data-v="${f}">${f==='All'?'All classes':f}${S.filter===f?I('check',16):''}</button>`).join('')}</div>`}
 
 /* both calendars speak one language: the same class card, the same mark for today, the same selection bar */
-const dayHead=d=>`${DN[d.getDay()]} <i class="dnum${sameDay(d,NOW)?' td':''}">${d.getDate()}</i>`;
+const dayHead=d=>sameDay(d,NOW)?`<span class="dhd">${DN[d.getDay()]} ${d.getDate()}</span>`:`${DN[d.getDay()]} ${d.getDate()}`;
 const clsLabel=c=>`${sameDay(c.at,NOW)?'':`${DN[c.at.getDay()].slice(0,3)} ${c.at.getDate()} · `}${c.t} ${c.n}`;
 const clsCard=(c,on,act,cls='')=>`<button class="wc${cls}${c.past?' past':''}${on?' sel':''}" data-a="${act}" data-id="${c.id}" aria-pressed="${on}"><span class="t">${c.t}</span><small class="cn">${classPeople([c]).length}${I('users',12)}</small><span class="chk">${on?I('check',12):''}</span><b>${c.n}</b></button>`;
 const selBar=(text,clearA,doneA,doneLabel,cls,on)=>`<div class="selbar ${cls}${on?'':' none'}"><span>${text}</span>${on?`<button class="btn" data-a="${clearA}">Clear</button>`:''}<button class="btn g" data-a="${doneA}" ${on?'':'disabled'}>${doneLabel}</button></div>`;
@@ -434,7 +439,7 @@ function palColors(){const lt=S.theme==='light';
  if(S.pal===BW)return {a:p[1],b:p[2],m:p[3],gd:null,light:f?!lt:lt};      // black and white swapped is simply the other mode
  if(!f)return {a:p[1],b:p[2],m:p[3]||p[1],gd:null,light:lt};
  /* black and green swapped for real: on dark it becomes a green screen with black accents and black ink; on light, a deep green screen with white accents */
- if(S.pal===0)return lt?{a:'#eef6ee',b:'#139039',m:p[1],gd:'#0b0c0a',light:false}:{a:'#0b1710',b:p[1],m:'#0b1710',gd:p[1],light:true,inv:true};
+ if(S.pal===0)return lt?{a:'#eef6ee',b:'#139039',m:p[1],gd:'#0b0c0a',light:false}:{a:'#0b1710',b:'#3fb96f',m:'#0b1710',gd:'#8fe6ab',light:true,inv:true};   // a leaf green, not the marker green: the bright one is for small accents on black, not for a whole screen
  let b=p[1],a=p[2];
  if(!lt){if(S.pal===1)b='#c08a0f';else if(lum(b)>.4)b=mixc(b,'#000000',.62);let n=0;while(lum(a)<.3&&n++<8)a=mixc(a,'#ffffff',.85)}   // on a dark screen: a calmer screen tone and an accent that can be read
  const g=lt?mixc(a,'#000000',.74):a;
@@ -633,8 +638,8 @@ const before=new Map();if(!CALM)UI.querySelectorAll('[data-ek]').forEach(e=>{con
 UI.innerHTML=dash()+rail()+railChip()+main+idleDocks()+xcal()+library()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 /* the open chat: its lower 484px always belong to the conversation; the client details sit between the header and the thread and push the header up */
-const dk=UI.querySelector('.dock.chatd.cur');let infoH=0;if(dk){const ci=dk.querySelector('.cinfo');const inn=ci&&ci.querySelector('.ci-in');if(inn){infoH=Math.min(inn.scrollHeight+ci.querySelector('.ci-tog').offsetHeight+1,470);ci.style.height=infoH+'px'}dk.style.height=(540+infoH)+'px'}
-const t=document.getElementById('thread');if(t)t.scrollTop=atBottom?t.scrollHeight:thTop;Object.entries(keepS).forEach(([q,v])=>{const e=UI.querySelector(q);if(e)e.scrollTop=v});UI.querySelectorAll('.thread[data-k]').forEach(e=>{e.scrollTop=e.dataset.k in idleS?idleS[e.dataset.k]:e.scrollHeight});
+const dk=UI.querySelector('.dock.chatd.cur');let infoH=0;if(dk){const ci=dk.querySelector('.cinfo');const inn=ci&&ci.querySelector('.ci-in');if(inn){const sum=inn.querySelector('.ci-sum');infoH=S.info==='full'?Math.min(inn.scrollHeight,470):Math.min(sum.offsetHeight+24,470);ci.style.height=infoH+'px'}dk.style.height=(540+infoH)+'px'}
+const t=document.getElementById('thread');if(t)t.scrollTop=atBottom?t.scrollHeight:thTop;Object.entries(keepS).forEach(([q,v])=>{const e=UI.querySelector(q);if(e)e.scrollTop=v});if(S.info!=='full'){const ci0=UI.querySelector('.ci-in');if(ci0)ci0.scrollTop=0}ciRail();UI.querySelectorAll('.thread[data-k]').forEach(e=>{e.scrollTop=e.dataset.k in idleS?idleS[e.dataset.k]:e.scrollHeight});
 const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}
 const pw=document.querySelector('.propi-wrap');if(pw)pw.classList.toggle('away',!!S.xcal||!!S.lib);
 PBOT.guard();
@@ -754,6 +759,8 @@ saveTpl(){const L=S.lib,E=L&&L.edit;if(!E||!E.name.trim()||!E.text.trim())return
  const t={c:cat,n:E.name.trim(),t:E.text.trim()};let k=E.k;if(k!=null)TP[k]=t;else{TP.push(t);k=TP.length-1}L.edit=null;L.ask=false;L.cat=cat;L.sel=k;L.q='';toast('Template saved')},
 /* client details inside the open chat */
 infoToggle(){S.info=S.info==='off'?'sum':'off'},infoMore(){S.info=S.info==='full'?'sum':'full'},
+infoDown(){if(S.info!=='full'){S.info='full';return}setTimeout(()=>{const i=UI.querySelector('.dock.chatd.cur .ci-in');i&&i.scrollBy({top:170,behavior:'smooth'})})},
+infoUp(){const i=UI.querySelector('.dock.chatd.cur .ci-in');if(S.info==='full'&&i&&i.scrollTop>4){setTimeout(()=>{const j=UI.querySelector('.dock.chatd.cur .ci-in');j&&j.scrollTo({top:0,behavior:'smooth'})});return}S.info='sum'},
 /* Propi */
 propiAct(){const f=PBOT.act;if(PBOT.hush)PBOT.hush();PBOT.act=null;if(f)f()},
 propiTap(){const now=Date.now();S.taps=(S.taps||[]).filter(t=>now-t<2200);S.taps.push(now);
@@ -881,6 +888,12 @@ document.addEventListener('keydown',e=>{if(e.target.id==='tq'&&e.key==='Backspac
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.key==='Escape'){S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=false;S.mMenu=null;S.attMenu=null;S.tcat=null;if(S.lib)A.libClose();render()}
  if(e.key==='Tab'&&S.chat&&!S.panel&&!S.draft[S.chat]&&!S.lib){const c=curC();const sg=c&&sugFor(c);if(sg&&(sg.ghost||e.target.id==='draft')){e.preventDefault();A.useSuggest();render();const d=document.getElementById('draft');d&&d.focus()}}});
+/* the wheel over the client details: down opens them, and at the top, up closes them again */
+let wheelLock=0;stage.addEventListener('wheel',e=>{const ci=e.target.closest&&e.target.closest('.cinfo');if(!ci||S.info==='off'||!ci.closest('.dock.chatd.cur'))return;const inn=ci.querySelector('.ci-in');const now=Date.now();
+ if(now<wheelLock){e.preventDefault();return}
+ if(S.info==='sum'){if(e.deltaY>5){e.preventDefault();wheelLock=now+460;S.info='full';render()}return}
+ if(e.deltaY<-5&&inn&&inn.scrollTop<=0){e.preventDefault();wheelLock=now+460;S.info='sum';render()}},{passive:false});
+stage.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('ci-in'))ciRail()},true);
 /* a template list that stayed open after a choice closes once the pointer leaves the tabs */
 stage.addEventListener('mouseout',e=>{if(!S.tcat||!S.tcatAuto)return;const from=e.target.closest&&e.target.closest('.ttabs');const to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.ttabs');if(from&&!to){S.tcat=null;S.tcatAuto=false;render()}});
 /* a template shows inside the message box while the pointer rests on it, before anything is inserted */
