@@ -568,7 +568,7 @@ textarea.inp{height:170px;resize:none;line-height:1.5}
 .dock.bye{transition:opacity .3s}
 
 /* New message v3: Classes / Trainees tabs; Classes is the expanded calendar, one day wide */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nm-tabs{margin:12px 16px 0;flex:none}
 .nm .cal-h{margin:8px 10px 0;flex:none}
 .nm .cal-h b{font-size:16px;line-height:22px}.nm .cal-h small{display:block;line-height:18px}
