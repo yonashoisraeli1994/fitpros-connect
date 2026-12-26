@@ -34,11 +34,12 @@ cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8
 wa:'<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/>',
 mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'};
 P.reply='<path d="M10 5l-6 6 6 6"/><path d="M4 11h10a6 6 0 0 1 6 6v2"/>';P.smile='<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9 9.8v.2M15 9.8v.2"/>';P.fwd='<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>';P.dot='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>';P.trend='<path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/>';P.bang='<path d="M12 5v9M12 18.4v.4"/>';
+P.tpl='<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/><path d="M9.5 8.5h5M9.5 12h5"/>';
 const I=(n,s=22,extra='')=>`<svg class="svgi" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" ${extra}>${P[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av=(i,s)=>`<span class="av" style="width:${s}px;height:${s}px;background-size:${32*s}px ${s}px;background-position:${-i*s}px 0"></span>`;
 
-const INI_COL=['#1fe85c','#73a0ff','#ffc94d','#ff8f8f','#b380ff','#5ee0c8'];
+const INI_COL=['#14ea78','#73a0ff','#ffc94d','#ff8f8f','#b380ff','#5ee0c8'];
 const seed=c=>c.a!=null?c.a:c.k+3;
 const cav=(c,s)=>c.a!=null?av(c.a,s):`<span class="av ini" style="width:${s}px;height:${s}px;background:${INI_COL[c.k%INI_COL.length]};font-size:${Math.round(s*.36)}px">${c.n.split(' ').map(x=>x[0]).join('')}</span>`;
 /* ---------- data ---------- */
@@ -60,7 +61,7 @@ const dayClasses=d=>WEEK[(d.getDay()+6)%7].map(([t,n],i)=>{const [h,m]=t.split('
 const C=[
 {id:'noa',n:'Noa Cohen',a:0,pv:'I felt pain after training',tm:'10:48',un:1,ch:'WhatsApp',since:'March 2025',prog:'Strength Foundations',
  thread:[['day','Mon, 9 Nov'],['in','Leg day done! The squats felt heavy today.'],['out','Great work! Same weight next week.'],['day','Yesterday'],['out','How did today’s workout feel?'],['day','Today · 10:48'],['in','I felt pain after training, mostly in my lower back.']],
- notes:[['leaf','#1fe85c','Vegetarian','No meat or fish — plant-based protein in her plan'],['swap','#ffb83f','Switched program a week ago','Moved to Strength Foundations · 26 Nov']],
+ notes:[['leaf','#14ea78','Vegetarian','No meat or fish — plant-based protein in her plan'],['swap','#ffb83f','Switched program a week ago','Moved to Strength Foundations · 26 Nov']],
  upd:{trained:4,meals:true,finish:'On track to finish in ~1 month',finishSub:'If she keeps this pace, she completes her current program by early January',pct:75}},
 {id:'daniel',n:'Daniel Levy',a:1,pv:'Can we change the time?',tm:'09:15',un:1,ch:'Email',thread:[['day','Today · 09:15'],['in','Hi! Can we change the time of Wednesday’s session? 18:00 is hard for me.']]},
 {id:'maya',n:'Maya Bar',a:2,pv:'I hit a new squat record!',tm:'08:40',un:1,ch:'WhatsApp',thread:[['day','Today · 08:40'],['in','I hit a new squat record! 85 kg 🎉']]},
@@ -89,13 +90,13 @@ const T=[['No template','','#9aa3ae','Write your own message. Pick a folder to s
 ['Injury','Check-in after injury','#F27373','Sorry you’re hurting. Make sure you rest and take it easy this week. Feel better soon!',['injury']],
 ['Cancelled','Session cancelled','#7399FF','Unfortunately, this session is cancelled. I’d like to see you at the next class.',['sched']],
 ['Keep going','Encouragement','#FACC4D','You’re doing great, keep showing up. The progress is real.',['cheer']],
-['PR','Celebrate an achievement','#1fe85c','Congrats on your new personal record this week. Proud of you!',['cheer']],
+['PR','Celebrate an achievement','#14ea78','Congrats on your new personal record this week. Proud of you!',['cheer']],
 ['Holiday','Holiday schedule','#b380ff','Happy holidays! The studio is closed over the holiday, and new times are now available. Wishing you a restful break!',['sched','cheer']],
 /* class set, as in the Figma frame "Class flow · Templates" (6th field 'c'); 'g' = only when messaging several chosen clients */
 ['Cancelled','Session cancelled','#7399FF','Unfortunately, this session is cancelled. I’d like to see you at the next class.',['csched'],'c'],
-['Equipment','New equipment','#1fe85c','New kettlebells and rowers just arrived at the studio. Come try them in your next class!',['ccheck'],'c'],
+['Equipment','New equipment','#14ea78','New kettlebells and rowers just arrived at the studio. Come try them in your next class!',['ccheck'],'c'],
 ['Great work','Great work','#FACC4D','Great work in class today, everyone. Your effort really shows!',['cmot'],'c'],
-['Lost','Left something at the studio','#1fe85c','Someone left a water bottle and a towel at the studio. Message me to pick them up.',['ccheck'],'c'],
+['Lost','Left something at the studio','#14ea78','Someone left a water bottle and a towel at the studio. Message me to pick them up.',['ccheck'],'c'],
 ['Workshop','Workshop or special event','#7399FF','Join us on {date} at {time} for our {workshop name}. Save your spot in advance.',['csched'],'c'],
 ['Holiday','Holiday greeting','#FACC4D','Happy holidays! Wishing you a restful break. See you back in class soon.',['cmot'],'c'],
 ['Vacation','Coach on vacation','#7399FF','I’m on vacation until {date}, so classes during this time are cancelled. See you when I’m back!',['csched'],'c'],
@@ -105,24 +106,21 @@ const TK={great:8,update:13};
 /* a tab is a category (icon + colour); a template can sit in more than one */
 const CATS=[['injury','heart','Injury'],['sched','cal','Schedule'],['cheer','star','Encouragement']];
 const CATS_C=[['csched','cal','Schedule'],['ccheck','chat','Check-in'],['cmot','star','Motivation']];
-/* template tab icons, taken from the Figma file (12px glyphs) */
-const TI={heart:'<path d="M12.5 10C13.25 9.27 14 8.4 14 7.25a2.75 2.75 0 0 0-2.75-2.75c-.88 0-1.5.25-2.25 1-.75-.75-1.37-1-2.25-1A2.75 2.75 0 0 0 4 7.25c0 1.15.75 2.03 1.5 2.75L9 13.5Z"/><path d="M4.6 9h3.15L8 8.5l1 2.25 1-3.5.75 1.75h2.63"/>',
-cal:'<rect x="4.5" y="5" width="9" height="9" rx="1"/><path d="M11 4v2M7 4v2M4.5 8h9"/>',
-chat:'<path d="M13.5 8.6a4.5 4.1 0 0 1-6.75 3.55L4.5 12.9l.75-2.05A4.1 4.1 0 0 1 4.5 8.6a4.5 4.1 0 0 1 9 0Z"/>',
-tag:'<path d="M4.5 4.8v3.7l5.3 5.3 3.7-3.7-5.3-5.3Z"/><path d="M6.9 7.2h.01"/>',
-star:'<path d="M9 4.1l1.45 2.75 3.05.5-2.15 2.2.45 3.05L9 11.25 6.2 12.6l.45-3.05L4.5 7.35l3.05-.5Z"/>'};
-const tic=(k,s)=>`<svg class="tic" style="width:${s}px;height:${s}px" viewBox="3 3 12 12">${TI[k]||TI.star}</svg>`;
 const EDIT='<svg class="mini" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const TRASH='<svg class="mini" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
-/* which template fits the client's last, still unanswered message */
-function suggestFor(c){const last=c.thread[c.thread.length-1];if(!last||last[0]!=='in')return 0;const t=last[1].toLowerCase();
- return /pain|hurt|injur|sore/.test(t)?1:/change the time|resched|cancel|still on/.test(t)?2:/record|🎉|finished|done!/.test(t)?4:/missed|crazy|tired|hard for me/.test(t)?3:/holiday|vacation/.test(t)?5:0}
-function tplTabs(sug,mode='p'){const fits=t=>mode==='c'?t[5]==='c':!t[5]||t[5]===mode;return `<div class="ttabs" role="toolbar" aria-label="Templates">${(mode==='c'?CATS_C:CATS).map(([key,ic,name])=>{
- const list=T.map((t,k)=>({t,k})).filter(x=>x.k&&fits(x.t)&&(x.t[4]||['cheer']).includes(key)).sort((a,b)=>(b.k===sug)-(a.k===sug));if(!list.length)return'';
- const on=list.some(x=>x.k===sug),one=list.length===1,open=S.tabOpen===key;
- return `<div class="tt${on?' sug':''}${open?' open':''}"><button class="tb" ${one?`data-a="useTpl" data-i="${list[0].k}"`:`data-a="tabOpen" data-v="${key}" aria-expanded="${open}"`} aria-label="${name} templates${on?', suggested':''}">${tic(ic,19)}<span>${name}</span></button>
- <div class="ttip">${list.map(({t,k})=>`<button class="tr" data-a="useTpl" data-i="${k}"><b>${esc(t[1])}${k===sug?'<em>Suggested</em>':''}</b><span>${esc(t[3])}</span></button>`).join('')}</div></div>`}).join('')}
- <div class="tt add"><button class="tb" data-a="newTpl" aria-label="Manage templates">${I('doc',17)}<span>Templates</span></button></div></div>`}
+/* templates: one button in the composer opens a popover. Categories on the left, the templates of the one pointed at on the right; it opens on the category that holds the suggestion. */
+P.more='<circle cx="5.5" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.5" cy="12" r=".9"/>';
+const tplBtn=()=>`<button class="tbtn${S.tpl?' on':''}" data-a="tpl" aria-haspopup="dialog" aria-expanded="${!!S.tpl}">${I('tpl',16)}<span>Templates</span></button>`;
+function tplPop(sug,mode='p'){const fits=t=>mode==='c'?t[5]==='c':!t[5]||t[5]===mode;
+ const cats=(mode==='c'?CATS_C:CATS).map(([key,,name])=>({key,name,list:T.map((t,k)=>({t,k})).filter(x=>x.k&&fits(x.t)&&(x.t[4]||['cheer']).includes(key)).sort((a,b)=>(b.k===sug)-(a.k===sug))})).filter(x=>x.list.length);
+ const tab=cats.find(x=>x.key===S.tplTab)||cats.find(x=>x.list.some(y=>y.k===sug))||cats[0];
+ return `<div class="tscrim${S.tplFresh?' fresh':''}" data-a="tpl" aria-hidden="true"></div><div class="spop tpop${S.tplFresh?' fresh':''}" role="dialog" aria-label="Templates">
+ <div class="tp-c"><div class="sp-h">Templates</div>${cats.map(x=>`<button class="tp-cat${x===tab?' on':''}${x.list.some(y=>y.k===sug)?' sug':''}" data-a="tplTab" data-v="${x.key}" aria-expanded="${x===tab}">${esc(x.name)}${I('right',15)}</button>`).join('')}<span class="grow"></span><button class="tmanage" data-a="newTpl">Manage templates</button></div>
+ <div class="tp-l">${cats.map(x=>`<div class="tp-p${x===tab?' on':''}" data-k="${x.key}">${x.list.map(({t,k})=>`<button class="tr${k===sug?' sug':''}" data-a="useTpl" data-i="${k}"><b>${esc(t[1])}${k===sug?'<em>Suggested</em>':''}</b><span>${esc(t[3])}</span></button>`).join('')}</div>`).join('')}</div></div>`}
+/* pointing at (or tabbing to) a category shows its templates, without a click and without a re-render */
+function tplShow(b){if(S.tplTab===b.dataset.v&&b.classList.contains('on'))return;S.tplTab=b.dataset.v;const pop=b.closest('.tpop');
+ pop.querySelectorAll('.tp-cat').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on)});
+ pop.querySelectorAll('.tp-p').forEach(x=>x.classList.toggle('on',x.dataset.k===S.tplTab))}
 const cur=()=>C.find(x=>x.id===S.chat);
 const stamp=()=>`Today ${p2(NOW.getHours())}:${p2(NOW.getMinutes())}`;
 /* private coach records per client: limitations and notes, each with a time stamp */
@@ -130,7 +128,7 @@ function info(c){if(!c.info)c.info=c.id==='noa'?{lims:[{t:'Lower-back pain after
 function activity(c){const out=[];const lastIn=[...c.thread].reverse().find(m=>m[0]==='in');
  if(lastIn)out.push(['#73a0ff',`Wrote “${lastIn[1].length>40?lastIn[1].slice(0,38)+'…':lastIn[1]}”`,/^\d/.test(c.tm)&&c.tm.includes(':')?'Today '+c.tm:c.tm]);
  if(c.missed)out.push(['#ffb83f',`Missed ${c.missed.cls.split(' ·')[0]}`,'Today 07:00']);
- recentWorkouts(c).forEach(([n,d,m],i)=>out.push(['#1fe85c',`Logged ${n} · ${m}`,`${d} ${['07:40','18:20','09:05','17:45'][i]}`]));
+ recentWorkouts(c).forEach(([n,d,m],i)=>out.push(['var(--g)',`Logged ${n} · ${m}`,`${d} ${['07:40','18:20','09:05','17:45'][i]}`]));
  return out.slice(0,5)}
 const missedMsg=c=>{const f=c.n.split(' ')[0],[cls,at]=c.missed.cls.split(' · '),n=c.missed.n||1;return n>=3?`Hi ${f}, I noticed you missed the last ${['three','four','five'][n-3]||n} ${cls} sessions. Is everything okay? If ${at} is hard right now, I can move you to a later class.`:fillT(T.find(t=>t[1]==='Missed session')[3],c)};
 const fillT=(t,c)=>t.replace(/\{first_name\}/g,c.n.split(' ')[0]).replace(/\{last_session\}/g,c.missed?c.missed.cls.split(' · ')[0]:'our last session').replace(/\{next_session\}/g,'the next session').replace(/\{coach_name\}/g,'Dafna');
@@ -141,10 +139,10 @@ function suggestFor(c){const tk=n=>T.findIndex(t=>t[1]===n&&!t[5]);if(c.missed)r
 
 /* ---------- state ---------- */
 /* ---- colour palettes: every tinted token is turned to the palette's hue in OKLCH, lightness untouched ---- */
-const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,g:"#1fe85c",gd:"#021c09",pos:"#00792b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
+const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,g:"#14ea78",gd:"#001c0b",pos:"#06783b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
 const PKEEP=new Set(['#ffffff','#000000','#fbbf24','#ffb83f','#ff8f8f','#f58c8c','#ec5d62','#e5484d','#e5261c','#73a0ff','#2f5fd0','#8a5a00','#1a1300','#25d366']);
-const PSKIP=new Set(['--red','--amb','--d-ambt','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
-const PACC=new Set(['#1d3a26','#24492f','#e9fbe9']);
+const PSKIP=new Set(['--red','--amb','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
+const PACC=new Set(['#1a3a28','#204932','#e8fbea']);
 const s2l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},l2s=c=>{c=Math.max(0,Math.min(1,c));return Math.round(255*(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055))};
 function hex2lch(h){const [r,g,b]=[1,3,5].map(i=>s2l(parseInt(h.slice(i,i+2),16)));
  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
@@ -178,7 +176,7 @@ const palParams=id=>{const c=custOf(id);return c?custParams(c):(PALS.find(x=>x[0
 function applyPal(){let st=document.getElementById('pal');if(!st){st=document.createElement('style');st.id='pal';document.head.appendChild(st)}
  const p=palParams(S.pal);st.textContent=p?palCss(p):'';try{localStorage.setItem('fp-pal',S.pal);localStorage.setItem('fp-pal-customs',JSON.stringify(S.custs))}catch(e){}}
 /* a swatch is the accent over the palette's second colour at full strength (the tone of its dark dashboard), so the pair reads as two colours; greys get a mid grey */
-const palSw=(id,p)=>!p?['#1fe85c','#1e251f']:[p.g,p.k===0?'#6f6f6f':palShift('#276438',p)];
+const palSw=(id,p)=>!p?['#14ea78','#1d2520']:[p.g,p.k===0?'#6f6f6f':palShift('#1f653d',p)];
 const palSwNow=()=>palSw(S.pal,palParams(S.pal));
 const CUST_MAX=4,CUST_START=[{a:'#ffe1c2',b:'#1d2f6b',c:'#ff7a6b'},{a:'#d9f2ff',b:'#5a1f4a',c:'#ffd23f'},{a:'#fff3c4',b:'#0f4f4a',c:'#ff6fae'},{a:'#e9defa',b:'#5a2410',c:'#3ddc97'}];
 function palPop(){if(!S.palOpen)return'';const sw=(id,name,p)=>{const [a,b]=palSw(id,p);return `<button class="sw${S.pal===id?' on':''}" data-a="setPal" data-v="${id}" title="${name}" aria-label="${name}" aria-pressed="${S.pal===id}" style="--a:${a};--b:${b}"></button>`};
@@ -189,7 +187,7 @@ function applyTheme(){document.documentElement.dataset.theme=S.theme;try{localSt
 const S={att:{},attPop:false,attTab:'program',pal:(()=>{try{const v=localStorage.getItem('fp-pal');return v==='custom'?'c0':/^c\d+$/.test(v)||PALS.some(x=>x[0]===v)?v:'lime'}catch(e){return'lime'}})(),custs:(()=>{const ok=c=>c&&['a','b','c'].every(k=>/^#[0-9a-f]{6}$/i.test(c[k]+''));try{const l=JSON.parse(localStorage.getItem('fp-pal-customs'));if(Array.isArray(l))return l.filter(ok).slice(0,4);const o=JSON.parse(localStorage.getItem('fp-pal-custom'));return ok(o)?[o]:[]}catch(e){return[]}})(),palOpen:false,theme:(()=>{try{return localStorage.getItem('fp-theme')}catch(e){}})()==='dark'?'dark':'light',rail:false,railMode:'inbox',q:'',menu:false,notif:false,chat:null,min:false,tpl:false,folder:0,draft:{},sched:null,schedPop:false,
 panel:null,// 'cal' | 'clients' | 'compose' | 'done'
 day:new Date(NOW),filter:'All',fmenu:false,sel:new Set(),selClients:new Set(),cq:'',bcTo:null,bcText:'',
-xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:'',schedAt:null,pick:{mode:'list',d:null,t:null,m:0},scheduled:[],inboxTab:'all',edit:null,tabOpen:null,nm:{q:'',pick:true,tab:'cls'},nmFresh:false};
+xcal:false,xview:'Week',anchor:new Date(NOW),vmenu:false,editor:null,broadcasts:[],toast:'',schedAt:null,pick:{mode:'list',d:null,t:null,m:0},scheduled:[],inboxTab:'all',edit:null,tplTab:null,nm:{q:'',pick:true,tab:'cls'},nmFresh:false};
 const unreadTotal=()=>C.filter(c=>c.un).length;
 Object.assign(S,{reply:{},mx:{},mact:null,fwd:null,nDone:{},nOpen:null,nEdit:null,nText:'',nFresh:false,nJust:null});
 
@@ -214,7 +212,7 @@ ${navs.map(([n,y,on])=>`<button class="nav${on?' on':''}" style="top:${y*1.125-2
 <div class="sec-t" style="left:111px;top:562px">This Month’s Progress</div><div class="sec-s" style="left:111px;top:598px">Track your coaching impact and client engagement</div>
 <section class="goals glass"><div class="card-t">Your Goals</div>
 <div class="goal"><div class="h">${I('act',17,'style="color:var(--d-blue)"')}Client Workouts</div><div class="track"><i style="width:64%;background:var(--g)"></i></div><div class="f"><span>191 / 300</span><span style="color:var(--d-pos)">64%</span></div></div>
-<div class="goal"><div class="h">${I('users',17,'style="color:var(--d-ambt)"')}Active Clients</div><div class="track"><i style="width:80%;background:#fbbf24"></i></div><div class="f"><span>24 / 30</span><span style="color:var(--d-ambt)">80%</span></div></div></section>
+<div class="goal"><div class="h">${I('users',17,'style="color:var(--d-blue)"')}Active Clients</div><div class="track"><i class="b2" style="width:80%"></i></div><div class="f"><span>24 / 30</span><span style="color:var(--d-pos)">80%</span></div></div></section>
 <section class="act glass"><div class="card-t">Recent Activity</div>
 ${[['Noa Cohen logged Full Body Basics · Week 2 · Day 1','Mon 16 Nov 2026 · 1 hour ago'],['Maya Bar set a new PR · Back Squat 85 kg','Mon 16 Nov 2026 · 3 hours ago'],['Daniel Levy logged Upper Body Push · Week 4 · Day 1','Sun 15 Nov 2026 · Yesterday']].map(([a,b])=>`<div class="arow"><i></i><div><b>${a}</b><small>${b}</small></div></div>`).join('')}</section>
 ${S.notif?notifPanel():''}</main>`}
@@ -294,10 +292,10 @@ function attLive(c,a,quiet){setTimeout(()=>{if(a.st)return;a.st=1;a.fresh=true;r
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
 const rq=S.reply[c.id];const sg=!d&&!rq?suggestFor(c):null,showGhost=!!sg;
 return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
-${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt,att],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">! ${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}${attCard(att,i,!t,1)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt,att)).join('')}
-${c.missed?`<div class="day">Today · 07:00</div><div class="sys">! ${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
+${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt,att],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}${attCard(att,i,!t,1)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt,att)).join('')}
+${c.missed?`<div class="day">Today · 07:00</div><div class="sys">${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 
-<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}${attChip(attNote(c))}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(sg.text)}<br><span class="tag">✦ ${esc(T[sg.k][1].length<=16?T[sg.k][1]:T[sg.k][0])} template · Tab to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar"><span class="grow"></span>${attBtn()}${sendSplit('send',d.trim()||S.att[c.id])}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${S.attPop&&!S.min?attPop():''}${!S.min?tplTabs(d?0:suggestFor(c)):''}`}
+<div class="comp">${schedChip()}${rq?`<div class="rq"><span><b>${esc(rq.who)}</b>${esc(rq.text)}</span><button data-a="mReplyNo" aria-label="Cancel reply">${I('x',14)}</button></div>`:''}${attChip(attNote(c))}<div class="reply">${showGhost?`<div class="ghost" data-a="useSuggest">${esc(sg.text)}<br><span class="tag">✦ ${esc(T[sg.k][1].length<=16?T[sg.k][1]:T[sg.k][0])} template · Tab to use</span></div>`:`<textarea id="draft" rows="1" placeholder="Write a reply…" aria-label="Message">${esc(d)}</textarea>`}<div class="cbar">${tplBtn()}<span class="grow"></span>${attBtn()}${sendSplit('send',d.trim()||S.att[c.id])}</div></div></div>`}</section>${S.schedPop&&!S.min?schedPop({kind:'chat',c}):''}${S.attPop&&!S.min?attPop():''}${S.tpl&&!S.min?tplPop(d?0:(suggestFor(c)||{}).k||0):''}`}
 const p2=n=>String(n).padStart(2,'0');
 /* ---- actions on one message: react, forward, remind me, mark unread ---- */
 const REACTS=['👍','❤️','😂','💪','🎉','🙏'];
@@ -365,7 +363,8 @@ function nmTo(){const people=nmPeople(),cls=[...S.sel].map(clsById),nc=S.selClie
 /* New message: one window. First who (Classes as a day calendar, or Trainees), then the message. */
 function nmMatches(){const q=S.nm.q.trim().toLowerCase();return ALL.map((c,i)=>({...c,i})).filter(c=>!q||c.n.toLowerCase().includes(q))}
 function newPanel(){const d=S.day,people=nmPeople(),n=people.length,all=S.selClients.size===ALL.length,cls=dayClasses(d),cl=nmMatches(),pick=S.nm.pick;
- const isT=sameDay(d,NOW),lab=isT?'Today':sameDay(d,addD(NOW,1))?'Tomorrow':sameDay(d,addD(NOW,-1))?'Yesterday':DN[d.getDay()];
+ const mon=addD(d,-((d.getDay()+6)%7)),day0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+ const strip=Array.from({length:7},(_,i)=>{const x=addD(mon,i),on=sameDay(x,d);return `<button class="wk-d${sameDay(x,NOW)?' today':''}${on?' on':''}${x<day0?' past':''}" data-a="toDay" data-t="${x.getTime()}" aria-pressed="${on}" aria-label="${DN[x.getDay()]}, ${x.getDate()} ${MN[x.getMonth()]}"><small>${DN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><i class="${dayClasses(x).some(k=>S.sel.has(k.id))?'dot':''}"></i></button>`}).join('');
  const chip=(inner,act,attr,label)=>`<span class="chip">${inner}<button data-a="${act}" ${attr} aria-label="Remove ${label}">${I('x',13)}</button></span>`;
 
  const chips=all?[chip(`${I('users',14)}<span>All trainees · ${ALL.length}</span>`,'nmRmAll','','all trainees')]:[...S.selClients].map(i=>chip(`${pav(ALL[i],20)}<span>${esc(ALL[i].n)}</span>`,'selClient',`data-i="${i}"`,esc(ALL[i].n)));
@@ -375,13 +374,13 @@ function newPanel(){const d=S.day,people=nmPeople(),n=people.length,all=S.selCli
  if(!pick)return `${head}
 <div class="nm-to done" data-a="nmPick" title="Change recipients"><span class="lb">To</span><span class="nm-names">${esc(nmLine())}</span><span class="nm-edit">Edit</span></div>
 <div class="nm-body"><textarea id="bc" placeholder="Write your message…" aria-label="Message">${esc(S.bcText)}</textarea></div>
-<div class="comp">${schedChip()}${attChip(n===1&&C.find(c=>c.n===people[0].n)?attNote(C.find(c=>c.n===people[0].n)):'each person gets their own')}<div class="nm-bar"><p class="nm-sum">${n?`<b>${n} ${n===1?'person':'people'}</b> · sent privately`:sum}</p>${attBtn()}${sendSplit('sendBc',(S.bcText.trim()||S.att.new)&&n)}</div></div></section>${S.schedPop?schedPop({kind:'bc',b:nmTo()}):''}${S.attPop?attPop():''}${tplTabs(S.bcText?0:S.sel.size?([...S.sel].map(clsById).every(c=>c.past)?TK.great:0):TK.update,S.sel.size?'c':'g')}`;
+<div class="comp">${schedChip()}${attChip(n===1&&C.find(c=>c.n===people[0].n)?attNote(C.find(c=>c.n===people[0].n)):'each person gets their own')}<div class="nm-bar">${tplBtn()}<span class="grow"></span>${attBtn()}${sendSplit('sendBc',(S.bcText.trim()||S.att.new)&&n)}</div></div></section>${S.schedPop?schedPop({kind:'bc',b:nmTo()}):''}${S.attPop?attPop():''}${S.tpl?tplPop(S.bcText?0:S.sel.size?([...S.sel].map(clsById).every(c=>c.past)?TK.great:0):TK.update,S.sel.size?'c':'g'):''}`;
  const q=S.nm.q.trim(),tab=S.nm.tab,nowId=(cls.find(c=>!c.past)||{}).id;
  const clsRow=c=>{const on=S.sel.has(c.id);return `<button class="cls${c.past?' past':''}${on?' sel':''}" data-a="selCls" data-id="${c.id}" data-now="${c.id===nowId?1:0}" aria-pressed="${on}"><span class="t">${c.t}</span><b>${esc(c.n)}</b><small>${c.people}<span class="sronly"> people</span>${I('users',14)}</small><span class="chk">${on?I('check',14):''}</span></button>`};
  const trRow=c=>{const on=S.selClients.has(c.i);return `<button class="nrow${on?' sel':''}" data-a="selClient" data-i="${c.i}" aria-pressed="${on}">${pav(c,34)}<span class="nx"><b>${esc(c.n)}</b></span><span class="chk">${on?I('check',14):''}</span></button>`};
  const tb=(v,label,k)=>`<button role="tab" id="nmtab-${v}" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-a="nmTab" data-v="${v}">${label}${k?`<span class="n">${k}</span>`:''}</button>`;
  const bar=(count,act,label)=>`<div class="nm-bar2"><span>${count}</span><button class="lnk" data-a="${act}">${label}</button></div>`;
- const body=tab==='cls'?`<div class="cal-h${isT?' today':''}"><button class="ib" data-a="day" data-d="-1" aria-label="Previous day">${I('left',20)}</button><div aria-live="polite"><b>${lab}</b><small>${DN[d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]}</small></div><button class="ib" data-a="day" data-d="1" aria-label="Next day">${I('right',20)}</button></div>
+ const body=tab==='cls'?`<div class="wk" role="group" aria-label="Day">${strip}</div>
 ${bar(`${cls.length} classes`,'selAll',allDay?'Clear all':`Select all ${cls.length}`)}
 <div class="nm-list cal" id="nmlist">${cls.map(clsRow).join('')}</div>`
  :`<div class="nm-to" data-a="nmPick"><span class="lb">${I('search',17)}</span><div class="nm-chips">${chips.join('')}<input id="nmq" placeholder="${S.selClients.size?'Add more…':'Search trainees…'}" value="${esc(S.nm.q)}" autocomplete="off" aria-label="Search trainees"></div></div>
@@ -398,44 +397,41 @@ const catSet=a=>a==='c'?CATS_C:CATS;
 const tplsOf=a=>T.map((t,k)=>({t,k})).filter(x=>x.k&&x.t[5]!=='x'&&(a==='c')===(x.t[5]==='c'));
 const edSig=e=>JSON.stringify([e.name,e.aud,[...e.cats].sort(),e.text]);
 const edDirty=()=>{const e=S.editor;return !!e&&edSig(e)!==e.orig};
-const edBlank=a=>{const e={i:0,name:'',aud:a,lib:a,cats:[],text:'',q:''};e.orig=edSig(e);return e};
-const edLoad=(k,lib,q)=>{const t=T[k];const e={i:k,lib,q:q||'',name:t[1],aud:t[5]==='c'?'c':'p',cats:[...(t[4]||[])],text:t[3]};e.orig=edSig(e);return e};
+const edBlank=a=>{const e={i:0,name:'',aud:a,lib:a,cats:[],text:''};e.orig=edSig(e);return e};
+const edLoad=(k,lib)=>{const t=T[k];const e={i:k,lib,name:t[1],aud:t[5]==='c'?'c':'p',cats:[...(t[4]||[])],text:t[3]};e.orig=edSig(e);return e};
 const edFocus=()=>setTimeout(()=>{const el=document.getElementById('tname');if(el)el.focus()});
 /* where "Use" would put the text: the open chat (trainee templates) or the message being written */
 function useFit(e){if(S.panel==='new')return (S.sel.size?'c':'p')===e.aud?'Use in message':'';return S.chat&&e.aud==='p'?'Use in chat':''}
 function editor(){if(!S.editor)return'';const e=S.editor,isC=e.aud==='c',ok=e.name&&e.text&&e.cats.length,dirty=edDirty(),set=catSet(e.aud),use=e.i&&!dirty?useFit(e):'';
-const prevTxt=(e.text||'').replace(/\{first_name\}/g,'Noa').replace(/\{last_session\}/g,'Monday’s session').replace(/\{next_session\}/g,'Wed 18 Nov at 18:00').replace(/\{coach_name\}/g,'Dafna').replace(/\{class_name\}/g,'Morning Strength').replace(/\{date\}/g,'Thu 19 Nov').replace(/\{time\}/g,'18:00');
-const q=e.q.trim().toLowerCase(),hit=x=>!q||(x.t[1]+' '+x.t[3]).toLowerCase().includes(q);
-const lib=catSet(e.lib).map(([key,ic,name])=>{const list=tplsOf(e.lib).filter(x=>(x.t[4]||[]).includes(key)&&hit(x));if(q&&!list.length)return'';
- return `<div class="lg"><div class="lg-h">${tic(ic,17)}<span>${esc(name)}</span></div>${list.map(({t,k})=>`<button class="lr${e.i===k?' on':''}" data-a="editTpl" data-i="${k}">${esc(t[1])}</button>`).join('')||'<p class="lr-0">No templates yet</p>'}</div>`}).join('');
+const lib=catSet(e.lib).map(([key,,name])=>{const list=tplsOf(e.lib).filter(x=>(x.t[4]||[]).includes(key));
+ return `<div class="lg"><div class="lg-h">${esc(name)}<span>${list.length}</span></div>${list.map(({t,k})=>`<button class="lr${e.i===k?' on':''}" data-a="editTpl" data-i="${k}">${esc(t[1])}</button>`).join('')||'<p class="lr-0">No templates yet</p>'}</div>`}).join('');
 const names=e.cats.map(k=>set.find(c=>c[0]===k)[2]);
+/* the fields are marked inside the text itself: a layer under the textarea paints the same text with each {field} tinted */
+const hl=esc(e.text).replace(/\{[a-z_]+\}/g,m=>`<mark>${m}</mark>`)+'\n';
+const menu=e.menu==='more'?`<div class="edm top" role="menu"><button role="menuitem" data-a="dupTpl">${I('doc',15)}Duplicate</button><button role="menuitem" class="red" data-a="delTpl">${TRASH}Delete</button></div>`
+ :e.menu==='var'?`<div class="edm" role="menu">${VARS[e.aud].map(v=>`<button role="menuitem" data-a="tvar" data-v="${v}">${v.replace('_',' ')}</button>`).join('')}</div>`
+ :e.menu==='cat'?`<div class="edm cat" role="menu">${set.map(([key,,name])=>`<button role="menuitemcheckbox" aria-checked="${e.cats.includes(key)}" data-a="tcat" data-v="${key}">${esc(name)}${e.cats.includes(key)?I('check',15):''}</button>`).join('')}${e.ncat!=null?`<input class="edm-in" id="tncat" value="${esc(e.ncat)}" maxlength="16" placeholder="Category name" aria-label="New category name">`:set.length<6?`<button class="add" data-a="ncat">${I('plus',14)}New category</button>`:''}</div>`:'';
 const ask=e.ask?`<div class="ask"><div class="ask-c" role="alertdialog" aria-label="${e.ask.t==='del'?'Delete template':'Discard changes'}">${e.ask.t==='del'
- ?`<b>Delete “${esc(T[e.i][1])}”?</b><p>It will be removed from ${names.length?'the '+esc(names.join(' and '))+' tab'+(names.length>1?'s':''):'your templates'}. This can’t be undone.</p><div class="ask-r"><button class="btn" data-a="askNo">Cancel</button><button class="btn red" data-a="askYes">Delete</button></div>`
+ ?`<b>Delete “${esc(T[e.i][1])}”?</b><p>It will be removed from ${names.length?esc(names.join(' and ')):'your templates'}. This can’t be undone.</p><div class="ask-r"><button class="btn" data-a="askNo">Cancel</button><button class="btn red" data-a="askYes">Delete</button></div>`
  :`<b>Discard your changes?</b><p>${e.i?`The edits to “${esc(T[e.i][1])}” haven’t been saved.`:'This new template hasn’t been saved.'}</p><div class="ask-r"><button class="btn" data-a="askNo">Keep editing</button><button class="btn red" data-a="askYes">Discard</button></div>`}</div></div>`:'';
 return `<div class="scrim"><div class="modal tm" role="dialog" aria-label="Templates">
-<aside class="lib"><div class="lib-h">Templates</div>
-<div class="itabs lib-t">${[['p','Trainees'],['c','Classes']].map(([v,l])=>`<button class="${e.lib===v?'on':''}" data-a="tlib" data-v="${v}">${l}<span class="n">${tplsOf(v).length}</span></button>`).join('')}</div>
-<label class="lib-q">${I('search',15)}<input id="tq" value="${esc(e.q)}" placeholder="Search templates" aria-label="Search templates"></label>
-<div class="lib-s">${lib||`<p class="lib-0">No templates match “${esc(e.q.trim())}”.</p>`}</div>
+<aside class="lib"><div class="itabs lib-t">${[['p','Trainees'],['c','Classes']].map(([v,l])=>`<button class="${e.lib===v?'on':''}" data-a="tlib" data-v="${v}">${l}</button>`).join('')}</div>
+<div class="lib-s">${lib}</div>
 <button class="lib-new${e.i?'':' on'}" data-a="libNew">${I('plus',16)}New template</button></aside>
-<div class="ed"><div class="ed-h"><h3>${e.i?'Edit template':'New template'}</h3><button class="xbtn" data-a="closeEditor" aria-label="Close">${I('x',15)}</button></div>
-<div class="ed-b"><div><div class="ed-2"><div><div class="fld">Template name</div><input class="inp" id="tname" value="${esc(e.name)}" placeholder="e.g. Recovery check-in"></div>
-<div><div class="fld">Sent to</div><div class="seg">${[['p','A trainee'],['c','A class']].map(([v,l])=>`<button class="${e.aud===v?'on':''}" data-a="taud" data-v="${v}">${l}</button>`).join('')}</div></div></div>
-<div class="fld">Category</div><div class="chips">${set.map(([key,ic,name])=>`<button class="chip${e.cats.includes(key)?' on':''}" data-a="tcat" data-v="${key}" aria-pressed="${e.cats.includes(key)}">${tic(ic,16)}${esc(name)}</button>`).join('')}${e.ncat!=null?`<input class="chip-in" id="tncat" value="${esc(e.ncat)}" maxlength="16" placeholder="Category name" aria-label="New category name">`:set.length<6?`<button class="chip add" data-a="ncat">${I('plus',14)}New category</button>`:''}</div>
-<div class="fld">Message</div><div class="chips" style="margin-bottom:8px">${VARS[e.aud].map(v=>`<button class="var" data-a="tvar" data-v="${v}">+ ${v.replace('_',' ')}</button>`).join('')}</div>
-<textarea class="inp" id="ttext" placeholder="${isC?'Hi everyone, …':'Hi {first_name}, …'}">${esc(e.text)}</textarea></div>
-<div><div class="fld">Preview</div><div class="prev"><div class="prev-w">${isC?'Example for Morning Strength':'Example for Noa Cohen'}</div><div class="msg out" style="max-width:100%">${esc(prevTxt||'Your message will appear here')}</div></div>
-<p class="ed-n">${names.length?`Shows up under ${esc(names.join(' and '))} when you write to ${isC?'a class':'a trainee'}.`:'Pick a category so the template has a tab to live under.'}</p></div></div>
-<div class="ed-ft">${e.i?`<button class="btn del" data-a="delTpl">${TRASH}Delete</button><button class="btn ghostb" data-a="dupTpl">${I('doc',15)}Duplicate</button>`:''}<span class="grow"></span>${dirty
- ?`<button class="btn" data-a="closeEditor">Cancel</button><button class="btn g" data-a="saveTpl" ${ok?'':'disabled'}>${e.i?'Save changes':'Save template'}</button>`
- :`<button class="btn" data-a="closeEditor">Close</button>${use?`<button class="btn g" data-a="useEd">${use}</button>`:''}`}</div></div>${ask}</div></div>`}
+<div class="ed"><div class="ed-h"><input id="tname" class="ed-name" value="${esc(e.name)}" placeholder="Template name" aria-label="Template name" maxlength="40">${e.i?`<button class="xbtn${e.menu==='more'?' on':''}" data-a="edMenu" data-v="more" aria-label="More actions" aria-haspopup="menu" aria-expanded="${e.menu==='more'}">${I('more',17)}</button>`:''}<button class="xbtn" data-a="closeEditor" aria-label="Close">${I('x',15)}</button>${e.menu==='more'?menu:''}</div>
+<div class="ed-box"><div class="ed-hl" id="thl" aria-hidden="true">${hl}</div><textarea id="ttext" aria-label="Message" placeholder="${isC?'Hi everyone, …':'Hi {first_name}, …'}">${esc(e.text)}</textarea></div>
+<div class="ed-ft"><span class="ed-m"><button class="tbtn${e.menu==='var'?' on':''}" data-a="edMenu" data-v="var" aria-haspopup="menu" aria-expanded="${e.menu==='var'}">${I('plus',15)}<span>Add a field</span></button>${e.menu==='var'?menu:''}</span>
+<span class="ed-m"><button class="tbtn${e.menu==='cat'?' on':''}" data-a="edMenu" data-v="cat" aria-haspopup="menu" aria-expanded="${e.menu==='cat'}"><span>${names.length?esc(names.join(', ')):'Category'}</span>${I('down',15)}</button>${e.menu==='cat'?menu:''}</span>
+<span class="grow"></span>${dirty
+ ?`<button class="btn" data-a="closeEditor">Cancel</button><button class="btn g" data-a="saveTpl" ${ok?'':'disabled'}>Save</button>`
+ :`${e.i?'<span class="ed-ok">Saved</span>':''}${use?`<button class="btn g" data-a="useEd">${use}</button>`:''}`}</div></div>${ask}</div></div>`}
 
 function render(){const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
 const nlEl=document.getElementById('nmlist');const nlTop=nlEl?nlEl.scrollTop:0;const th=document.getElementById('thread');const atBottom=!th||th.scrollTop+th.clientHeight>=th.scrollHeight-20;
 app.innerHTML=dash()+rail()+(S.panel==='new'?newPanel():S.panel==='done'?donePanel():chat())+xcal()+editor()+palPop()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
 if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 const t=document.getElementById('thread');if(t&&atBottom)t.scrollTop=t.scrollHeight;moveMascot();propiTalk();
-S.spFresh=false;S.attFresh=false;S.nmFresh=false;S.doneFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
+S.spFresh=false;S.attFresh=false;S.tplFresh=false;S.nmFresh=false;S.doneFresh=false;S.nFresh=false;S.nJust=null;const dr=document.getElementById('draft');if(dr){dr.style.height='22px';dr.style.height=Math.min(96,dr.scrollHeight)+'px'}const nl=document.getElementById('nmlist');if(nl&&nlTop)nl.scrollTop=nlTop}
 /* Propi lives outside the re-rendered app so her animations never restart. She is always drawn from the front.
    Inbox closed: she sits on the edge of the stats card on the right, training.
    Inbox opens:  she peeks around the inbox's edge, waddles along the card edge to the left and sits down.
@@ -508,8 +504,8 @@ backInbox(){S.railMode='inbox';S.edit=null},
 addItem(el){S.edit={sec:el.dataset.s,i:-1,text:''}},editItem(el){const i=+el.dataset.i;S.edit={sec:el.dataset.s,i,text:info(cur())[el.dataset.s][i].t}},cancelItem(){S.edit=null},
 saveItem(){const E=S.edit;if(!E)return;const L=info(cur())[E.sec];const t=E.text.trim();if(t){if(E.i<0)L.unshift({t,at:stamp()});else Object.assign(L[E.i],{t,at:stamp(),ed:true,src:null})}S.edit=null},
 delItem(el){info(cur())[el.dataset.s].splice(+el.dataset.i,1);S.edit=null},closeChat(){S.chat=null;S.railMode='inbox';S.tpl=false},minChat(){S.min=!S.min;S.tpl=false;S.schedPop=false},
-tpl(){S.tpl=!S.tpl;S.schedPop=false},tabOpen(el){S.tabOpen=S.tabOpen===el.dataset.v?null:el.dataset.v},folder(el){S.folder=+el.dataset.i},
-useTpl(el){let txt=T[+el.dataset.i][3];if(S.panel==='new'){if(S.sel.size===1){}S.bcText=T[+el.dataset.i][5]?txt:txt.replace(/^Hi /,'Hi {first_name}, ');setTimeout(()=>{const b=document.getElementById('bc');if(b)b.focus()})}else S.draft[S.chat]=fillT(txt,cur());S.tpl=false;S.tabOpen=null},
+tpl(){S.tpl=!S.tpl;S.tplFresh=S.tpl;S.tplTab=null;S.schedPop=false},tplTab(el){S.tplTab=el.dataset.v},folder(el){S.folder=+el.dataset.i},
+useTpl(el){let txt=T[+el.dataset.i][3];if(S.panel==='new'){if(S.sel.size===1){}S.bcText=T[+el.dataset.i][5]?txt:txt.replace(/^Hi /,'Hi {first_name}, ');setTimeout(()=>{const b=document.getElementById('bc');if(b)b.focus()})}else S.draft[S.chat]=fillT(txt,cur());S.tpl=false},
 useSuggest(){const c=C.find(x=>x.id===S.chat),g=suggestFor(c);if(g)S.draft[c.id]=g.text;setTimeout(()=>{const d=document.getElementById('draft');if(d){d.focus();d.setSelectionRange(d.value.length,d.value.length)}})},
 schedPop(){S.schedPop=!S.schedPop;S.spFresh=S.schedPop;S.tpl=false;S.pick={mode:'list',d:S.schedAt?new Date(S.schedAt.getFullYear(),S.schedAt.getMonth(),S.schedAt.getDate()).getTime():null,t:S.schedAt?`${p2(S.schedAt.getHours())}:${p2(S.schedAt.getMinutes())}`:null,m:0}},
 pickSched(el){const d=new Date(+el.dataset.t);S.schedAt=d;S.sched=fmtAt(d);S.schedPop=false},
@@ -536,7 +532,7 @@ newMsg(){if(S.panel!=='new'){S.panel='new';S.nmFresh=true;S.chat=null;S.railMode
 nmPick(){S.nm.pick=true;S.tpl=false;setTimeout(()=>{const el=document.getElementById('nmq');if(el)el.focus()})},nmDone(){if(!S.sel.size&&!S.selClients.size)return;S.nm.pick=false;S.nm.q='';setTimeout(()=>{const el=document.getElementById('bc');if(el)el.focus()})},nmRmAll(){S.selClients.clear()},nmAfter(){if(S.panel==='new'&&S.nm.q){S.nm.q='';A.nmPick()}},
 doneClose(){setTimeout(doneOut)},closePanel(){delete S.att.new;S.panel=null;S.fwd=null;S.sel.clear();S.selClients.clear();S.bcText='';S.tpl=false;S.sched=null;S.xcal=false},
 fmenu(){S.fmenu=!S.fmenu},setFilter(el){S.filter=el.dataset.v;S.fmenu=false},
-day(el){S.day=addD(S.day,+el.dataset.d);setTimeout(nmScroll)},
+toDay(el){S.day=new Date(+el.dataset.t);setTimeout(nmScroll)},
 selCls(el){const id=el.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);A.nmAfter()},
 selAll(){const ids=dayClasses(S.day).filter(c=>S.panel==='new'||S.filter==='All'||c.cat===S.filter).map(c=>c.id);const all=ids.every(i=>S.sel.has(i));ids.forEach(i=>all?S.sel.delete(i):S.sel.add(i))},
 clearSel(){S.sel.clear()},
@@ -559,13 +555,13 @@ sendBc(){const b=nmTo(),text=S.bcText.trim(),at=S.att.new;if(!b.people.length||!
 xcal(){S.xcal=!S.xcal;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
 shift(el){const d=+el.dataset.d,a=S.anchor;S.anchor=S.xview==='Week'?addD(a,7*d):S.xview==='Month'?new Date(a.getFullYear(),a.getMonth()+d,1):new Date(a.getFullYear()+d,0,1)},
 toWeek(el){S.anchor=new Date(+el.dataset.t);S.xview='Week'},toMonth(el){S.anchor=new Date(S.anchor.getFullYear(),+el.dataset.m,1);S.xview='Month'},
-newTpl(){const a=S.panel==='new'&&S.sel.size?'c':'p';const first=catSet(a).map(c=>tplsOf(a).find(x=>(x.t[4]||[]).includes(c[0]))).find(Boolean);S.editor=first?edLoad(first.k,a):edBlank(a);S.tpl=false;S.tabOpen=null},
+newTpl(){const a=S.panel==='new'&&S.sel.size?'c':'p';const first=catSet(a).map(c=>tplsOf(a).find(x=>(x.t[4]||[]).includes(c[0]))).find(Boolean);S.editor=first?edLoad(first.k,a):edBlank(a);S.tpl=false},
 edLeave(go){const e=S.editor;if(edDirty())e.ask={t:'leave',go};else go()},
 libNew(){A.edLeave(()=>{S.editor=edBlank(S.editor.lib);edFocus()})},
-editTpl(el){const k=+el.dataset.i;if(k===S.editor.i)return;A.edLeave(()=>{S.editor=edLoad(k,S.editor.lib,S.editor.q)})},
-dupTpl(){const e=S.editor;S.editor={i:0,lib:e.lib,q:'',name:(e.name+' copy').slice(0,40),aud:e.aud,cats:[...e.cats],text:e.text,orig:''};edFocus()},
-tlib(el){const e=S.editor;e.lib=el.dataset.v;e.q='';if(!e.i&&!edDirty()){e.aud=e.lib;e.cats=[];e.orig=edSig(e)}},
-taud(el){const e=S.editor;if(e.aud!==el.dataset.v){e.aud=el.dataset.v;e.cats=[];e.ncat=null}},
+editTpl(el){const k=+el.dataset.i;if(k===S.editor.i)return;A.edLeave(()=>{S.editor=edLoad(k,S.editor.lib)})},
+edMenu(el){const e=S.editor,v=el.dataset.v;e.menu=e.menu===v?null:v;e.ncat=null},
+dupTpl(){const e=S.editor;S.editor={i:0,lib:e.lib,name:(e.name+' copy').slice(0,40),aud:e.aud,cats:[...e.cats],text:e.text,orig:''};edFocus()},
+tlib(el){const e=S.editor;e.lib=el.dataset.v;if(!e.i&&!edDirty()){e.aud=e.lib;e.cats=[];e.orig=edSig(e)}},
 ncat(){S.editor.ncat='';setTimeout(()=>{const el=document.getElementById('tncat');if(el)el.focus()})},
 ncatAdd(){const e=S.editor,n=(e.ncat||'').trim(),set=catSet(e.aud);e.ncat=null;if(!n)return;const had=set.find(c=>c[2].toLowerCase()===n.toLowerCase());const key=had?had[0]:'u'+Date.now().toString(36);if(!had)set.push([key,'tag',n]);if(!e.cats.includes(key))e.cats.push(key)},
 delTpl(){S.editor.ask={t:'del'}},askNo(){S.editor.ask=null},
@@ -573,7 +569,7 @@ askYes(){const e=S.editor,a=e.ask;e.ask=null;if(a.t==='del'){T[e.i][5]='x';S.edi
 useEd(){const i=S.editor.i;S.editor=null;A.useTpl({dataset:{i}})},
 closeEditor(){A.edLeave(()=>{S.editor=null})},
 tcat(el){const c=S.editor.cats,v=el.dataset.v;c.includes(v)?c.splice(c.indexOf(v),1):c.push(v)},tvar(el){const ta=document.getElementById('ttext');const v=`{${el.dataset.v}}`;const s=ta.selectionStart??S.editor.text.length;S.editor.text=S.editor.text.slice(0,s)+v+S.editor.text.slice(s)},
-saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;setTimeout(()=>cheer(`Saved. “${e.name}” is ready for next time.`));if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#1fe85c',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.q='';e.orig=edSig(e);toast('Template saved')}};
+saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;setTimeout(()=>cheer(`Saved. “${e.name}” is ready for next time.`));if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#14ea78',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.orig=edSig(e);toast('Template saved')}};
 /* ---- inbox row <-> trainee panel: the avatar and the name travel between the row and the panel header ---- */
 const MO={d:340,e:'cubic-bezier(.22,.9,.24,1)'};let convTop=0;
 const noMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -617,9 +613,10 @@ stage.addEventListener('wheel',e=>{const over=e.target.closest&&e.target.closest
  SW.t=setTimeout(swEnd,160)},{passive:false});
 const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView','pickMode','pickDay','pickTime','pickMonth']);
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
- if(!el){if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.tabOpen&&!e.target.closest('.ttip')){S.tabOpen=null;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||S.attPop||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.ttabs,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
- const a=el.dataset.a;if(a!=='tabOpen')S.tabOpen=null;if(a!=='attPop'&&a!=='attTab')S.attPop=false;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
+ if(!el){if(S.editor&&S.editor.menu&&!e.target.closest('.edm')){S.editor.menu=null;render();return}if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||S.attPop||S.tpl||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=S.attPop=S.tpl=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
+ const a=el.dataset.a;if(S.editor&&!['edMenu','tcat','ncat'].includes(a))S.editor.menu=null;if(a!=='tpl'&&a!=='tplTab')S.tpl=false;if(a!=='attPop'&&a!=='attTab')S.attPop=false;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
  if(A[a]){const mo=railSnap(a,el),nm=noteSnap(a);A[a](el);render();if(mo)railPlay(mo);if(nm)notePlay(nm);if(a==='nEdit'||a==='nOpen'){const x=document.getElementById('ntext');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
+for(const ev of ['mouseover','focusin'])stage.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('.tp-cat');if(b)tplShow(b)});
 stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t.value;const b=document.getElementById('nsend');if(b)b.disabled=!t.value.trim();return}
  if(/^pc-[abc]$/.test(t.id)){custOf(S.pal)[t.id.slice(3)]=t.value;applyPal();const [x,y]=palSwNow();stage.querySelectorAll('.sw.on,.palbtn .sw').forEach(el=>{el.style.setProperty('--a',x);el.style.setProperty('--b',y)});return}
  if(t.id==='q'){S.q=t.value;render()}else if(t.id==='cq'){S.cq=t.value;render()}
@@ -628,9 +625,9 @@ stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t
  else if(t.id==='bc'){S.bcText=t.value;const ok=!!t.value.trim()&&(S.sel.size||S.selClients.size)>0;const btn=stage.querySelector('[data-a="sendBc"]');btn.disabled=!ok;btn.parentElement.classList.toggle('on',ok)}
  else if(t.id==='cedit'){S.edit.text=t.value}
  else if(t.id==='tname'){S.editor.name=t.value;render()}
- else if(t.id==='tq'){S.editor.q=t.value;render()}
  else if(t.id==='tncat'){S.editor.ncat=t.value}
  else if(t.id==='ttext'){S.editor.text=t.value;render()}});
+stage.addEventListener('scroll',e=>{if(e.target.id==='ttext'){const h=document.getElementById('thl');if(h)h.scrollTop=e.target.scrollTop}},true);
 stage.addEventListener('focusout',e=>{if(e.target.id==='tncat'&&S.editor&&S.editor.ncat!=null&&e.target.isConnected){A.ncatAdd();render()}});
 stage.addEventListener('change',e=>{if(e.target.id==='ptime'){S.pick.t=e.target.value;render()}if(e.target.id==='pdate'){A.pickDay({dataset:{t:e.target.value}});render()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.saveItem();render();return}
@@ -638,7 +635,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter
  if(e.target.id==='nmq'){if(e.key==='Enter'){e.preventDefault();if(!S.nm.q.trim()){A.nmDone();render();return}if(S.nm.q.trim()){const m=nmMatches();if(m[0])S.selClients.add(m[0].i);S.nm.q='';render()}return}if(e.key==='Backspace'&&!e.target.value){const c=[...S.selClients];if(c.length===ALL.length)S.selClients.clear();else if(c.length)S.selClients.delete(c[c.length-1]);render();return}}
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
  if(e.target.id==='tncat'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ncat=null;else A.ncatAdd();render();return}
- if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
+ if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else if(S.editor.menu)S.editor.menu=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
  if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(suggestFor(c)&&!S.reply[c.id]){e.preventDefault();A.useSuggest();render()}}});
 render();
 }
