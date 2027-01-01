@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}" dir="{{@dir}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Built by build.py from src/page.html and src/text.json. Edit those, then run: python3 case-study/build.py -->
+<title>{{a:head.title}}</title>
+<meta name="description" content="{{a:head.desc}}">
+<link rel="alternate" hreflang="he" href="{{@he}}"><link rel="alternate" hreflang="en" href="{{@en}}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{@fonts}}" rel="stylesheet">
+<link rel="stylesheet" href="{{@root}}case.css"></head>
+<body>
+<a class="skip" href="#background">{{top.skip}}</a>
+<header class="top" id="top">
+  <a class="brand" href="#top"><span lang="en">FitPros CONNECT</span><i>{{top.kind}}</i></a>
+  <nav aria-label="{{a:top.nav}}"><a href="#background">{{p1.label}}</a><a href="#problem">{{p2.label}}</a><a href="#solution">{{p3.label}}</a><a href="#measure">{{p4.label}}</a></nav>
+  <a class="lang" href="{{@other}}" lang="{{@otherlang}}" hreflang="{{@otherlang}}">{{@othername}}</a>
+  <span class="prog" aria-hidden="true"><b></b></span>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">{{hero.eyebrow}}</p>
+    <h1>{{hero.h1}}</h1>
+    <p class="lede">{{hero.lede}}</p>
+    <dl class="meta">
+      <div><dt>{{hero.by}}</dt><dd>{{team.names}}</dd></div>
+      <div><dt>{{hero.for}}</dt><dd>{{hero.for.who}}</dd></div>
+      <div><dt>{{hero.did}}</dt><dd>{{hero.did.what}}</dd></div>
+    </dl>
+  </div>
+  <div class="proto-wrap">
+    <div class="propi-peek">{{@propi}}</div>
+    <figure class="proto" id="proto">
+      <div class="proto-bar"><a href="{{@proto}}" target="_blank" rel="noopener">{{hero.open}}</a></div>
+      <div class="proto-stage"><iframe data-src="{{@proto}}" title="{{a:hero.frame}}" width="1920" height="1080"></iframe></div>
+    </figure>
+  </div>
+</section>
+
+<main>
+<section class="sec" id="background">
+  <div class="wrap">
+    <p class="part"><b>1</b>{{p1.label}}</p>
+    <h2>{{p1.h2}}</h2>
+
+    <div class="duo">
+      <div class="prose">
+        <h3>{{p1.product.h}}</h3>
+        <p>{{p1.product.p}}</p>
+        <ul class="chips"><li>{{p1.chip.1}}</li><li>{{p1.chip.2}}</li><li>{{p1.chip.3}}</li></ul>
+      </div>
+      <figure class="shot zoom"><img src="{{@root}}img/product-1.png" width="842" height="466" alt="{{a:p1.product.alt}}" loading="lazy" decoding="async"></figure>
+    </div>
+
+    <h3 class="gap">{{p1.how.h}}</h3>
+    <ul class="methods">
+      <li><b>5</b><span>{{p1.how.1}}</span></li>
+      <li><b>2</b><span>{{p1.how.2}}</span></li>
+      <li><b>2</b><span>{{p1.how.3}}</span></li>
+      <li><b>4</b><span>{{p1.how.4}}</span></li>
+    </ul>
+
+    <div class="survey">
+      <h3 class="gap">{{p1.survey.h}}</h3>
+      <ul class="stats">
+        <li><b>4<small>{{p1.of5}}</small></b><span class="dots" style="--n:4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>{{p1.stat.1}}</p></li>
+        <li><b>3<small>{{p1.of5}}</small></b><span class="dots" style="--n:3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>{{p1.stat.2}}</p></li>
+        <li><b>3<small>{{p1.of5}}</small></b><span class="dots" style="--n:3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>{{p1.stat.3}}</p></li>
+        <li><b>3<small>{{p1.of5}}</small></b><span class="dots" style="--n:3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>{{p1.stat.4}}</p></li>
+      </ul>
+      <div class="duo even">
+        <figure class="chart">
+          <figcaption>{{p1.chart.h}}</figcaption>
+          <ul class="bars" style="--max:5">
+            <li class="most"><span lang="en">WhatsApp</span><i style="--v:4"></i><b>4</b></li>
+            <li><span lang="en">Google Calendar</span><i style="--v:2"></i><b>2</b></li>
+            <li><span lang="en">Excel / Sheets</span><i style="--v:2"></i><b>2</b></li>
+            <li><span>{{p1.chart.1}}</span><i style="--v:2"></i><b>2</b></li>
+            <li><span>{{p1.chart.2}}</span><i style="--v:2"></i><b>2</b></li>
+            <li><span>{{p1.chart.3}}</span><i style="--v:1"></i><b>1</b></li>
+          </ul>
+        </figure>
+        <figure class="quote">
+          <blockquote><p>{{p1.quote}}</p></blockquote>
+          <figcaption>{{p1.quote.by}}</figcaption>
+        </figure>
+      </div>
+      <p class="sub">{{p1.sample}}</p>
+    </div>
+
+    <div class="evidence">
+      <div class="ev-text">
+        <h3 class="gap">{{p1.asks.h}}</h3>
+        <p>{{p1.asks.p}}</p>
+        <ol class="asks">
+          <li class="pick"><b>{{p1.ask.1}}</b></li>
+          <li>{{p1.ask.2}}</li>
+          <li>{{p1.ask.3}}</li>
+          <li>{{p1.ask.4}}</li>
+        </ol>
+      </div>
+      <div class="ev-shots">
+        <figure class="shot zoom paperbg"><img src="{{@root}}img/review-1.png" width="475" height="611" alt="{{a:p1.alt.review1}}" loading="lazy" decoding="async"></figure>
+        <div class="ev-col">
+          <figure class="shot zoom"><img src="{{@root}}img/reddit-2.png" width="478" height="115" alt="{{a:p1.alt.reddit2}}" loading="lazy" decoding="async"></figure>
+          <figure class="shot zoom"><img src="{{@root}}img/reddit-1.png" width="480" height="126" alt="{{a:p1.alt.reddit1}}" loading="lazy" decoding="async"></figure>
+          <figure class="shot zoom"><img src="{{@root}}img/reddit-3.png" width="478" height="109" alt="{{a:p1.alt.reddit3}}" loading="lazy" decoding="async"></figure>
+          <figure class="shot zoom paperbg"><img src="{{@root}}img/review-2.png" width="477" height="475" alt="{{a:p1.alt.review2}}" loading="lazy" decoding="async"></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="problem">
+  <div class="wrap">
+    <p class="part"><b>2</b>{{p2.label}}</p>
+    <h2>{{p2.h2}}</h2>
+    <div class="prose lead"><p>{{p2.map.p}}</p></div>
+
+    <div class="tabs map" data-tabs>
+      <div class="tablist" role="tablist" aria-label="{{a:p2.map.aria}}">
+        <button role="tab" type="button">{{p2.map.1.tab}}</button><button role="tab" type="button">{{p2.map.2.tab}}</button><button role="tab" type="button">{{p2.map.3.tab}}</button><button role="tab" type="button" aria-selected="true">{{p2.map.4.tab}}</button><button role="tab" type="button">{{p2.map.5.tab}}</button><button role="tab" type="button">{{p2.map.6.tab}}</button><button role="tab" type="button">{{p2.map.7.tab}}</button>
+      </div>
+      <div class="panels">
+        <div role="tabpanel"><ul><li>{{p2.map.1.a}}</li><li>{{p2.map.1.b}}</li></ul><p>{{p2.map.1.p}}</p></div>
+        <div role="tabpanel"><ul><li>{{p2.map.2.a}}</li><li>{{p2.map.2.b}}</li></ul><p>{{p2.map.2.p}}</p></div>
+        <div role="tabpanel"><ul><li>{{p2.map.3.a}}</li><li>{{p2.map.3.b}}</li></ul><p>{{p2.map.3.p}}</p></div>
+        <div role="tabpanel"><ul><li>{{p2.map.4.a}}</li><li>{{p2.map.4.b}}</li><li>{{p2.map.4.c}}</li></ul><p>{{p2.map.4.p}}</p></div>
+        <div role="tabpanel"><ul><li>{{p2.map.5.a}}</li><li>{{p2.map.5.b}}</li><li>{{p2.map.5.c}}</li></ul><p>{{p2.map.5.p}}</p></div>
+        <div role="tabpanel"><ul><li>{{p2.map.6.a}}</li><li>{{p2.map.6.b}}</li><li>{{p2.map.6.c}}</li></ul><p>{{p2.map.6.p}}</p></div>
+        <div role="tabpanel"><ul><li>{{p2.map.7.a}}</li><li>{{p2.map.7.b}}</li><li>{{p2.map.7.c}}</li></ul><p>{{p2.map.7.p}}</p></div>
+      </div>
+    </div>
+
+    <div class="hyp" id="hyp">
+      <div class="hyp-text">
+        <h3 class="gap">{{p2.hyp.h}}</h3>
+        <p>{{p2.hyp.p}}</p>
+        <div class="seg" role="group" aria-label="{{a:p2.hyp.view}}"><button type="button" class="on" data-view="coach" data-who="{{a:p2.hyp.to.coach}}" aria-pressed="true">{{p2.hyp.coach}}</button><button type="button" data-view="trainee" data-who="{{a:p2.hyp.to.trainee}}" aria-pressed="false">{{p2.hyp.trainee}}</button></div>
+        <ul class="hyp-list">
+          <li data-h="a"><button type="button" aria-expanded="false" aria-controls="hx-a"><i>{{p2.hyp.a.k}}</i><span><b>{{p2.hyp.a.t}}</b>{{p2.hyp.a.p}}</span></button><dl class="hx" id="hx-a" hidden><div><dt>{{p2.hyp.dt.1}}</dt><dd>{{p2.hyp.a.why}}</dd></div><div><dt>{{p2.hyp.dt.2}}</dt><dd>{{p2.hyp.a.ev}}</dd></div></dl></li>
+          <li data-h="b" class="pick"><button type="button" aria-expanded="true" aria-controls="hx-b"><i>{{p2.hyp.b.k}}</i><span><b>{{p2.hyp.b.t}}</b>{{p2.hyp.b.p}}</span></button><dl class="hx" id="hx-b"><div><dt>{{p2.hyp.dt.1}}</dt><dd>{{p2.hyp.b.why}}</dd></div><div><dt>{{p2.hyp.dt.2}}</dt><dd>{{p2.hyp.b.ev}}</dd></div></dl></li>
+          <li data-h="c"><button type="button" aria-expanded="false" aria-controls="hx-c"><i>{{p2.hyp.c.k}}</i><span><b>{{p2.hyp.c.t}}</b>{{p2.hyp.c.p}}</span></button><dl class="hx" id="hx-c" hidden><div><dt>{{p2.hyp.dt.1}}</dt><dd>{{p2.hyp.c.why}}</dd></div><div><dt>{{p2.hyp.dt.2}}</dt><dd>{{p2.hyp.c.ev}}</dd></div></dl></li>
+          <li data-h="d"><button type="button" aria-expanded="false" aria-controls="hx-d"><i>{{p2.hyp.d.k}}</i><span><b>{{p2.hyp.d.t}}</b>{{p2.hyp.d.p}}</span></button><dl class="hx" id="hx-d" hidden><div><dt>{{p2.hyp.dt.1}}</dt><dd>{{p2.hyp.d.why}}</dd></div><div><dt>{{p2.hyp.dt.2}}</dt><dd>{{p2.hyp.d.ev}}</dd></div></dl></li>
+        </ul>
+        <p class="note"><b>{{p2.hyp.note}}</b></p>
+      </div>
+      <figure class="matrix" data-view="coach" aria-label="{{a:p2.hyp.aria}}">
+        <div class="mx-plot">
+          <span class="mx-q" aria-hidden="true"></span>
+          <button type="button" class="pt" data-h="a" aria-label="{{a:p2.hyp.a.t}}">{{p2.hyp.a.k}}</button><button type="button" class="pt pick" data-h="b" aria-label="{{a:p2.hyp.b.t}}">{{p2.hyp.b.k}}</button><button type="button" class="pt" data-h="c" aria-label="{{a:p2.hyp.c.t}}">{{p2.hyp.c.k}}</button><button type="button" class="pt" data-h="d" aria-label="{{a:p2.hyp.d.t}}">{{p2.hyp.d.k}}</button>
+          <span class="ax y hi">{{p2.hyp.high}}</span><span class="ax y lo">{{p2.hyp.low}}</span><span class="ax x hi">{{p2.hyp.high}}</span><span class="ax x lo">{{p2.hyp.low}}</span>
+        </div>
+        <figcaption><span class="mx-y">{{p2.hyp.value}} <b>{{p2.hyp.to.coach}}</b></span><span>{{p2.hyp.retention}}</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="tension">
+      <h3 class="gap">{{p2.gap.h}}</h3>
+      <div class="sides">
+        <div><span>{{p2.hyp.coach}}</span><p class="big">{{p2.gap.coach}}</p><p>{{p2.gap.coach.p}}</p></div>
+        <div><span>{{p2.hyp.trainee}}</span><p class="big">{{p2.gap.trainee}}</p><p>{{p2.gap.trainee.p}}</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="solution">
+  <div class="wrap">
+    <p class="part"><b>3</b>{{p3.label}}</p>
+    <h2>{{p3.h2}}</h2>
+    <div class="prose lead"><p>{{p3.lead}}</p></div>
+
+    <h3 class="gap">{{p3.sk.h}}</h3>
+    <div class="tabs shots" data-tabs>
+      <div class="tablist" role="tablist" aria-label="{{a:p3.sk.h}}">
+        <button role="tab" type="button" aria-selected="true">{{p3.sk.1.tab}}</button><button role="tab" type="button">{{p3.sk.2.tab}}</button><button role="tab" type="button">{{p3.sk.3.tab}}</button><button role="tab" type="button">{{p3.sk.4.tab}}</button><button role="tab" type="button">{{p3.sk.5.tab}}</button>
+      </div>
+      <div class="panels">
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/idea-hub.png" width="840" height="560" alt="{{a:p3.sk.1.alt}}" loading="lazy" decoding="async"></figure><div><p>{{p3.sk.1.p}}</p><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.sk.1.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.sk.1.con}}</dd></div></dl></div></div>
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/idea-attention.png" width="840" height="560" alt="{{a:p3.sk.2.alt}}" loading="lazy" decoding="async"></figure><div><p>{{p3.sk.2.p}}</p><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.sk.2.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.sk.2.con}}</dd></div></dl></div></div>
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/idea-inbox.png" width="840" height="560" alt="{{a:p3.sk.3.alt}}" loading="lazy" decoding="async"></figure><div><p>{{p3.sk.3.p}}</p><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.sk.3.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.sk.3.con}}</dd></div></dl></div></div>
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/idea-multi.png" width="840" height="560" alt="{{a:p3.sk.4.alt}}" loading="lazy" decoding="async"></figure><div><p>{{p3.sk.4.p}}</p><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.sk.4.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.sk.4.con}}</dd></div></dl></div></div>
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/tradeoff-size.png" width="1560" height="795" alt="{{a:p3.sk.5.alt}}" loading="lazy" decoding="async"></figure><div><p>{{p3.sk.5.p}}</p><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.sk.5.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.sk.5.con}}</dd></div></dl></div></div>
+      </div>
+    </div>
+    <p class="note wide"><b>{{p3.sk.why.k}}</b> {{p3.sk.why}}</p>
+
+    <h3 class="gap">{{p3.cap.h}}</h3>
+    <ul class="capgrid">
+      <li class="in"><em>{{p3.cap.in}}</em><h4>{{p3.cap.1.t}}</h4><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.cap.1.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.cap.1.con}}</dd></div></dl></li>
+      <li class="in"><em>{{p3.cap.in}}</em><h4>{{p3.cap.2.t}}</h4><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.cap.2.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.cap.2.con}}</dd></div></dl></li>
+      <li class="in"><em>{{p3.cap.in.notif}}</em><h4>{{p3.cap.3.t}}</h4><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.cap.3.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.cap.3.con}}</dd></div></dl></li>
+      <li class="out"><em>{{p3.cap.out}}</em><h4>{{p3.cap.4.t}}</h4><dl class="pc"><div><dt>{{p3.pro}}</dt><dd>{{p3.cap.4.pro}}</dd></div><div><dt>{{p3.con}}</dt><dd>{{p3.cap.4.con}}</dd></div></dl></li>
+    </ul>
+    <p class="note wide"><b>{{p3.cap.why.k}}</b> {{p3.cap.why}}</p>
+
+    <h3 class="gap">{{p3.dec.h}}</h3>
+    <ol class="dec">
+      <li><div><h4>{{p3.dec.1.t}}</h4><p>{{p3.dec.1.p}}</p></div><figure class="shot zoom fit"><img src="{{@root}}img/p-notif-dark.webp" width="1100" height="980" alt="{{a:p3.dec.1.alt}}" loading="lazy" decoding="async"></figure></li>
+      <li><div><h4>{{p3.dec.2.t}}</h4><p>{{p3.dec.2.p}}</p></div><figure class="shot zoom"><img src="{{@root}}img/p-over.webp" width="1700" height="884" alt="{{a:p3.dec.2.alt}}" loading="lazy" decoding="async"></figure></li>
+      <li><div><h4>{{p3.dec.3.t}}</h4><p>{{p3.dec.3.p}}</p></div>
+        <div class="trio"><figure class="shot zoom"><img src="{{@root}}img/p-pick-cls.webp" width="800" height="1100" alt="{{a:p3.dec.3.alt1}}" loading="lazy" decoding="async"></figure><figure class="shot zoom"><img src="{{@root}}img/p-pick-tr.webp" width="800" height="1100" alt="{{a:p3.dec.3.alt2}}" loading="lazy" decoding="async"></figure><figure class="shot zoom span"><img src="{{@root}}img/p-week.webp" width="1700" height="1216" alt="{{a:p3.dec.3.alt3}}" loading="lazy" decoding="async"></figure></div></li>
+      <li><div><h4>{{p3.dec.4.t}}</h4><p>{{p3.dec.4.p}}</p></div>
+        <div class="route" role="img" aria-label="{{a:p3.route.aria}}">
+          <span class="from" lang="en">FitPros</span>
+          <ul><li>{{p3.route.1}}</li><li>{{p3.route.2}}</li><li>{{p3.route.3}}</li><li lang="en">SMS</li></ul>
+        </div></li>
+    </ol>
+
+    <h3 class="gap">{{p3.flow.h}}</h3>
+    <div class="prose"><p>{{p3.flow.p}}</p></div>
+    <figure class="flowbox">{{@flow}}</figure>
+  </div>
+</section>
+
+<section class="sec dark" id="final">
+  <div class="wrap">
+    <h3 class="gap">{{p3.sc.h}}</h3>
+    <div class="tabs flows" data-tabs>
+      <div class="tablist" role="tablist" aria-label="{{a:p3.sc.h}}">
+        <button role="tab" type="button" aria-selected="true">{{p3.sc.1.tab}}</button><button role="tab" type="button">{{p3.sc.2.tab}}</button><button role="tab" type="button">{{p3.sc.3.tab}}</button>
+      </div>
+      <div class="panels">
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/p-chat.webp" width="1800" height="2040" alt="{{a:p3.sc.1.alt}}" loading="lazy" decoding="async"></figure><ol class="steps"><li><b>{{p3.sc.1.a}}</b>{{p3.sc.1.a.p}}</li><li><b>{{p3.sc.1.b}}</b>{{p3.sc.1.b.p}}</li><li><b>{{p3.sc.1.c}}</b>{{p3.sc.1.c.p}}</li><li><b>{{p3.sc.1.d}}</b></li></ol></div>
+        <div role="tabpanel"><figure class="shot zoom"><img src="{{@root}}img/p-week.webp" width="1700" height="1216" alt="{{a:p3.sc.2.alt}}" loading="lazy" decoding="async"></figure><ol class="steps"><li><b>{{p3.sc.2.a}}</b>{{p3.sc.2.a.p}}</li><li><b>{{p3.sc.2.b}}</b>{{p3.sc.2.b.p}}</li><li><b>{{p3.sc.2.c}}</b>{{p3.sc.2.c.p}}</li><li><b>{{p3.sc.2.d}}</b></li></ol></div>
+        <div role="tabpanel"><figure class="shot zoom narrow"><img src="{{@root}}img/p-sent.webp" width="700" height="1240" alt="{{a:p3.sc.3.alt}}" loading="lazy" decoding="async"></figure><ol class="steps"><li><b>{{p3.sc.3.a}}</b>{{p3.sc.3.a.p}}</li><li><b>{{p3.sc.3.b}}</b>{{p3.sc.3.b.p}}</li><li><b>{{p3.sc.3.c}}</b>{{p3.sc.3.c.p}}</li></ol></div>
+      </div>
+    </div>
+
+    <ul class="featgrid">
+      <li class="span"><figure class="shot zoom"><img src="{{@root}}img/p-editor.webp" width="1800" height="984" alt="{{a:p3.feat.1.alt}}" loading="lazy" decoding="async"></figure><h4>{{p3.feat.1.t}}</h4><p>{{p3.feat.1.p}}</p></li>
+      <li><figure class="shot zoom"><img src="{{@root}}img/p-attach.webp" width="1100" height="1100" alt="{{a:p3.feat.2.alt}}" loading="lazy" decoding="async"></figure><h4>{{p3.feat.2.t}}</h4><p>{{p3.feat.2.p}}</p></li>
+      <li><figure class="shot zoom"><img src="{{@root}}img/p-sched.webp" width="1100" height="1100" alt="{{a:p3.feat.3.alt}}" loading="lazy" decoding="async"></figure><h4>{{p3.feat.3.t}}</h4><p>{{p3.feat.3.p}}</p></li>
+    </ul>
+
+    <h3 class="gap">{{p3.vis.h}}</h3>
+    <div class="prose"><p>{{p3.vis.p}}</p></div>
+    <div class="pals" data-pal="lime" data-mode="dark">
+      <div class="pal-propi" aria-hidden="true"></div>
+      <p class="sign pal-say" aria-hidden="true">{{p3.vis.say}}</p>
+      <div class="pal-bar">
+        <div class="pal-sw" role="group" aria-label="{{a:p3.vis.pal}}">
+          <button type="button" data-pal="lime" aria-pressed="true" aria-label="Lime" style="--a:#14ea78;--b:#1d552f"></button>
+          <button type="button" data-pal="citrus" aria-pressed="false" aria-label="Citrus" style="--a:#d4ff3a;--b:#493b80"></button>
+          <button type="button" data-pal="harbor" aria-pressed="false" aria-label="Harbor" style="--a:#ff7a6b;--b:#204880"></button>
+          <button type="button" data-pal="orchid" aria-pressed="false" aria-label="Orchid" style="--a:#5cd2ff;--b:#5c3872"></button>
+          <button type="button" data-pal="graphite" aria-pressed="false" aria-label="Graphite" style="--a:#14ea78;--b:#6b6b6b"></button>
+        </div>
+        <b class="pal-name" lang="en" aria-live="polite">Lime</b>
+        <div class="seg on-dark" role="group" aria-label="{{a:p3.vis.mode}}"><button type="button" class="on" data-mode="dark" aria-pressed="true">{{p3.vis.dark}}</button><button type="button" data-mode="light" aria-pressed="false">{{p3.vis.light}}</button></div>
+      </div>
+      <figure class="shot"><img id="pal-img" src="{{@root}}img/pal-lime-dark.webp" width="1600" height="900" alt="{{a:p3.vis.alt}}" loading="lazy" decoding="async"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="measure">
+  <div class="wrap">
+    <p class="part"><b>4</b>{{p4.label}}</p>
+    <h2>{{p4.h2}}</h2>
+    <div class="prose"><p>{{p4.p}}</p></div>
+    <ul class="qs">
+      <li class="main"><span>{{p4.q.1}}</span><b>{{p4.m.1}}</b></li>
+      <li><span>{{p4.q.2}}</span><b>{{p4.m.2}}</b></li>
+      <li><span>{{p4.q.3}}</span><b>{{p4.m.3}}</b></li>
+      <li><span>{{p4.q.4}}</span><b>{{p4.m.4}}</b></li>
+    </ul>
+    <h3 class="gap">{{p4.ev.h}}</h3>
+    <div class="tbl" tabindex="0" role="region" aria-label="{{a:p4.ev.aria}}">
+    <table>
+      <thead><tr><th>{{p4.ev.th.1}}</th><th>{{p4.ev.th.2}}</th><th>{{p4.ev.th.3}}</th></tr></thead>
+      <tbody>
+        <tr><td>{{p4.ev.1.a}}</td><td><code>message_sent</code></td><td>{{p4.ev.1.b}}</td></tr>
+        <tr><td>{{p4.ev.2.a}}</td><td><code>template_inserted</code></td><td>{{p4.ev.2.b}}</td></tr>
+        <tr><td>{{p4.ev.3.a}}</td><td><code>attention_alert_opened</code></td><td>{{p4.ev.3.b}}</td></tr>
+        <tr><td>{{p4.ev.4.a}}</td><td><code>reply_received</code></td><td>{{p4.ev.4.b}}</td></tr>
+        <tr><td>{{p4.ev.5.a}}</td><td><code>attachment_completed</code></td><td>{{p4.ev.5.b}}</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><span lang="en">FitPros CONNECT</span> · {{top.kind}}</p>
+    <p>{{team.names}}</p>
+    <a href="#top">{{foot.top}}</a>
+  </div>
+</footer>
+<div class="peeker" aria-hidden="true"><div class="pk"></div><p class="sign"></p></div>
+<dialog id="lb" aria-label="{{a:lb.aria}}" data-zoom="{{a:lb.zoom}}"><button type="button" aria-label="{{a:lb.close}}">{{lb.close}}</button></dialog>
+<script type="application/json" id="says">{{@says}}</script>
+<script src="{{@root}}case.js"></script>
+</body></html>
